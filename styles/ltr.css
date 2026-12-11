@@ -1,0 +1,96 @@
+
+/* =====================================
+   MY PLANNER — LEFT TO RIGHT
+   ===================================== */
+
+html[dir="ltr"] {
+  direction: ltr;
+}
+
+html[dir="ltr"] body {
+  text-align: left;
+}
+
+/* Text alignment */
+
+html[dir="ltr"] .text-start {
+  text-align: left;
+}
+
+html[dir="ltr"] .text-end {
+  text-align: right;
+}
+
+/* Layout */
+
+html[dir="ltr"] .row-reverse {
+  flex-direction: row-reverse;
+}
+
+html[dir="ltr"] .page-header,
+html[dir="ltr"] .card-header {
+  direction: ltr;
+}
+
+/* Navigation */
+
+html[dir="ltr"] .navigation-list {
+  direction: ltr;
+}
+
+html[dir="ltr"] .navigation-scroll {
+  direction: ltr;
+  overflow-x: auto;
+}
+
+/* Forms */
+
+html[dir="ltr"] input,
+html[dir="ltr"] textarea,
+html[dir="ltr"] select {
+  text-align: left;
+}
+
+html[dir="ltr"] input[type="email"],
+html[dir="ltr"] input[type="url"],
+html[dir="ltr"] input[type="number"],
+html[dir="ltr"] input[type="tel"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Lists */
+
+html[dir="ltr"] ul,
+html[dir="ltr"] ol {
+  padding-inline-start: 20px;
+  padding-inline-end: 0;
+}
+
+/* Icons */
+
+html[dir="ltr"] .directional-icon {
+  transform: none;
+}
+
+/* Borders */
+
+html[dir="ltr"] .border-start {
+  border-inline-start: 1px solid var(--border);
+}
+
+html[dir="ltr"] .border-end {
+  border-inline-end: 1px solid var(--border);
+}
+
+/* Progress */
+
+html[dir="ltr"] .progress-bar {
+  margin-inline-start: 0;
+}
+
+/* Page spacing */
+
+html[dir="ltr"] .page-content {
+  text-align: left;
+}
