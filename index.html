@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
+  <title>My Planner | مای پلنر</title>
+
+  <meta
+    name="description"
+    content="My Planner - Your Personal Planner"
+  >
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/global.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/themes.css">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Application Icons -->
+  <link rel="icon" href="assets/icons/app-icon.svg" type="image/svg+xml">
+
+</head>
+
+<body>
+
+  <!-- Main Application -->
+  <div id="app">
+
+    <!-- Application Header -->
+    <header id="app-header"></header>
+
+
+    <!-- Main Navigation -->
+    <nav id="main-navigation"></nav>
+
+
+    <!-- Page Content -->
+    <main id="page-container">
+
+      <!-- Loading Screen -->
+      <section id="loading-screen">
+
+        <div class="loader-content">
+
+          <!-- Animated Logo -->
+          <div class="loader-logo">
+
+            <div class="logo-book">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <div class="logo-sparkle">✦</div>
+
+          </div>
+
+
+          <!-- Application Name -->
+          <h1>My Planner</h1>
+
+          <p class="loader-subtitle">
+            Your Personal Planner
+          </p>
+
+
+          <!-- Loading Animation -->
+          <div class="loader-spinner"></div>
+
+          <p class="loader-text">
+            در حال آماده‌سازی برنامه
+            <span class="loader-dots"></span>
+          </p>
+
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- Global Modal Container -->
+    <div id="modal-container"></div>
+
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+
+    <!-- AI Suggestion Container -->
+    <div id="ai-suggestion-container"></div>
+
+
+    <!-- Global Search Container -->
+    <div id="search-container"></div>
+
+
+  </div>
+
+
+  <!-- Shared Application Scripts -->
+  <script type="module" src="shared/app.js"></script>
+
+</body>
+</html>
