@@ -1,0 +1,142 @@
+
+/* =====================================
+   MY PLANNER — THEME SYSTEM
+   ===================================== */
+
+/* Dark theme — default */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #080808;
+  --surface: #171214;
+  --surface-secondary: #21191d;
+  --surface-hover: #2a2024;
+
+  --primary: #4a071c;
+  --primary-hover: #650d2b;
+  --primary-soft: rgba(74, 7, 28, 0.25);
+
+  --cream: #f3e9dc;
+  --pink: #d9aabd;
+
+  --text-primary: #f3e9dc;
+  --text-secondary: #b9aeb1;
+  --text-muted: #80767a;
+
+  --border: #35272d;
+
+  --success: #70b58b;
+  --warning: #e5b76c;
+  --danger: #dc7777;
+  --info: #82a9d6;
+
+  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Light theme */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --background: #f7f3ef;
+  --surface: #ffffff;
+  --surface-secondary: #f0e9e5;
+  --surface-hover: #e9dedc;
+
+  --primary: #5c0e2a;
+  --primary-hover: #78163b;
+  --primary-soft: rgba(92, 14, 42, 0.1);
+
+  --cream: #f3e9dc;
+  --pink: #b97891;
+
+  --text-primary: #291c20;
+  --text-secondary: #66575c;
+  --text-muted: #8c7d82;
+
+  --border: #e2d5d7;
+
+  --success: #327b50;
+  --warning: #9b691c;
+  --danger: #b43e48;
+  --info: #356d9f;
+
+  --card-shadow: 0 5px 20px rgba(50, 25, 35, 0.07);
+}
+
+/* Coffee theme */
+
+[data-theme="coffee"] {
+  color-scheme: dark;
+
+  --background: #171310;
+  --surface: #211a15;
+  --surface-secondary: #2d2119;
+  --surface-hover: #3a2a20;
+
+  --primary: #76543b;
+  --primary-hover: #967052;
+  --primary-soft: rgba(118, 84, 59, 0.25);
+
+  --cream: #e8d8c0;
+  --pink: #b99a78;
+
+  --text-primary: #e8d8c0;
+  --text-secondary: #bba991;
+  --text-muted: #887762;
+
+  --border: #49372b;
+
+  --success: #8ba47c;
+  --warning: #d2a76c;
+  --danger: #c77d70;
+  --info: #8ca9b3;
+
+  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Theme transitions */
+
+body,
+#app,
+#app-header,
+#main-navigation,
+#page-container,
+.card,
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* Theme-aware selection */
+
+::selection {
+  background: var(--primary);
+  color: var(--cream);
+}
+
+/* Theme-aware form controls */
+
+input,
+textarea,
+select {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+/* Theme-aware placeholders */
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
