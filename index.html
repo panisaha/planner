@@ -1,111 +1,84 @@
 
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
-
+<html lang="fa" dir="rtl" data-language="fa">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#080808">
+  <meta name="description" content="My Planner - Your Personal Planner">
 
-  <title>My Planner | مای پلنر</title>
+  <title>My Planner</title>
 
-  <meta
-    name="description"
-    content="My Planner - Your Personal Planner"
-  >
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icons/app-icon.svg" type="image/svg+xml">
 
-  <!-- Styles -->
-  <link rel="stylesheet" href="styles/global.css">
-  <link rel="stylesheet" href="styles/components.css">
-  <link rel="stylesheet" href="styles/themes.css">
-
-  <!-- PWA -->
-  <link rel="manifest" href="manifest.json">
-
-  <!-- Application Icons -->
-  <link rel="icon" href="assets/icons/app-icon.svg" type="image/svg+xml">
-
+  <link rel="stylesheet" href="./styles/global.css">
+  <link rel="stylesheet" href="./styles/themes.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/rtl.css">
+  <link rel="stylesheet" href="./styles/ltr.css">
 </head>
 
 <body>
-
-  <!-- Main Application -->
   <div id="app">
 
-    <!-- Application Header -->
     <header id="app-header"></header>
 
-
-    <!-- Main Navigation -->
     <nav id="main-navigation"></nav>
 
+    <main id="page-container" tabindex="-1">
 
-    <!-- Page Content -->
-    <main id="page-container">
-
-      <!-- Loading Screen -->
-      <section id="loading-screen">
-
+      <section id="loading-screen" aria-live="polite">
         <div class="loader-content">
 
-          <!-- Animated Logo -->
-          <div class="loader-logo">
-
+          <div class="loader-logo" aria-hidden="true">
             <div class="logo-book">
               <span></span>
               <span></span>
               <span></span>
             </div>
-
-            <div class="logo-sparkle">✦</div>
-
           </div>
 
-
-          <!-- Application Name -->
           <h1>My Planner</h1>
 
           <p class="loader-subtitle">
             Your Personal Planner
           </p>
 
+          <div class="loader-spinner" aria-hidden="true"></div>
 
-          <!-- Loading Animation -->
-          <div class="loader-spinner"></div>
-
-          <p class="loader-text">
-            در حال آماده‌سازی برنامه
-            <span class="loader-dots"></span>
+          <p class="loader-text" data-i18n="app.loading">
+            در حال آماده‌سازی برنامه...
           </p>
 
         </div>
-
       </section>
 
     </main>
 
-
-    <!-- Global Modal Container -->
     <div id="modal-container"></div>
 
+    <div
+      id="notification-container"
+      aria-live="polite"
+      aria-atomic="true">
+    </div>
 
-    <!-- Notification Container -->
-    <div id="notification-container"></div>
+    <div id="toast-container" aria-live="polite"></div>
 
-
-    <!-- AI Suggestion Container -->
-    <div id="ai-suggestion-container"></div>
-
-
-    <!-- Global Search Container -->
     <div id="search-container"></div>
 
+    <div id="global-overlay"></div>
 
   </div>
 
+  <noscript>
+    <p>
+      برای استفاده از My Planner باید JavaScript مرورگر فعال باشد.
+    </p>
+  </noscript>
 
-  <!-- Shared Application Scripts -->
-  <script type="module" src="shared/app.js"></script>
-
+  <script type="module" src="./shared/app.js"></script>
 </body>
 </html>
