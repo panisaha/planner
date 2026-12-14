@@ -1,0 +1,239 @@
+
+{
+  "app": {
+    "name": "مای پلنر",
+    "subtitle": "برنامه‌ریز شخصی تو",
+    "loading": "در حال آماده‌سازی برنامه...",
+    "error": "خطایی رخ داده است",
+    "retry": "تلاش دوباره",
+    "save": "ذخیره",
+    "cancel": "لغو",
+    "delete": "حذف",
+    "edit": "ویرایش",
+    "close": "بستن",
+    "confirm": "تأیید",
+    "search": "جستجو",
+    "back": "بازگشت",
+    "next": "بعدی",
+    "today": "امروز",
+    "viewAll": "مشاهده همه",
+    "noData": "هنوز اطلاعاتی وجود ندارد"
+  },
+  "navigation": {
+    "home": "خانه",
+    "calendar": "تقویم",
+    "tasks": "وظایف",
+    "journal": "دفتر خاطرات",
+    "goals": "اهداف",
+    "focus": "تمرکز",
+    "study": "مطالعه",
+    "finance": "مالی",
+    "statistics": "آمار",
+    "aiPlanner": "برنامه‌ریز هوشمند",
+    "reminders": "یادآورها",
+    "habitGarden": "باغ عادت‌ها",
+    "mood": "حال و انرژی",
+    "bookshelf": "کتابخانه",
+    "watchlist": "فهرست تماشا",
+    "notes": "یادداشت‌ها",
+    "lifeDashboard": "داشبورد زندگی",
+    "settings": "تنظیمات",
+    "support": "پشتیبانی",
+    "archive": "بایگانی",
+    "trash": "زباله‌دان"
+  },
+  "home": {
+    "greeting": "سلام!",
+    "subtitle": "برای برنامه‌ریزی روزت آماده‌ای؟",
+    "importantTasks": "وظایف مهم",
+    "tasksRemaining": "وظیفه باقی‌مانده",
+    "todaysProgress": "پیشرفت امروز",
+    "activeGoals": "اهداف فعال",
+    "inProgress": "در حال انجام",
+    "todaysHabits": "عادت‌های امروز",
+    "habitsCompleted": "عادت تکمیل‌شده",
+    "focusTime": "زمان تمرکز",
+    "hoursToday": "ساعت امروز",
+    "todaysMood": "حال امروز",
+    "dailyCheckIn": "ثبت حال روزانه",
+    "aiSuggestion": "پیشنهاد هوشمند",
+    "dailyMotivation": "انگیزه روزانه"
+  },
+  "calendar": {
+    "title": "تقویم",
+    "day": "روزانه",
+    "week": "هفتگی",
+    "month": "ماهانه",
+    "year": "سالانه",
+    "event": "رویداد",
+    "appointment": "قرار ملاقات",
+    "deadline": "مهلت انجام",
+    "addEvent": "افزودن رویداد"
+  },
+  "tasks": {
+    "title": "وظایف",
+    "addTask": "افزودن وظیفه",
+    "taskTitle": "عنوان وظیفه",
+    "description": "توضیحات",
+    "priority": "اولویت",
+    "dueDate": "تاریخ سررسید",
+    "status": "وضعیت",
+    "pending": "در انتظار",
+    "inProgress": "در حال انجام",
+    "completed": "تکمیل‌شده",
+    "subtasks": "زیر‌وظایف"
+  },
+  "journal": {
+    "title": "دفتر خاطرات",
+    "newEntry": "یادداشت روزانه جدید",
+    "reflection": "تأمل روزانه",
+    "memories": "خاطرات",
+    "feelings": "احساسات"
+  },
+  "goals": {
+    "title": "اهداف",
+    "addGoal": "افزودن هدف",
+    "shortTerm": "کوتاه‌مدت",
+    "longTerm": "بلندمدت",
+    "progress": "میزان پیشرفت",
+    "dreams": "رویاها و آرزوها"
+  },
+  "focus": {
+    "title": "تمرکز",
+    "start": "شروع",
+    "pause": "مکث",
+    "resume": "ادامه",
+    "finish": "پایان",
+    "shortBreak": "استراحت کوتاه",
+    "longBreak": "استراحت طولانی"
+  },
+  "study": {
+    "title": "مطالعه",
+    "subjects": "درس‌ها",
+    "chapters": "فصل‌ها",
+    "exams": "آزمون‌ها",
+    "flashcards": "فلش‌کارت‌ها",
+    "quizzes": "آزمون‌های تمرینی"
+  },
+  "finance": {
+    "title": "مدیریت مالی",
+    "income": "درآمد",
+    "expenses": "هزینه‌ها",
+    "budget": "بودجه",
+    "savings": "پس‌انداز",
+    "reports": "گزارش‌ها",
+    "addTransaction": "افزودن تراکنش"
+  },
+  "statistics": {
+    "title": "آمار و گزارش‌ها",
+    "daily": "روزانه",
+    "weekly": "هفتگی",
+    "monthly": "ماهانه",
+    "yearly": "سالانه"
+  },
+  "ai": {
+    "title": "برنامه‌ریز هوشمند",
+    "newChat": "گفتگوی جدید",
+    "previousChats": "گفتگوهای قبلی",
+    "placeholder": "پیامت را بنویس...",
+    "send": "ارسال",
+    "thinking": "در حال بررسی...",
+    "findOutWhy": "دلیلش را بفهم"
+  },
+  "reminders": {
+    "title": "یادآورها",
+    "addReminder": "افزودن یادآور",
+    "repeat": "تکرار",
+    "priority": "اولویت"
+  },
+  "habitGarden": {
+    "title": "باغ عادت‌ها",
+    "addHabit": "افزودن عادت",
+    "seed": "دانه",
+    "roots": "ریشه‌ها",
+    "stem": "ساقه",
+    "leaves": "برگ‌ها",
+    "bud": "غنچه",
+    "flower": "گل"
+  },
+  "mood": {
+    "title": "حال و انرژی",
+    "mood": "حال امروز",
+    "energy": "سطح انرژی",
+    "reflection": "توضیحات روزانه",
+    "trends": "روند تغییرات"
+  },
+  "bookshelf": {
+    "title": "کتابخانه",
+    "addBook": "افزودن کتاب",
+    "author": "نویسنده",
+    "language": "زبان",
+    "description": "معرفی کتاب",
+    "readingSource": "منبع مطالعه"
+  },
+  "watchlist": {
+    "title": "فهرست تماشا",
+    "addItem": "افزودن به فهرست",
+    "movies": "فیلم‌ها",
+    "series": "سریال‌ها",
+    "documentaries": "مستندها",
+    "watching": "در حال تماشا",
+    "completed": "تماشاشده",
+    "planned": "برای تماشا"
+  },
+  "notes": {
+    "title": "یادداشت‌ها",
+    "newNote": "یادداشت جدید",
+    "category": "دسته‌بندی",
+    "attachments": "پیوست‌ها",
+    "autoSave": "ذخیره خودکار"
+  },
+  "lifeDashboard": {
+    "title": "داشبورد زندگی",
+    "overview": "نمای کلی",
+    "tasks": "وظایف",
+    "mood": "حال روحی",
+    "habits": "عادت‌ها",
+    "goals": "اهداف",
+    "appointments": "قرارها",
+    "progress": "پیشرفت"
+  },
+  "dailyReview": {
+    "title": "ارزیابی روزانه",
+    "aiScore": "امتیاز هوش مصنوعی",
+    "selfScore": "امتیاز شخصی من",
+    "outOf": "از ۲۰",
+    "like": "موافقم",
+    "dislike": "مخالفم",
+    "compare": "مقایسه امتیازها",
+    "explanation": "توضیح امتیاز"
+  },
+  "notifications": {
+    "title": "اعلان‌ها",
+    "dailyReview": "زمان ارزیابی روزانه رسیده است",
+    "taskDue": "زمان انجام وظیفه فرا رسیده است",
+    "goalDeadline": "مهلت هدف نزدیک است",
+    "reminder": "یادآوری",
+    "habit": "زمان انجام عادت امروز است"
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "language": "زبان",
+    "theme": "پوسته",
+    "dark": "تاریک",
+    "light": "روشن",
+    "coffee": "قهوه‌ای",
+    "calendar": "نوع تقویم",
+    "persianCalendar": "تقویم شمسی",
+    "gregorianCalendar": "تقویم میلادی",
+    "numberFormat": "قالب نمایش اعداد"
+  },
+  "messages": {
+    "saved": "با موفقیت ذخیره شد",
+    "deleted": "با موفقیت حذف شد",
+    "updated": "با موفقیت به‌روزرسانی شد",
+    "networkError": "اتصال به اینترنت برقرار نیست",
+    "required": "تکمیل این قسمت ضروری است",
+    "unknownError": "خطای ناشناخته‌ای رخ داده است"
+  }
+}
