@@ -1,0 +1,134 @@
+
+/* =====================================
+   MY PLANNER — GLOBAL SEARCH
+   ===================================== */
+
+import { getState } from "./store.js";
+
+const SEARCHABLE_COLLECTIONS = [
+  "tasks",
+  "events",
+  "goals",
+  "journalEntries",
+  "habits",
+  "studySubjects",
+  "transactions",
+  "reminders",
+  "books",
+  "watchlist",
+  "notes"
+];
+
+const SearchManager = {
+  normalize(value) {
+    return String(value ?? "")
+      .toLocaleLowerCase()
+      .normalize("NFC")
+      .trim();
+  },
+
+  getSearchableText(item) {
+    return [
+      item.title,
+      item.name,
+      item.description,
+      item.content,
+      item.category,
+      item.author,
+      item.subject
+    ]
+      .filter(Boolean)
+      .join(" ");
+  },
+
+  search(query, options = {}) {
+    const term = this.normalize(query);
+
+    if (!term) return [];
+
+    const {
+      collections = SEARCHABLE_COLLECTIONS,
+      limit = 50
+    } = options;
+
+    const data = getState();
+    const results = [];
+
+    for (const collection of collections) {
+      const items = data[collection];
+
+      if (!Array.isArray(items)) continue;
+
+      for (const item of items) {
+        const searchableText = this.normalize(
+          this.getSearchableText(item)
+        );
+
+        if (!searchableText.includes(term)) continue;
+
+        results.push({
+          id: item.id,
+          collection,
+          title: item.title || item.name || "",
+          description: item.description || "",
+          item
+        });
+
+        if (results.length >= limit) {
+          return results;
+        }
+      }
+    }
+
+    return results;
+  },
+
+  clear(container) {
+    if (container) {
+      container.replaceChildren();
+    }
+  },
+
+  renderResults(container, results, onSelect) {
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!results.length) {
+      const empty = document.createElement("p");
+      empty.className = "search-empty";
+      empty.textContent = "No results found.";
+
+      container.appendChild(empty);
+      return;
+    }
+
+    results.forEach(result => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "search-result";
+
+      const title = document.createElement("span");
+      title.className = "search-result-title";
+      title.textContent = result.title;
+
+      const description = document.createElement("span");
+      description.className = "search-result-description";
+      description.textContent = result.description;
+
+      button.append(title, description);
+
+      button.addEventListener("click", () => {
+        if (typeof onSelect === "function") {
+          onSelect(result);
+        }
+      });
+
+      container.appendChild(button);
+    });
+  }
+};
+
+export default SearchManager;
+export { SEARCHABLE_COLLECTIONS };
