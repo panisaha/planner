@@ -1,0 +1,239 @@
+
+{
+  "app": {
+    "name": "My Planner",
+    "subtitle": "Your Personal Planner",
+    "loading": "Preparing your planner...",
+    "error": "Something went wrong",
+    "retry": "Try Again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "search": "Search",
+    "back": "Back",
+    "next": "Next",
+    "today": "Today",
+    "viewAll": "View All",
+    "noData": "No information available yet"
+  },
+  "navigation": {
+    "home": "Home",
+    "calendar": "Calendar",
+    "tasks": "Tasks",
+    "journal": "Journal",
+    "goals": "Goals",
+    "focus": "Focus",
+    "study": "Study",
+    "finance": "Finance",
+    "statistics": "Statistics",
+    "aiPlanner": "AI Planner",
+    "reminders": "Reminders",
+    "habitGarden": "Habit Garden",
+    "mood": "Mood & Energy",
+    "bookshelf": "Bookshelf",
+    "watchlist": "Watchlist",
+    "notes": "Notes",
+    "lifeDashboard": "Life Dashboard",
+    "settings": "Settings",
+    "support": "Support",
+    "archive": "Archive",
+    "trash": "Trash"
+  },
+  "home": {
+    "greeting": "Hello!",
+    "subtitle": "Ready to plan your day?",
+    "importantTasks": "Important Tasks",
+    "tasksRemaining": "Tasks Remaining",
+    "todaysProgress": "Today's Progress",
+    "activeGoals": "Active Goals",
+    "inProgress": "In Progress",
+    "todaysHabits": "Today's Habits",
+    "habitsCompleted": "Habits Completed",
+    "focusTime": "Focus Time",
+    "hoursToday": "Hours Today",
+    "todaysMood": "Today's Mood",
+    "dailyCheckIn": "Daily Check-in",
+    "aiSuggestion": "AI Suggestion",
+    "dailyMotivation": "Daily Motivation"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "event": "Event",
+    "appointment": "Appointment",
+    "deadline": "Deadline",
+    "addEvent": "Add Event"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "addTask": "Add Task",
+    "taskTitle": "Task Title",
+    "description": "Description",
+    "priority": "Priority",
+    "dueDate": "Due Date",
+    "status": "Status",
+    "pending": "Pending",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "subtasks": "Subtasks"
+  },
+  "journal": {
+    "title": "Journal",
+    "newEntry": "New Journal Entry",
+    "reflection": "Daily Reflection",
+    "memories": "Memories",
+    "feelings": "Feelings"
+  },
+  "goals": {
+    "title": "Goals",
+    "addGoal": "Add Goal",
+    "shortTerm": "Short-term",
+    "longTerm": "Long-term",
+    "progress": "Progress",
+    "dreams": "Dreams & Wishlist"
+  },
+  "focus": {
+    "title": "Focus",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "finish": "Finish",
+    "shortBreak": "Short Break",
+    "longBreak": "Long Break"
+  },
+  "study": {
+    "title": "Study",
+    "subjects": "Subjects",
+    "chapters": "Chapters",
+    "exams": "Exams",
+    "flashcards": "Flashcards",
+    "quizzes": "Practice Quizzes"
+  },
+  "finance": {
+    "title": "Finance",
+    "income": "Income",
+    "expenses": "Expenses",
+    "budget": "Budget",
+    "savings": "Savings",
+    "reports": "Reports",
+    "addTransaction": "Add Transaction"
+  },
+  "statistics": {
+    "title": "Statistics & Reports",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly"
+  },
+  "ai": {
+    "title": "AI Planner",
+    "newChat": "New Chat",
+    "previousChats": "Previous Chats",
+    "placeholder": "Write your message...",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "findOutWhy": "Find Out Why"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "addReminder": "Add Reminder",
+    "repeat": "Repeat",
+    "priority": "Priority"
+  },
+  "habitGarden": {
+    "title": "Habit Garden",
+    "addHabit": "Add Habit",
+    "seed": "Seed",
+    "roots": "Roots",
+    "stem": "Stem",
+    "leaves": "Leaves",
+    "bud": "Bud",
+    "flower": "Flower"
+  },
+  "mood": {
+    "title": "Mood & Energy",
+    "mood": "Today's Mood",
+    "energy": "Energy Level",
+    "reflection": "Daily Reflection",
+    "trends": "Trends"
+  },
+  "bookshelf": {
+    "title": "Bookshelf",
+    "addBook": "Add Book",
+    "author": "Author",
+    "language": "Language",
+    "description": "Book Description",
+    "readingSource": "Reading Source"
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "addItem": "Add to Watchlist",
+    "movies": "Movies",
+    "series": "Series",
+    "documentaries": "Documentaries",
+    "watching": "Watching",
+    "completed": "Watched",
+    "planned": "Planned"
+  },
+  "notes": {
+    "title": "Notes",
+    "newNote": "New Note",
+    "category": "Category",
+    "attachments": "Attachments",
+    "autoSave": "Auto Save"
+  },
+  "lifeDashboard": {
+    "title": "Life Dashboard",
+    "overview": "Overview",
+    "tasks": "Tasks",
+    "mood": "Mood",
+    "habits": "Habits",
+    "goals": "Goals",
+    "appointments": "Appointments",
+    "progress": "Progress"
+  },
+  "dailyReview": {
+    "title": "Daily Review",
+    "aiScore": "AI Score",
+    "selfScore": "My Personal Score",
+    "outOf": "Out of 20",
+    "like": "Agree",
+    "dislike": "Disagree",
+    "compare": "Compare Scores",
+    "explanation": "Score Explanation"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "dailyReview": "Time for your daily review",
+    "taskDue": "A task is due",
+    "goalDeadline": "A goal deadline is approaching",
+    "reminder": "Reminder",
+    "habit": "Time to complete today's habit"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "coffee": "Coffee",
+    "calendar": "Calendar Type",
+    "persianCalendar": "Persian Calendar",
+    "gregorianCalendar": "Gregorian Calendar",
+    "numberFormat": "Number Format"
+  },
+  "messages": {
+    "saved": "Saved successfully",
+    "deleted": "Deleted successfully",
+    "updated": "Updated successfully",
+    "networkError": "No internet connection",
+    "required": "This field is required",
+    "unknownError": "An unknown error occurred"
+  }
+}
