@@ -1,5 +1,5 @@
 /* MY PLANNER — PAGE RENDERER */
-import { getState, addItem, updateItem, deleteItem, updateSettings } from "./store.js";
+import { getState, addItem, updateItem, deleteItem, updateSettings, moveToTrash, restoreBucketItem, permanentlyDeleteBucketItem } from "./store.js";
 import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
@@ -128,7 +128,7 @@ function taskRow(task) {
   body.append($("strong","task-name",task.title||"بدون عنوان"));
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
-  const remove = button("×","row-remove",()=>{deleteItem("tasks",task.id);renderPage(activePage);showToast("وظیفه حذف شد");});
+  const remove = button("×","row-remove",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");});
   row.append(check,body,remove);
   if(task.status==="completed") row.classList.add("is-complete");
   return row;
@@ -173,7 +173,7 @@ function renderCollection(container,page){
     const content=$("div","");content.append($("strong","",item.title||"بدون عنوان"));
     if(item.content)content.append($("p","record-description",item.content));
     content.append($("small","record-date",faDate(item.date||item.createdAt)));
-    row.append(content,button("حذف","row-remove",()=>{deleteItem(collection,item.id);renderPage(page);}));
+    row.append(content,button("حذف","row-remove",()=>{moveToTrash(collection,item.id);renderPage(page);}));
     return row;
   })));
 }
@@ -189,7 +189,7 @@ function renderCalendar(container){
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value});showToast("رویداد ثبت شد");renderPage("calendar");});
   panel.append(form);container.append(panel);
   const sorted=[...events].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");row.append($("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:"")),button("حذف","row-remove",()=>{deleteItem("events",event.id);renderPage("calendar");}));return row;})));
+  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");row.append($("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:"")),button("حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));return row;})));
 }
 
 function renderFocus(container){
@@ -246,8 +246,45 @@ function renderSupport(container){
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا";eitaa.required=true;
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
   form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),submitButton("ثبت درخواست","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();addItem("notes",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
+  form.addEventListener("submit",e=>{e.preventDefault();addItem("supportRequests",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
   panel.append(form);container.append(panel);
+}
+
+
+function renderBucketPage(container,bucket){
+  const items=getState()[bucket]||[];
+  const label=bucket==="archive"?"بایگانی":"زباله‌دان";
+  container.append(pageHeading(bucket,bucket==="archive"?"موارد بایگانی‌شده را هر زمان خواستی برگردان.":"موارد حذف‌شده را بازیابی یا برای همیشه پاک کن."));
+  container.append(card(label+" · "+items.length,list(items,item=>{
+    const row=$("article","simple-record"),body=$("div","");
+    body.append($("strong","",item.title||"بدون عنوان"));
+    body.append($("small","record-date",faDate(item.movedAt||item.createdAt)));
+    const actions=$("div","record-actions");
+    actions.append(button("بازیابی","btn-secondary",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
+    if(bucket==="archive") actions.append(button("انتقال به زباله‌دان","row-remove",()=>{moveToTrash(item.originalCollection||"notes",item.id);renderPage(bucket);}));
+    else actions.append(button("حذف همیشگی","row-remove",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
+    row.append(body,actions);return row;
+  })));
+}
+function renderAIPlanner(container){
+  const state=getState(),pending=(state.tasks||[]).filter(t=>t.status!=="completed");
+  container.append(pageHeading("ai-planner","دستیار برنامه‌ریزی My Planner"));
+  const panel=card("اتصال هوش مصنوعی",null,"insight-card");
+  panel.append($("p","insight-copy","زیرساخت رابط دستیار آماده شده، اما سرویس مدل هوش مصنوعی هنوز به سرور متصل نشده است؛ بنابراین این صفحه فعلاً پاسخ ساختگی را به‌عنوان هوش مصنوعی نمایش نمی‌دهد."));
+  panel.append($("p","muted-copy","وظایف باز فعلی: "+pending.length+" مورد. پس از اتصال امن سرویس AI، دستیار می‌تواند با اجازه‌ی تو از همین داده‌ها برای پیشنهاد برنامه استفاده کند."));
+  container.append(panel);
+}
+function renderStatistics(container){
+  const state=getState(),tasks=state.tasks||[],done=tasks.filter(t=>t.status==="completed").length;
+  const grid=$("div","stats-grid");
+  grid.append(statCard("کل وظایف",tasks.length,"ثبت‌شده"),statCard("تکمیل‌شده",done,"انجام‌شده"),statCard("در انتظار",tasks.length-done,"باقی‌مانده"));
+  container.append(pageHeading("statistics","نمای کلی بر اساس اطلاعات ذخیره‌شده در این دستگاه."),grid);
+}
+function renderLifeDashboard(container){
+  const state=getState(),tasks=state.tasks||[],goals=state.goals||[],habits=state.habits||[];
+  const grid=$("div","stats-grid");
+  grid.append(statCard("وظایف باز",tasks.filter(t=>t.status!=="completed").length,"برای پیگیری"),statCard("اهداف",goals.length,"ثبت‌شده"),statCard("عادت‌ها",habits.length,"ثبت‌شده"));
+  container.append(pageHeading("life-dashboard","نمای کلی بخش‌های برنامه."),grid);
 }
 
 function renderPage(page="home"){
@@ -262,10 +299,11 @@ function renderPage(page="home"){
   else if(page==="focus")renderFocus(container);
   else if(page==="settings")renderSettings(container);
   else if(page==="support")renderSupport(container);
-  else if(page==="archive"||page==="trash"){
-    container.append(pageHeading(page,"این بخش در مرحله‌ی بعدی به چرخه‌ی بایگانی و بازیابی متصل می‌شود."));
-    container.append(card("هنوز خالی است",empty("فعلاً موردی در این بخش وجود ندارد.")));
-  } else renderCollection(container,page);
+  else if(page==="archive"||page==="trash")renderBucketPage(container,page);
+  else if(page==="ai-planner")renderAIPlanner(container);
+  else if(page==="statistics")renderStatistics(container);
+  else if(page==="life-dashboard")renderLifeDashboard(container);
+  else renderCollection(container,page);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
 }
 
