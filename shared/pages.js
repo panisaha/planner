@@ -99,11 +99,30 @@ function makeHeader(page) {
   if (window.lucide?.createIcons) window.lucide.createIcons();
 }
 
+const PAGE_TITLES_EN = {
+  home:"Home",calendar:"Calendar",tasks:"Tasks",journal:"Journal",goals:"Goals",focus:"Focus",
+  study:"Study",finance:"Finance",statistics:"Statistics","ai-planner":"AI Planner",reminders:"Reminders",
+  "habit-garden":"Habit Garden",mood:"Mood & Energy",bookshelf:"Bookshelf",watchlist:"Watchlist",
+  notes:"Notes","life-dashboard":"Life Dashboard",settings:"Settings",support:"Support",archive:"Archive",trash:"Trash"
+};
 function pageHeading(page, subtitle) {
   const head = $("div","page-heading");
   const copy = $("div","");
-  copy.append($("h1","page-title",PAGE_TITLES[page] || "My Planner"));
-  if (subtitle) copy.append($("p","page-subtitle",subtitle));
+  const en = getLanguage() === "en";
+  const englishSubtitles = {
+    home:"A little progress still counts.",calendar:"Plan your time with clarity.",
+    tasks:"Keep your next steps in one place.",journal:"A space for your daily thoughts.",
+    goals:"Turn intentions into achievable steps.",focus:"Make room for focused work.",
+    study:"Organize your learning.",finance:"Keep an eye on your finances.",
+    statistics:"See your progress over time.", "ai-planner":"A thoughtful planning companion.",
+    reminders:"The things you don't want to miss.", "habit-garden":"Small habits grow over time.",
+    mood:"Check in with yourself.",bookshelf:"Your reading corner.",watchlist:"Keep track of what you want to watch.",
+    notes:"Your ideas, collected.", "life-dashboard":"A wider view of your life.",
+    settings:"Make My Planner feel like yours."
+  };
+  copy.append($("h1","page-title",en?(PAGE_TITLES_EN[page]||"My Planner"):(PAGE_TITLES[page]||"My Planner")));
+  const translatedSubtitle=en?(englishSubtitles[page]||""):subtitle;
+  if (translatedSubtitle) copy.append($("p","page-subtitle",translatedSubtitle));
   head.append(copy);
   return head;
 }
