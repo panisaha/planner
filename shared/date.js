@@ -20,7 +20,8 @@ const DateManager = {
   },
 
   getDate(date = new Date(), options = {}) {
-    const calendar = options.calendar || this.getCalendar();
+    const { calendar: requestedCalendar, ...formatOptions } = options;
+    const calendar = requestedCalendar || this.getCalendar();
 
     const locale = calendar === "persian"
       ? "fa-IR-u-ca-persian"
@@ -30,7 +31,7 @@ const DateManager = {
       year: "numeric",
       month: "long",
       day: "numeric",
-      ...options
+      ...formatOptions
     }).format(new Date(date));
   },
 
