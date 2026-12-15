@@ -1,4 +1,3 @@
-
 /* =====================================
    MY PLANNER — ROUTER
    ===================================== */
@@ -51,6 +50,21 @@ function getRouteFromLocation() {
     : parts;
 
   return routeParts;
+}
+
+/* Eitaa start_param is a navigation hint, never an authentication token. */
+function getEitaaStartParam() {
+  const sdkValue = window.Eitaa?.WebApp?.initDataUnsafe?.start_param;
+  if (typeof sdkValue === "string" && sdkValue.trim()) {
+    return sdkValue.trim();
+  }
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("tgWebAppStartParam")?.trim() || "";
+  } catch {
+    return "";
+  }
 }
 
 function resolveRoute() {
@@ -152,7 +166,11 @@ function initRouter() {
   window.addEventListener("hashchange", handleRouteChange);
   window.addEventListener("popstate", handleRouteChange);
 
-  if (!window.location.hash.startsWith("#/")) {
+  const startParam = getEitaaStartParam();
+  if (ROUTES.includes(startParam)) {
+    // Only known internal page IDs are accepted as deep links.
+    history.replaceState(null, "", buildRoute(DEFAULT_LANGUAGE, startParam));
+  } else if (!window.location.hash.startsWith("#/")) {
     const route = resolveRoute();
 
     const initialRoute = buildRoute(
@@ -172,5 +190,6 @@ export {
   navigateTo,
   changeRouteLanguage,
   resolveRoute,
-  buildRoute
+  buildRoute,
+  getEitaaStartParam
 };
