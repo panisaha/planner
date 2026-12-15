@@ -33,7 +33,7 @@ const EitaaBridge = {
     const initData = this.getInitData();
     if (!initData) return { sent: false, reason: "eitaa_init_data_missing" };
     const base = document.querySelector('meta[name="planner-api-base"]')?.content || "";
-    const endpoint = (base ? base.replace(/\/$/,"") : "") + "/api/eitaa/messages";
+    const endpoint = base ? base.replace(/\/$/,"") + "/api/eitaa/messages" : new URL("api/eitaa/messages", window.location.href).toString();
     try {
       const response = await fetch(endpoint, {
         method: "POST",
