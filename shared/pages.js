@@ -1,5 +1,5 @@
 /* MY PLANNER — PAGE RENDERER */
-import { getState, addItem, updateItem, deleteItem, updateSettings, moveToTrash, restoreBucketItem, moveArchivedItemToTrash, permanentlyDeleteBucketItem } from "./store.js";
+import { getState, addItem, updateItem, deleteItem, updateSettings, archiveItem, moveToTrash, restoreBucketItem, moveArchivedItemToTrash, permanentlyDeleteBucketItem } from "./store.js";
 import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
@@ -173,7 +173,10 @@ function renderCollection(container,page){
     const content=$("div","");content.append($("strong","",item.title||"بدون عنوان"));
     if(item.content)content.append($("p","record-description",item.content));
     content.append($("small","record-date",faDate(item.date||item.createdAt)));
-    row.append(content,button("حذف","row-remove",()=>{moveToTrash(collection,item.id);renderPage(page);}));
+    const actions=$("div","record-actions");
+    actions.append(button("بایگانی","row-remove",()=>{archiveItem(collection,item.id);renderPage(page);}));
+    actions.append(button("حذف","row-remove",()=>{moveToTrash(collection,item.id);renderPage(page);}));
+    row.append(content,actions);
     return row;
   })));
 }
@@ -189,7 +192,11 @@ function renderCalendar(container){
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value});showToast("رویداد ثبت شد");renderPage("calendar");});
   panel.append(form);container.append(panel);
   const sorted=[...events].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");row.append($("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:"")),button("حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));return row;})));
+  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");const body=$("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:""));
+    const actions=$("div","record-actions");
+    actions.append(button("بایگانی","row-remove",()=>{archiveItem("events",event.id);renderPage("calendar");}));
+    actions.append(button("حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+    row.append(body,actions);return row;})));
 }
 
 function renderFocus(container){
