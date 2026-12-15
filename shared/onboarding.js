@@ -1,6 +1,5 @@
 /* EITAA FIRST-OPEN WELCOME FLOW */
 import EitaaBridge from "./eitaa.js";
-import { showToast } from "./messages.js";
 
 const ASKED_KEY = "my-planner-eitaa-permission-asked";
 const WELCOME_ID = "my-planner-welcome-v1";
