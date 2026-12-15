@@ -1,0 +1,262 @@
+/* MY PLANNER — PAGE RENDERER */
+import { getState, addItem, updateItem, deleteItem, updateSettings } from "./store.js";
+import ThemeManager from "./theme.js";
+import { setLanguage, getLanguage } from "./language.js";
+import { showToast } from "./messages.js";
+
+const PAGE_TITLES = {
+  home:"خانه", calendar:"تقویم", tasks:"وظایف", journal:"دفتر روزانه",
+  goals:"اهداف", focus:"تمرکز", study:"مطالعه", finance:"مدیریت مالی",
+  statistics:"آمار", "ai-planner":"برنامه‌ریز هوشمند", reminders:"یادآورها",
+  "habit-garden":"باغ عادت‌ها", mood:"حال و انرژی", bookshelf:"کتابخانه",
+  watchlist:"فهرست تماشا", notes:"یادداشت‌ها", "life-dashboard":"داشبورد زندگی",
+  settings:"تنظیمات", support:"پشتیبانی", archive:"بایگانی", trash:"زباله‌دان"
+};
+const COLLECTIONS = {
+  tasks:"tasks", calendar:"events", goals:"goals", notes:"notes",
+  journal:"journalEntries", reminders:"reminders", mood:"moodEntries",
+  study:"studySubjects", finance:"transactions", bookshelf:"books", watchlist:"watchlist"
+};
+let activePage = "home";
+
+const $ = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const button = (text, cls, action) => {
+  const node = $("button", "btn " + (cls || "btn-secondary"), text);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+};
+const card = (title, body, extra) => {
+  const node = $("section", "card " + (extra || ""));
+  if (title) node.append($("h2", "card-title", title));
+  if (body) node.append(body);
+  return node;
+};
+const empty = (message) => $("p", "empty-copy", message);
+const faDate = (date) => {
+  try { return new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium"}).format(new Date(date)); }
+  catch { return date || "—"; }
+};
+const todayISO = () => {
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+};
+const list = (items, renderer) => {
+  const ul = $("div","record-list");
+  if (!items.length) { ul.append(empty("هنوز موردی ثبت نشده است.")); return ul; }
+  items.forEach(item => ul.append(renderer(item)));
+  return ul;
+};
+
+function makeHeader(page) {
+  const header = document.getElementById("app-header");
+  if (!header) return;
+  const wrap = $("div","app-topbar");
+  const brand = $("div","brand-lockup");
+  const mark = $("div","brand-mark","م");
+  const names = $("div","brand-names");
+  names.append($("strong","","My Planner"),$("small","","برنامه‌ریز شخصی تو"));
+  brand.append(mark,names);
+  const actions = $("div","topbar-actions");
+  actions.append(button("⌕","icon-button",()=>document.dispatchEvent(new CustomEvent("planner:searchopen"))));
+  actions.append(button(ThemeManager.getTheme()==="dark"?"☼":"☾","icon-button",()=>ThemeManager.toggle()));
+  wrap.append(brand,actions);
+  header.replaceChildren(wrap);
+}
+
+function pageHeading(page, subtitle) {
+  const head = $("div","page-heading");
+  const copy = $("div","");
+  copy.append($("h1","page-title",PAGE_TITLES[page] || "My Planner"));
+  if (subtitle) copy.append($("p","page-subtitle",subtitle));
+  head.append(copy);
+  return head;
+}
+
+function statCard(label,value,detail) {
+  const el = $("div","stat-card");
+  el.append($("span","stat-label",label),$("strong","stat-value",String(value)),$("small","stat-detail",detail||""));
+  return el;
+}
+
+function renderHome(container) {
+  const state = getState();
+  const tasks = state.tasks || [];
+  const todayTasks = tasks.filter(t => t.status !== "completed");
+  const done = tasks.filter(t => t.status === "completed").length;
+  const goals = state.goals || [];
+  const greeting = new Date().getHours()<12 ? "صبح بخیر" : new Date().getHours()<18 ? "روز بخیر" : "عصر بخیر";
+  container.append(pageHeading("home","یک قدم کوچک هم پیشرفت محسوب می‌شود."));
+  const welcome = card("",null,"welcome-card");
+  const welcomeRow = $("div","welcome-row");
+  const welcomeCopy = $("div","");
+  welcomeCopy.append($("span","eyebrow",faDate(new Date())), $("h2","welcome-title",greeting+" 🌱"), $("p","welcome-text","برای امروزت یک برنامه‌ی سبک و قابل انجام بچین."));
+  welcomeRow.append(welcomeCopy,button("افزودن وظیفه","btn-primary",()=>openEditor("tasks")));
+  welcome.append(welcomeRow);
+  container.append(welcome);
+  const stats = $("div","stats-grid");
+  stats.append(statCard("وظایف باقی‌مانده",todayTasks.length,"برای پیگیری"),statCard("تکمیل‌شده",done,"در همه‌ی روزها"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
+  container.append(stats);
+  const grid = $("div","content-grid");
+  const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,5),t=>taskRow(t)));
+  taskCard.append(button("رفتن به همه وظایف","btn-quiet",()=>location.hash="#/fa/tasks"));
+  const insight = card("پیشنهاد امروز",null,"insight-card");
+  insight.append($("p","insight-copy",todayTasks.length>5
+    ? "برنامه‌ات شلوغ به نظر می‌رسد؛ فقط سه کار مهم را برای امروز انتخاب کن."
+    : todayTasks.length ? "یک کار را انتخاب کن و فقط ۱۵ دقیقه روی شروع آن تمرکز کن."
+    : "امروز فضای خوبی برای برنامه‌ریزی و تعیین یک هدف کوچک داری."));
+  insight.append($("span","insight-note","پیشنهاد محلی برنامه؛ اتصال هوش مصنوعی هنوز راه‌اندازی نشده است."));
+  grid.append(taskCard,insight);
+  container.append(grid);
+}
+
+function taskRow(task) {
+  const row = $("div","task-row");
+  const check = $("input","task-check");
+  check.type="checkbox"; check.checked=task.status==="completed";
+  check.setAttribute("aria-label","تغییر وضعیت وظیفه");
+  check.addEventListener("change",()=>{updateItem("tasks",task.id,{status:check.checked?"completed":"pending"});renderPage(activePage);});
+  const body = $("div","task-row-body");
+  body.append($("strong","task-name",task.title||"بدون عنوان"));
+  const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
+  body.append(meta);
+  const remove = button("×","row-remove",()=>{deleteItem("tasks",task.id);renderPage(activePage);showToast("وظیفه حذف شد");});
+  row.append(check,body,remove);
+  if(task.status==="completed") row.classList.add("is-complete");
+  return row;
+}
+function priorityLabel(p){return ({high:"زیاد",medium:"متوسط",low:"کم"})[p]||p;}
+
+function renderTasks(container) {
+  const tasks = getState().tasks || [];
+  container.append(pageHeading("tasks","کارهایت را ثبت کن، اولویت بده و پیشرفت را ببین."));
+  const panel = card("افزودن وظیفه",null,"editor-card");
+  const form = $("form","inline-form");
+  const title = $("input","form-control"); title.placeholder="مثلاً: مرور فصل اول"; title.required=true; title.maxLength=120;
+  const date = $("input","form-control"); date.type="date"; date.value=todayISO();
+  const priority = $("select","form-control");
+  [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
+  form.append(field("عنوان وظیفه",title),field("موعد",date),field("اولویت",priority),button("افزودن","btn-primary",()=>{}));
+  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
+  panel.append(form); container.append(panel);
+  const pending=tasks.filter(t=>t.status!=="completed"), completed=tasks.filter(t=>t.status==="completed");
+  const grid=$("div","content-grid");
+  grid.append(card("در انتظار انجام · "+pending.length,list(pending,taskRow)),card("تکمیل‌شده · "+completed.length,list(completed,taskRow)));
+  container.append(grid);
+}
+
+function field(label,control){
+  const wrap=$("label","form-field");wrap.append($("span","field-label",label),control);return wrap;
+}
+function renderCollection(container,page){
+  const collection=COLLECTIONS[page]||"notes";
+  const items=getState()[collection]||[];
+  const label=PAGE_TITLES[page]||page;
+  container.append(pageHeading(page,"اطلاعاتت را اینجا ثبت و در همین دستگاه نگه‌داری کن."));
+  const panel=card("افزودن مورد جدید",null,"editor-card");
+  const form=$("form","inline-form");
+  const title=$("input","form-control");title.placeholder=page==="notes"?"عنوان یادداشت": "عنوان "+label;title.required=true;title.maxLength=140;
+  const details=$("textarea","form-control");details.placeholder="توضیحات (اختیاری)";details.rows=2;
+  form.append(field("عنوان",title),field("توضیحات",details),button("ذخیره","btn-primary",()=>{}));
+  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem(collection,{title:title.value.trim(),content:details.value.trim(),status:"active",date:todayISO()});showToast("ذخیره شد");renderPage(page);});
+  panel.append(form);container.append(panel);
+  container.append(card("موارد ثبت‌شده · "+items.length,list(items,item=>{
+    const row=$("article","simple-record");
+    const content=$("div","");content.append($("strong","",item.title||"بدون عنوان"));
+    if(item.content)content.append($("p","record-description",item.content));
+    content.append($("small","record-date",faDate(item.date||item.createdAt)));
+    row.append(content,button("حذف","row-remove",()=>{deleteItem(collection,item.id);renderPage(page);}));
+    return row;
+  })));
+}
+
+function renderCalendar(container){
+  const state=getState(),events=state.events||[];
+  container.append(pageHeading("calendar","قرارها و رویدادهای مهمت را ثبت کن."));
+  const panel=card("ثبت رویداد",null,"editor-card"),form=$("form","inline-form");
+  const title=$("input","form-control");title.placeholder="عنوان رویداد";title.required=true;
+  const date=$("input","form-control");date.type="date";date.value=todayISO();
+  const time=$("input","form-control");time.type="time";
+  form.append(field("عنوان",title),field("تاریخ",date),field("ساعت",time),button("ثبت رویداد","btn-primary",()=>{}));
+  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value});showToast("رویداد ثبت شد");renderPage("calendar");});
+  panel.append(form);container.append(panel);
+  const sorted=[...events].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");row.append($("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:"")),button("حذف","row-remove",()=>{deleteItem("events",event.id);renderPage("calendar");}));return row;})));
+}
+
+function renderFocus(container){
+  container.append(pageHeading("focus","یک بازه‌ی کوتاه انتخاب کن و با تمرکز پیش برو."));
+  const panel=card("تایمر تمرکز",null,"focus-panel");
+  const display=$("strong","timer-display","۲۵:۰۰");
+  const controls=$("div","timer-controls");
+  const start=button("شروع","btn-primary",()=>runTimer());
+  let remaining=1500, timer=null;
+  function paint(){display.textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");}
+  function runTimer(){if(timer){clearInterval(timer);timer=null;start.textContent="ادامه";return;}start.textContent="مکث";timer=setInterval(()=>{remaining--;paint();if(remaining<=0){clearInterval(timer);timer=null;start.textContent="شروع دوباره";showToast("آفرین! زمان تمرکز تمام شد.");}},1000);}
+  controls.append(start,button("شروع مجدد","btn-secondary",()=>{if(timer)clearInterval(timer);timer=null;remaining=1500;paint();start.textContent="شروع";}));
+  panel.append(display,controls,$("p","muted-copy","مدت پیش‌فرض: ۲۵ دقیقه"));
+  container.append(panel);
+}
+
+function renderSettings(container){
+  const settings=getState().settings||{};
+  container.append(pageHeading("settings","تنظیمات تجربه‌ی استفاده از برنامه."));
+  const panel=card("شخصی‌سازی",null,"settings-panel");
+  const theme=$("select","form-control");
+  [["dark","تیره"],["light","روشن"],["coffee","قهوه‌ای"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.theme||"dark")===v;theme.append(o);});
+  theme.addEventListener("change",()=>{if(theme.value==="coffee"){document.documentElement.dataset.theme="coffee";updateSettings({theme:"coffee"});}else ThemeManager.setTheme(theme.value);});
+  const language=$("select","form-control");
+  [["fa","فارسی"],["en","English"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=getLanguage()===v;language.append(o);});
+  language.addEventListener("change",()=>setLanguage(language.value));
+  const calendar=$("select","form-control");
+  [["persian","شمسی"],["gregorian","میلادی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.calendar||"persian")===v;calendar.append(o);});
+  calendar.addEventListener("change",()=>updateSettings({calendar:calendar.value}));
+  panel.append(field("پوسته",theme),field("زبان",language),field("تقویم",calendar));
+  panel.append($("p","muted-copy","اطلاعات این نسخه در حافظه‌ی مرورگر همین دستگاه ذخیره می‌شود."));
+  container.append(panel);
+}
+
+function renderSupport(container){
+  container.append(pageHeading("support","پیشنهادها و گزارش خطاهایت را برای بررسی ثبت کن."));
+  const panel=card("ارسال پیام",null,"editor-card"),form=$("form","support-form");
+  const type=$("select","form-control");
+  [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
+  const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری در نسخه آزمایشی)";
+  const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
+  form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),button("ثبت درخواست","btn-primary",()=>{}));
+  form.addEventListener("submit",e=>{e.preventDefault();addItem("notes",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
+  panel.append(form);container.append(panel);
+}
+
+function renderPage(page="home"){
+  activePage=page;
+  const container=document.getElementById("page-container");
+  if(!container)return;
+  container.replaceChildren();
+  makeHeader(page);
+  if(page==="home")renderHome(container);
+  else if(page==="tasks")renderTasks(container);
+  else if(page==="calendar")renderCalendar(container);
+  else if(page==="focus")renderFocus(container);
+  else if(page==="settings")renderSettings(container);
+  else if(page==="support")renderSupport(container);
+  else if(page==="archive"||page==="trash"){
+    container.append(pageHeading(page,"این بخش در مرحله‌ی بعدی به چرخه‌ی بایگانی و بازیابی متصل می‌شود."));
+    container.append(card("هنوز خالی است",empty("فعلاً موردی در این بخش وجود ندارد.")));
+  } else renderCollection(container,page);
+  container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
+}
+
+function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
+function initPages(){
+  window.addEventListener("planner:routechange",e=>renderPage(e.detail.page));
+  window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
+  window.addEventListener("planner:languagechange",()=>renderPage(activePage));
+  renderPage("home");
+}
+export { initPages, renderPage };
