@@ -4,6 +4,7 @@ import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
 import EitaaBridge from "./eitaa.js";
+import SearchManager from "./search.js";
 
 const PAGE_TITLES = {
   home:"خانه", calendar:"تقویم", tasks:"وظایف", journal:"دفتر روزانه",
@@ -128,8 +129,10 @@ function taskRow(task) {
   body.append($("strong","task-name",task.title||"بدون عنوان"));
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
-  const remove = button("×","row-remove",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");});
-  row.append(check,body,remove);
+  const actions=$("div","record-actions");
+  actions.append(button("بایگانی","row-remove",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
+  actions.append(button("×","row-remove",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
+  row.append(check,body,actions);
   if(task.status==="completed") row.classList.add("is-complete");
   return row;
 }
@@ -314,11 +317,37 @@ function renderPage(page="home"){
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
 }
 
+
+function openSearch(){
+  const root=document.getElementById("search-container");
+  if(!root)return;
+  const overlay=$("div","search-backdrop");
+  const panel=$("section","search-panel");
+  const top=$("div","search-top");
+  const input=$("input","form-control");input.type="search";input.placeholder="جستجو در وظایف، یادداشت‌ها و رویدادها...";
+  const close=button("×","row-remove",()=>root.replaceChildren());
+  top.append(input,close);
+  const results=$("div","search-results");
+  results.append(empty("برای جستجو، عبارتی بنویس."));
+  function runSearch(){
+    const matches=SearchManager.search(input.value);
+    SearchManager.renderResults(results,matches,result=>{
+      const route=({events:"calendar",journalEntries:"journal",studySubjects:"study",transactions:"finance",books:"bookshelf"})[result.collection]||result.collection;
+      root.replaceChildren();
+      location.hash="#/fa/"+route;
+    });
+  }
+  input.addEventListener("input",runSearch);
+  overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});
+  panel.append(top,results);overlay.append(panel);root.replaceChildren(overlay);input.focus();
+}
+
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
 function initPages(){
   window.addEventListener("planner:routechange",e=>renderPage(e.detail.page));
   window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));
+  window.addEventListener("planner:searchopen",openSearch);
   renderPage("home");
 }
 export { initPages, renderPage };
