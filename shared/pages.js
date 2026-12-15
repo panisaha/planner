@@ -5,6 +5,7 @@ import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
 import EitaaBridge from "./eitaa.js";
 import SearchManager from "./search.js";
+import { navigateTo } from "./router.js";
 
 const PAGE_TITLES = {
   home:"خانه", calendar:"تقویم", tasks:"وظایف", journal:"دفتر روزانه",
