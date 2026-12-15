@@ -3,7 +3,7 @@
    ===================================== */
 
 const App = {
-  version: "1.0.1",
+  version: "1.1.0",
   started: false,
   modules: {},
 
@@ -18,10 +18,12 @@ const App = {
       this.modules.navigation.initNavigation();
       this.modules.pages.initPages();
       this.modules.router.initRouter();
+      window.Eitaa?.WebApp?.ready?.();
       this.started = true;
       document.documentElement.dataset.appReady = "true";
       document.getElementById("loading-screen")?.setAttribute("hidden", "");
       console.log("My Planner initialized successfully.");
+      this.modules.onboarding.startEitaaOnboarding().catch(error => console.warn("Eitaa onboarding unavailable:", error));
     } catch (error) {
       console.error("My Planner startup error:", error);
       this.showError();
@@ -29,15 +31,16 @@ const App = {
   },
 
   async loadModules() {
-    const [language, navigation, router, theme, messages, pages] = await Promise.all([
+    const [language, navigation, router, theme, messages, pages, onboarding] = await Promise.all([
       import("./language.js"),
       import("./navigation.js"),
       import("./router.js"),
       import("./theme.js"),
       import("./messages.js"),
-      import("./pages.js")
+      import("./pages.js"),
+      import("./onboarding.js")
     ]);
-    Object.assign(this.modules, { language, navigation, router, theme, messages, pages });
+    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding });
   },
 
   showLoading() {
