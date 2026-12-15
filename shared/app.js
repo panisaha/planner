@@ -12,6 +12,7 @@ const App = {
     this.showLoading();
     try {
       await this.loadModules();
+      this.modules.pwa.default.registerServiceWorker();
       await this.modules.language.initLanguage();
       this.modules.theme.default.init();
       this.modules.messages.default.init();
@@ -31,16 +32,17 @@ const App = {
   },
 
   async loadModules() {
-    const [language, navigation, router, theme, messages, pages, onboarding] = await Promise.all([
+    const [language, navigation, router, theme, messages, pages, onboarding, pwa] = await Promise.all([
       import("./language.js"),
       import("./navigation.js"),
       import("./router.js"),
       import("./theme.js"),
       import("./messages.js"),
       import("./pages.js"),
-      import("./onboarding.js")
+      import("./onboarding.js"),
+      import("./pwa.js")
     ]);
-    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding });
+    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding, pwa });
   },
 
   showLoading() {
