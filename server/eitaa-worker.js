@@ -35,7 +35,7 @@ async function verifyInitData(initData, token) {
   if (!receivedHash) return null;
   params.delete("hash");
   const checkString = Array.from(params.entries())
-    .sort(([a],[b]) => a.localeCompare(b))
+    .sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([key,value]) => key + "=" + value)
     .join("\n");
   const secret = await hmac(encoder.encode("WebAppData"), encoder.encode(token));
@@ -80,7 +80,7 @@ async function handleSend(request, env) {
     const message = String(result.description || result.error || "eitaa_send_failed").slice(0,180);
     return json({ok:false,error:message}, response.status===429 ? 429 : 502);
   }
-  await env.NOTIFICATION_KV.put(idempotencyKey, "1", { expirationTtl:60*60*24*180 });
+  await env.NOTIFICATION_KV.put(idempotencyKey, "1");
   return json({ok:true,result:"success"});
 }
 export default {
