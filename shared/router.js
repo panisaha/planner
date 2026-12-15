@@ -20,7 +20,11 @@ const ROUTES = [
   "bookshelf",
   "watchlist",
   "notes",
-  "life-dashboard"
+  "life-dashboard",
+  "settings",
+  "support",
+  "archive",
+  "trash"
 ];
 
 const DEFAULT_LANGUAGE = "fa";
