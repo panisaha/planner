@@ -58,6 +58,7 @@ async function handleSend(request, env) {
   }
   const user = await verifyInitData(body.initData, env.EITAA_PROGRAM_TOKEN);
   if (!user) return json({ok:false,error:"invalid_or_expired_init_data_or_permission"},401);
+  if (user.allows_write_to_pm !== true) return json({ok:false,error:"write_permission_required"},403);
   const notificationId = String(body.notificationId || "").slice(0,100);
   if (!notificationId) return json({ok:false,error:"notification_id_required"},400);
 
