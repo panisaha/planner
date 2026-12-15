@@ -1,5 +1,5 @@
 /* MY PLANNER — PAGE RENDERER */
-import { getState, addItem, updateItem, deleteItem, updateSettings, moveToTrash, restoreBucketItem, permanentlyDeleteBucketItem } from "./store.js";
+import { getState, addItem, updateItem, deleteItem, updateSettings, moveToTrash, restoreBucketItem, moveArchivedItemToTrash, permanentlyDeleteBucketItem } from "./store.js";
 import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
@@ -261,7 +261,7 @@ function renderBucketPage(container,bucket){
     body.append($("small","record-date",faDate(item.movedAt||item.createdAt)));
     const actions=$("div","record-actions");
     actions.append(button("بازیابی","btn-secondary",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
-    if(bucket==="archive") actions.append(button("انتقال به زباله‌دان","row-remove",()=>{moveToTrash(item.originalCollection||"notes",item.id);renderPage(bucket);}));
+    if(bucket==="archive") actions.append(button("انتقال به زباله‌دان","row-remove",()=>{moveArchivedItemToTrash(item.id);renderPage(bucket);}));
     else actions.append(button("حذف همیشگی","row-remove",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
     row.append(body,actions);return row;
   })));
