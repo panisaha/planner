@@ -4,7 +4,7 @@
    ===================================== */
 
 :root {
-  font-family: "Vazirmatn", "Tahoma", sans-serif;
+  font-family: "B Nazanin", "BNazanin", "Vazirmatn", Tahoma, sans-serif;
 
   color-scheme: dark;
 
@@ -17,7 +17,7 @@
   --primary-hover: #650d2b;
 
   --cream: #f3e9dc;
-  --pink: #d9aabd;
+  --pink: #c98fa8;
 
   --text-primary: #f3e9dc;
   --text-secondary: #b9aeb1;
@@ -332,3 +332,8 @@ ol {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Language-aware typography */
+html[lang="en"],html[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+html[lang="fa"],html[lang="fa"] body{font-family:"B Nazanin","BNazanin","Vazirmatn",Tahoma,sans-serif}
