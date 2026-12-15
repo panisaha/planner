@@ -34,13 +34,18 @@ const GLOBAL_ITEMS = [
 ];
 
 function createIcon(name) {
-  const icon = document.createElement("img");
-
-  icon.src = `./assets/icons/${name}.svg`;
-  icon.alt = "";
-  icon.className = "navigation-icon";
+  const symbols = {
+    home:"⌂", "calendar-days":"▦", "list-checks":"☷", "book-heart":"♡",
+    target:"◎", timer:"◷", "graduation-cap":"⌑", wallet:"▤",
+    "chart-no-axes-column-increasing":"▥", "brain-circuit":"✳", bell:"♧",
+    sprout:"❀", "heart-pulse":"♡", library:"▥", clapperboard:"▣",
+    "notebook-pen":"▤", "layout-dashboard":"▦", settings:"⚙",
+    headset:"◖", archive:"▣", "trash-2":"⌫"
+  };
+  const icon = document.createElement("span");
+  icon.className = "navigation-icon navigation-icon-fallback";
+  icon.textContent = symbols[name] || "•";
   icon.setAttribute("aria-hidden", "true");
-
   return icon;
 }
 
