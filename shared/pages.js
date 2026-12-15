@@ -3,6 +3,7 @@ import { getState, addItem, updateItem, deleteItem, updateSettings } from "./sto
 import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
+import EitaaBridge from "./eitaa.js";
 
 const PAGE_TITLES = {
   home:"خانه", calendar:"تقویم", tasks:"وظایف", journal:"دفتر روزانه",
@@ -221,6 +222,20 @@ function renderSettings(container){
   panel.append(field("پوسته",theme),field("زبان",language),field("تقویم",calendar));
   panel.append($("p","muted-copy","اطلاعات این نسخه در حافظه‌ی مرورگر همین دستگاه ذخیره می‌شود."));
   container.append(panel);
+  const eitaaPanel=card("اتصال به ایتا",null,"settings-panel");
+  const eitaaUser=EitaaBridge.getUser();
+  eitaaPanel.append($("p","muted-copy",eitaaUser ? ("حساب متصل: "+(eitaaUser.firstName||"کاربر ایتا")) : "این گزینه فقط داخل محیط برنامک ایتا فعال می‌شود."));
+  if(EitaaBridge.isAvailable()){
+    eitaaPanel.append(button("فعال‌سازی پیام‌های ایتا","btn-secondary",async()=>{
+      const permission=await EitaaBridge.requestWriteAccess();
+      if(!permission.granted){showToast("مجوز ارسال پیام داده نشد.","warning");return;}
+      try{localStorage.setItem("my-planner-eitaa-permission-asked","yes");}catch{}
+      const result=await EitaaBridge.sendMessageRequest({text:"**سلام 🌱**\n\nپیام‌رسانی My Planner برای این حساب فعال شد.",notificationId:"my-planner-permission-confirmed-v1"});
+      showToast(result.sent?"اتصال پیام‌رسانی با موفقیت انجام شد.":"مجوز ثبت شد؛ سرویس سرور هنوز آماده نیست.","warning");
+    }));
+  }
+  container.append(eitaaPanel);
+
 }
 
 function renderSupport(container){
