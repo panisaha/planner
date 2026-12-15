@@ -31,6 +31,7 @@ const button = (text, cls, action) => {
   node.addEventListener("click", action);
   return node;
 };
+const submitButton = (text, cls) => { const node = $("button", "btn " + (cls || "btn-primary"), text); node.type = "submit"; return node; };
 const card = (title, body, extra) => {
   const node = $("section", "card " + (extra || ""));
   if (title) node.append($("h2", "card-title", title));
@@ -141,7 +142,7 @@ function renderTasks(container) {
   const date = $("input","form-control"); date.type="date"; date.value=todayISO();
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
-  form.append(field("عنوان وظیفه",title),field("موعد",date),field("اولویت",priority),button("افزودن","btn-primary",()=>{}));
+  form.append(field("عنوان وظیفه",title),field("موعد",date),field("اولویت",priority),submitButton("افزودن","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
   panel.append(form); container.append(panel);
   const pending=tasks.filter(t=>t.status!=="completed"), completed=tasks.filter(t=>t.status==="completed");
@@ -162,7 +163,7 @@ function renderCollection(container,page){
   const form=$("form","inline-form");
   const title=$("input","form-control");title.placeholder=page==="notes"?"عنوان یادداشت": "عنوان "+label;title.required=true;title.maxLength=140;
   const details=$("textarea","form-control");details.placeholder="توضیحات (اختیاری)";details.rows=2;
-  form.append(field("عنوان",title),field("توضیحات",details),button("ذخیره","btn-primary",()=>{}));
+  form.append(field("عنوان",title),field("توضیحات",details),submitButton("ذخیره","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem(collection,{title:title.value.trim(),content:details.value.trim(),status:"active",date:todayISO()});showToast("ذخیره شد");renderPage(page);});
   panel.append(form);container.append(panel);
   container.append(card("موارد ثبت‌شده · "+items.length,list(items,item=>{
@@ -182,7 +183,7 @@ function renderCalendar(container){
   const title=$("input","form-control");title.placeholder="عنوان رویداد";title.required=true;
   const date=$("input","form-control");date.type="date";date.value=todayISO();
   const time=$("input","form-control");time.type="time";
-  form.append(field("عنوان",title),field("تاریخ",date),field("ساعت",time),button("ثبت رویداد","btn-primary",()=>{}));
+  form.append(field("عنوان",title),field("تاریخ",date),field("ساعت",time),submitButton("ثبت رویداد","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value});showToast("رویداد ثبت شد");renderPage("calendar");});
   panel.append(form);container.append(panel);
   const sorted=[...events].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
@@ -228,7 +229,7 @@ function renderSupport(container){
   [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری در نسخه آزمایشی)";
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
-  form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),button("ثبت درخواست","btn-primary",()=>{}));
+  form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),submitButton("ثبت درخواست","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();addItem("notes",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
   panel.append(form);container.append(panel);
 }
