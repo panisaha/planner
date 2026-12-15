@@ -65,6 +65,11 @@ async function handleSend(request, env) {
   if (await env.NOTIFICATION_KV.get(idempotencyKey)) {
     return json({ok:true,result:"success",duplicate:true});
   }
+  const day = new Date().toISOString().slice(0,10);
+  const dailyKey = "daily:" + String(user.id) + ":" + day;
+  const sentToday = Number(await env.NOTIFICATION_KV.get(dailyKey) || "0");
+  const userLimit = Math.max(1, Math.min(50, Number(env.MAX_USER_MESSAGES_PER_DAY || 10)));
+  if (sentToday >= userLimit) return json({ok:false,error:"user_daily_message_limit_reached"},429);
 
   const response = await fetch("https://eitaayar.ir/api/app/sendMessage", {
     method:"POST",
@@ -81,6 +86,7 @@ async function handleSend(request, env) {
     return json({ok:false,error:message}, response.status===429 ? 429 : 502);
   }
   await env.NOTIFICATION_KV.put(idempotencyKey, "1");
+  await env.NOTIFICATION_KV.put(dailyKey, String(sentToday + 1), { expirationTtl: 60*60*48 });
   return json({ok:true,result:"success"});
 }
 export default {
