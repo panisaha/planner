@@ -244,34 +244,89 @@ function renderFocus(container){
 
 function renderSettings(container){
   const settings=getState().settings||{};
-  container.append(pageHeading("settings","تنظیمات تجربه‌ی استفاده از برنامه."));
-  const panel=card("شخصی‌سازی",null,"settings-panel");
-  const theme=$("select","form-control");
-  [["dark","تیره"],["light","روشن"],["coffee","قهوه‌ای"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.theme||"dark")===v;theme.append(o);});
-  theme.addEventListener("change",()=>{if(theme.value==="coffee"){document.documentElement.dataset.theme="coffee";updateSettings({theme:"coffee"});}else ThemeManager.setTheme(theme.value);});
-  const language=$("select","form-control");
+  const en=getLanguage()==="en";
+  const t=en?{
+    title:"Settings",subtitle:"Make My Planner feel like yours.",
+    appearance:"Appearance & colors",appearanceHint:"Choose a complete color atmosphere.",
+    language:"Language",calendar:"Calendar",dark:"Midnight",light:"Soft light",coffee:"Warm coffee",
+    rose:"Rose",plum:"Plum",lavender:"Lavender",ocean:"Ocean",sage:"Sage",
+    languageHint:"The interface language. Some older page content is still being localized.",
+    calendarHint:"Choose the calendar used for dates.",
+    persian:"Persian calendar",gregorian:"Gregorian calendar",
+    device:"Your data",deviceHint:"Your planner data is saved in this browser on this device.",
+    eitaa:"Eitaa connection",eitaaUnavailable:"This option is available inside the Eitaa mini app.",
+    enableEitaa:"Enable Eitaa messages",account:"Connected account: ",
+    permissionDenied:"Message permission was not granted.",
+    connected:"Messaging permission was saved. The server service is not ready yet."
+  }:{
+    title:"تنظیمات",subtitle:"مای پلنر را مطابق سلیقه‌ات تنظیم کن.",
+    appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای رنگی دلخواهت را انتخاب کن.",
+    language:"زبان برنامه",calendar:"نوع تقویم",dark:"نیمه‌شب",light:"روشن",coffee:"قهوه‌ای",
+    rose:"رز",plum:"آلویی",lavender:"یاسی",ocean:"اقیانوسی",sage:"سبز مریم‌گلی",
+    languageHint:"زبان رابط برنامه. ترجمه‌ی بخش‌های قدیمی‌تر نیز در حال تکمیل است.",
+    calendarHint:"تقویمی را که برای نمایش تاریخ‌ها می‌خواهی انتخاب کن.",
+    persian:"تقویم شمسی",gregorian:"تقویم میلادی",
+    device:"داده‌های برنامه",deviceHint:"اطلاعات برنامه در مرورگر همین دستگاه ذخیره می‌شود.",
+    eitaa:"اتصال به ایتا",eitaaUnavailable:"این گزینه فقط داخل محیط برنامک ایتا فعال می‌شود.",
+    enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",
+    permissionDenied:"مجوز ارسال پیام داده نشد.",
+    connected:"مجوز پیام‌رسانی ثبت شد؛ سرویس سرور هنوز آماده نیست."
+  };
+  container.append(pageHeading("settings",t.subtitle));
+  const appearance=card(t.appearance,null,"settings-panel settings-appearance");
+  appearance.append($("p","settings-hint",t.appearanceHint));
+  const themeGrid=$("div","theme-grid");
+  const themeOptions=[
+    ["dark",t.dark,"#080808","#4a071c","#c98fa8"],
+    ["light",t.light,"#f7f3ef","#5c0e2a","#b97891"],
+    ["coffee",t.coffee,"#171310","#76543b","#b99a78"],
+    ["rose",t.rose,"#160d12","#842b50","#e3a2bd"],
+    ["plum",t.plum,"#100b16","#63366f","#d0a6d9"],
+    ["lavender",t.lavender,"#11101a","#665b9b","#c7b9f1"],
+    ["ocean",t.ocean,"#091319","#24677a","#8bcbd5"],
+    ["sage",t.sage,"#101611","#486e55","#a9c8a9"]
+  ];
+  themeOptions.forEach(([value,label,bg,primary,accent])=>{
+    const option=button("", "theme-choice"+((settings.theme||ThemeManager.getTheme())===value?" selected":""),()=>{
+      ThemeManager.setTheme(value);
+      renderPage("settings");
+    });
+    option.setAttribute("aria-pressed",String((settings.theme||ThemeManager.getTheme())===value));
+    const swatches=$("span","theme-swatches");
+    [bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;swatches.append(dot);});
+    option.append(swatches,$("span","theme-choice-label",label));
+    themeGrid.append(option);
+  });
+  appearance.append(themeGrid);
+  container.append(appearance);
+
+  const preferences=card(en?"Language & calendar":"زبان و تقویم",null,"settings-panel");
+  const language=$( "select","form-control");
   [["fa","فارسی"],["en","English"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=getLanguage()===v;language.append(o);});
-  language.addEventListener("change",()=>setLanguage(language.value));
+  language.addEventListener("change",async()=>{await setLanguage(language.value);renderPage("settings");});
   const calendar=$("select","form-control");
-  [["persian","شمسی"],["gregorian","میلادی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.calendar||"persian")===v;calendar.append(o);});
+  [[ "persian",t.persian ],[ "gregorian",t.gregorian ]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.calendar||"persian")===v;calendar.append(o);});
   calendar.addEventListener("change",()=>updateSettings({calendar:calendar.value}));
-  panel.append(field("پوسته",theme),field("زبان",language),field("تقویم",calendar));
-  panel.append($("p","muted-copy","اطلاعات این نسخه در حافظه‌ی مرورگر همین دستگاه ذخیره می‌شود."));
-  container.append(panel);
-  const eitaaPanel=card("اتصال به ایتا",null,"settings-panel");
+  preferences.append(field(t.language,language),$("p","settings-hint",t.languageHint),field(t.calendar,calendar),$("p","settings-hint",t.calendarHint));
+  container.append(preferences);
+
+  const dataPanel=card(t.device,null,"settings-panel");
+  dataPanel.append($("p","settings-hint",t.deviceHint));
+  container.append(dataPanel);
+
+  const eitaaPanel=card(t.eitaa,null,"settings-panel");
   const eitaaUser=EitaaBridge.getUser();
-  eitaaPanel.append($("p","muted-copy",eitaaUser ? ("حساب متصل: "+(eitaaUser.firstName||"کاربر ایتا")) : "این گزینه فقط داخل محیط برنامک ایتا فعال می‌شود."));
+  eitaaPanel.append($("p","settings-hint",eitaaUser?(t.account+(eitaaUser.firstName||"Eitaa user")):t.eitaaUnavailable));
   if(EitaaBridge.isAvailable()){
-    eitaaPanel.append(button("فعال‌سازی پیام‌های ایتا","btn-secondary",async()=>{
+    eitaaPanel.append(button(t.enableEitaa,"btn-secondary",async()=>{
       const permission=await EitaaBridge.requestWriteAccess();
-      if(!permission.granted){showToast("مجوز ارسال پیام داده نشد.","warning");return;}
+      if(!permission.granted){showToast(t.permissionDenied,"warning");return;}
       try{localStorage.setItem("my-planner-eitaa-permission-asked","yes");}catch{}
-      const result=await EitaaBridge.sendMessageRequest({text:"**سلام 🌱**\n\nپیام‌رسانی My Planner برای این حساب فعال شد.",notificationId:"my-planner-permission-confirmed-v1"});
-      showToast(result.sent?"اتصال پیام‌رسانی با موفقیت انجام شد.":"مجوز ثبت شد؛ سرویس سرور هنوز آماده نیست.","warning");
+      const result=await EitaaBridge.sendMessageRequest({text:en?"My Planner messaging is now enabled for this account.":"پیام‌رسانی My Planner برای این حساب فعال شد.",notificationId:"my-planner-permission-confirmed-v1"});
+      showToast(result.sent?t.connected:t.connected,"warning");
     }));
   }
   container.append(eitaaPanel);
-
 }
 
 function renderSupport(container){
