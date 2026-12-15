@@ -1,42 +1,56 @@
-/* EITAA BRIDGE — safe client-side capability detection only.
-   Never place an Eitaa bot/program token in this file or in browser storage.
-   Server endpoint must verify Eitaa init data and enforce consent/quota. */
+/* EITAA WEB APP BRIDGE
+   SDK: https://developer.eitaa.com/eitaa-web-app.js
+   initDataUnsafe is display-only; server verifies raw initData. */
+const getWebApp = () => window.Eitaa?.WebApp || null;
 const EitaaBridge = {
+  isAvailable() { return Boolean(getWebApp()); },
+  getInitData() { return getWebApp()?.initData || ""; },
   getUser() {
-    const webApp = window.Eitaa?.WebApp || window.EitaaWebApp || null;
-    const user = webApp?.initDataUnsafe?.user || webApp?.user || null;
+    const user = getWebApp()?.initDataUnsafe?.user;
     if (!user || user.id == null) return null;
     return {
       id: String(user.id),
-      firstName: user.first_name || user.firstName || "",
-      lastName: user.last_name || user.lastName || "",
+      firstName: user.first_name || "",
+      lastName: user.last_name || "",
       username: user.username || "",
-      allowsWriteToPm: Boolean(user.allows_write_to_pm)
+      allowsWriteToPm: user.allows_write_to_pm === true
     };
   },
-  async requestWriteAccess() {
-    const webApp = window.Eitaa?.WebApp || window.EitaaWebApp || null;
+  requestWriteAccess() {
+    const webApp = getWebApp();
     if (typeof webApp?.requestWriteAccess !== "function") {
-      return { supported: false, granted: false };
+      return Promise.resolve({ supported: false, granted: false });
     }
-    try {
-      const result = await webApp.requestWriteAccess();
-      return { supported: true, granted: result === true || result?.status === "allowed" };
-    } catch (error) {
-      return { supported: true, granted: false, error: "permission_not_granted" };
-    }
+    return new Promise(resolve => {
+      try {
+        webApp.requestWriteAccess(granted => resolve({
+          supported: true,
+          granted: granted === true
+        }));
+      } catch {
+        resolve({ supported: true, granted: false });
+      }
+    });
   },
   async sendMessageRequest(payload) {
-    const endpoint = document.querySelector('meta[name="planner-api-base"]')?.content;
-    if (!endpoint) return { sent: false, reason: "server_not_configured" };
-    const response = await fetch(endpoint.replace(/\/$/,"") + "/eitaa/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) return { sent: false, reason: "server_rejected", status: response.status };
-    return { sent: true };
+    const initData = this.getInitData();
+    if (!initData) return { sent: false, reason: "eitaa_init_data_missing" };
+    const base = document.querySelector('meta[name="planner-api-base"]')?.content || "";
+    const endpoint = (base ? base.replace(/\/$/,"") : "") + "/api/eitaa/messages";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ ...payload, initData })
+      });
+      const result = await response.json().catch(() => ({}));
+      return response.ok && result.ok === true
+        ? { sent: true, duplicate: result.duplicate === true }
+        : { sent: false, reason: result.error || "server_rejected", status: response.status };
+    } catch {
+      return { sent: false, reason: "network_error" };
+    }
   }
 };
 export default EitaaBridge;
