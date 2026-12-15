@@ -232,6 +232,15 @@ function moveToBucket(collection, id, bucket) {
 }
 function archiveItem(collection, id) { return moveToBucket(collection, id, "archive"); }
 function moveToTrash(collection, id) { return moveToBucket(collection, id, "trash"); }
+function moveArchivedItemToTrash(id) {
+  const index = state.archive.findIndex(item => item.id === id);
+  if (index < 0) return null;
+  const [item] = state.archive.splice(index, 1);
+  state.trash.push({ ...item, movedAt: new Date().toISOString() });
+  saveData();
+  notify({ type: "item:move", bucket: "archive", target: "trash", id });
+  return cloneData(item);
+}
 function restoreBucketItem(bucket, id) {
   if (!["archive", "trash"].includes(bucket)) throw new Error("Invalid bucket.");
   const index = state[bucket].findIndex(item => item.id === id);
@@ -275,6 +284,7 @@ export {
   archiveItem,
   moveToTrash,
   restoreBucketItem,
+  moveArchivedItemToTrash,
   permanentlyDeleteBucketItem,
   updateSettings,
   subscribe,
