@@ -5,7 +5,7 @@
 
 import { getState, updateSettings } from "./store.js";
 
-const THEMES = ["dark", "light", "coffee"];
+const THEMES = ["dark", "light", "coffee", "rose", "plum", "lavender", "ocean", "sage"];
 
 const ThemeManager = {
   currentTheme: "dark",
