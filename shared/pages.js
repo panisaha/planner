@@ -62,15 +62,40 @@ function makeHeader(page) {
   if (!header) return;
   const wrap = $("div","app-topbar");
   const brand = $("div","brand-lockup");
-  const mark = $("div","brand-mark","م");
+  const mark = $("img","brand-mark");
+  mark.src = "./assets/icons/app-icon.svg";
+  mark.alt = "My Planner";
   const names = $("div","brand-names");
-  names.append($("strong","","My Planner"),$("small","","برنامه‌ریز شخصی تو"));
+  names.append($("strong","","My Planner"));
   brand.append(mark,names);
+
   const actions = $("div","topbar-actions");
-  actions.append(button("⌕","icon-button",()=>document.dispatchEvent(new CustomEvent("planner:searchopen"))));
-  actions.append(button(ThemeManager.getTheme()==="dark"?"☼":"☾","icon-button",()=>ThemeManager.toggle()));
+  const addAction = (icon, label, handler, extraClass = "") => {
+    const control = button("", "icon-button topbar-icon " + extraClass, handler);
+    control.setAttribute("aria-label", label);
+    const glyph = document.createElement("i");
+    glyph.setAttribute("data-lucide", icon);
+    glyph.setAttribute("aria-hidden", "true");
+    control.append(glyph);
+    actions.append(control);
+  };
+  addAction("search","جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
+  addAction("bell","اعلان‌ها",()=>navigateTo("reminders"));
+  addAction("settings","تنظیمات",()=>navigateTo("settings"));
+  addAction("archive","بایگانی",()=>navigateTo("archive"));
+  addAction("trash-2","سطل زباله",()=>navigateTo("trash"));
+  addAction("headset","پشتیبانی",()=>navigateTo("support"));
+  const profile = button("", "icon-button topbar-icon profile-button",()=>navigateTo("settings"));
+  profile.setAttribute("aria-label","پروفایل");
+  const avatar = document.createElement("img");
+  avatar.src = "./assets/icons/app-icon.svg";
+  avatar.alt = "My Planner";
+  profile.append(avatar);
+  actions.append(profile);
+
   wrap.append(brand,actions);
   header.replaceChildren(wrap);
+  if (window.lucide?.createIcons) window.lucide.createIcons();
 }
 
 function pageHeading(page, subtitle) {
