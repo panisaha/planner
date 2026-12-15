@@ -54,3 +54,5 @@
 .support-form{display:flex;flex-direction:column;gap:14px}
 @media(max-width:760px){#app-header{padding:8px 14px 0}.navigation-scroll{padding:0 12px}.global-navigation{margin:0 12px}#page-container{padding:14px}.content-grid{grid-template-columns:1fr}.stats-grid{gap:8px}.stat-card{padding:12px}.stat-value{font-size:23px}.inline-form{align-items:stretch}.inline-form .form-field{flex-basis:100%}.inline-form .btn{width:100%}}
 @media(max-width:420px){.stats-grid{grid-template-columns:1fr 1fr}.stat-card:last-child{grid-column:span 2}.welcome-row{align-items:flex-start}.welcome-row .btn{width:100%}.page-heading{margin-bottom:15px}}
+
+.navigation-icon-fallback{display:inline-grid;place-items:center;font-size:17px;line-height:1;flex:0 0 18px}
