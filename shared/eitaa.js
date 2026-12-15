@@ -23,10 +23,7 @@ const EitaaBridge = {
     }
     return new Promise(resolve => {
       try {
-        webApp.requestWriteAccess(granted => resolve({
-          supported: true,
-          granted: granted === true
-        }));
+        webApp.requestWriteAccess(granted => resolve({ supported: true, granted: granted === true }));
       } catch {
         resolve({ supported: true, granted: false });
       }
