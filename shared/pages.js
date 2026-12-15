@@ -15,7 +15,8 @@ const PAGE_TITLES = {
 const COLLECTIONS = {
   tasks:"tasks", calendar:"events", goals:"goals", notes:"notes",
   journal:"journalEntries", reminders:"reminders", mood:"moodEntries",
-  study:"studySubjects", finance:"transactions", bookshelf:"books", watchlist:"watchlist"
+  "habit-garden":"habits", study:"studySubjects", finance:"transactions",
+  bookshelf:"books", watchlist:"watchlist", statistics:"tasks", "ai-planner":"notes", "life-dashboard":"tasks"
 };
 let activePage = "home";
 
@@ -227,7 +228,7 @@ function renderSupport(container){
   const panel=card("ارسال پیام",null,"editor-card"),form=$("form","support-form");
   const type=$("select","form-control");
   [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
-  const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری در نسخه آزمایشی)";
+  const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا";eitaa.required=true;
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
   form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),submitButton("ثبت درخواست","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();addItem("notes",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
