@@ -16,6 +16,7 @@ const App = {
       this.modules.theme.default.init();
       this.modules.messages.default.init();
       this.modules.navigation.initNavigation();
+      this.modules.pages.initPages();
       this.modules.router.initRouter();
       this.started = true;
       document.documentElement.dataset.appReady = "true";
@@ -28,14 +29,15 @@ const App = {
   },
 
   async loadModules() {
-    const [language, navigation, router, theme, messages] = await Promise.all([
+    const [language, navigation, router, theme, messages, pages] = await Promise.all([
       import("./language.js"),
       import("./navigation.js"),
       import("./router.js"),
       import("./theme.js"),
-      import("./messages.js")
+      import("./messages.js"),
+      import("./pages.js")
     ]);
-    Object.assign(this.modules, { language, navigation, router, theme, messages });
+    Object.assign(this.modules, { language, navigation, router, theme, messages, pages });
   },
 
   showLoading() {
