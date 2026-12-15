@@ -13,8 +13,8 @@ const App = {
     try {
       await this.loadModules();
       await this.modules.language.initLanguage();
-      this.modules.theme.init();
-      this.modules.messages.init();
+      this.modules.theme.default.init();
+      this.modules.messages.default.init();
       this.modules.navigation.initNavigation();
       this.modules.router.initRouter();
       this.started = true;
