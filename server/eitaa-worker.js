@@ -46,7 +46,7 @@ async function verifyInitData(initData, token) {
   if (!Number.isFinite(authDate) || authDate > now + 60 || now-authDate > 900) return null;
   let user;
   try { user = JSON.parse(params.get("user") || "null"); } catch { return null; }
-  if (!user || user.id == null || user.allows_write_to_pm !== true) return null;
+  if (!user || user.id == null) return null;
   return user;
 }
 async function handleSend(request, env) {
