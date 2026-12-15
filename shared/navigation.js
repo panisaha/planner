@@ -34,17 +34,9 @@ const GLOBAL_ITEMS = [
 ];
 
 function createIcon(name) {
-  const symbols = {
-    home:"⌂", "calendar-days":"▦", "list-checks":"☷", "book-heart":"♡",
-    target:"◎", timer:"◷", "graduation-cap":"⌑", wallet:"▤",
-    "chart-no-axes-column-increasing":"▥", "brain-circuit":"✳", bell:"♧",
-    sprout:"❀", "heart-pulse":"♡", library:"▥", clapperboard:"▣",
-    "notebook-pen":"▤", "layout-dashboard":"▦", settings:"⚙",
-    headset:"◖", archive:"▣", "trash-2":"⌫"
-  };
-  const icon = document.createElement("span");
-  icon.className = "navigation-icon navigation-icon-fallback";
-  icon.textContent = symbols[name] || "•";
+  const icon = document.createElement("i");
+  icon.className = "navigation-icon";
+  icon.setAttribute("data-lucide", name);
   icon.setAttribute("aria-hidden", "true");
   return icon;
 }
@@ -80,29 +72,18 @@ function createNavigationItem(item, activePage) {
 
 function renderNavigation(activePage = "home") {
   const container = document.getElementById("main-navigation");
-
   if (!container) return;
 
   const nav = document.createElement("div");
   nav.className = "navigation-scroll";
-
   const list = document.createElement("div");
   list.className = "navigation-list";
 
-  NAVIGATION_ITEMS.forEach(item => {
-    list.appendChild(createNavigationItem(item, activePage));
-  });
-
+  NAVIGATION_ITEMS.forEach(item => list.appendChild(createNavigationItem(item, activePage)));
   nav.appendChild(list);
+  container.replaceChildren(nav);
 
-  const global = document.createElement("div");
-  global.className = "global-navigation";
-
-  GLOBAL_ITEMS.forEach(item => {
-    global.appendChild(createNavigationItem(item, activePage));
-  });
-
-  container.replaceChildren(nav, global);
+  if (window.lucide?.createIcons) window.lucide.createIcons();
 }
 
 function initNavigation() {
