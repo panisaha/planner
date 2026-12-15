@@ -17,7 +17,7 @@
   --primary-hover: #650d2b;
 
   --cream: #f3e9dc;
-  --pink: #c98fa8;
+  --pink: #c98fa8;\n  --accent-purple: #76506f;
 
   --text-primary: #f3e9dc;
   --text-secondary: #b9aeb1;
@@ -334,6 +334,6 @@ ol {
 }
 
 
-/* Language-aware typography */
+@font-face{font-family:"B Nazanin";src:url("../assets/fonts/BNazanin.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}\n\n/* Language-aware typography */
 html[lang="en"],html[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
 html[lang="fa"],html[lang="fa"] body{font-family:"B Nazanin","BNazanin","Vazirmatn",Tahoma,sans-serif}
