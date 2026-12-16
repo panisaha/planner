@@ -38,7 +38,15 @@ async function setLanguage(language, save = true) {
   document.documentElement.lang = config.code;
   document.documentElement.dir = config.direction;
   document.documentElement.dataset.language = config.code;
-  document.documentElement.style.setProperty("--app-font", `"${config.font}", sans-serif`);
+  let activeFont=config.font;
+  if(language==="fa"){
+    try{
+      const saved=JSON.parse(localStorage.getItem("my-planner-data")||"{}");
+      if(saved.settings?.fontFamily==="vazirmatn")activeFont="Vazirmatn";
+      else if(saved.settings?.fontFamily==="bnazanin")activeFont="B Nazanin";
+    }catch{}
+  }
+  document.documentElement.style.setProperty("--app-font", language==="en"?"Inter, sans-serif":`"${activeFont}", sans-serif`);
   if (save) localStorage.setItem("planner-language", language);
   document.dispatchEvent(new CustomEvent("planner:languagechange", {
     detail: { language, direction: config.direction }
