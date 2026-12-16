@@ -300,3 +300,9 @@ html[data-density="compact"] .navigation-item{min-height:42px}
  #app-header .topbar-icon{width:25px;height:25px;min-width:25px}
  #app-header .topbar-icon svg{width:14px;height:14px}
 }
+
+
+/* Clear, accessible feedback controls in Settings > AI assistant evaluation */
+.settings-feedback-row .feedback-button{width:54px;height:52px;min-width:54px;border-radius:14px}
+.settings-feedback-row .feedback-button svg{width:27px;height:27px;stroke-width:2.2}
+.settings-feedback-row .feedback-button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
