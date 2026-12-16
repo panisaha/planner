@@ -71,7 +71,7 @@ body {
   color: var(--text-primary);
 
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--app-font-size, 15px);
   line-height: 1.7;
 
   overflow-x: hidden;
