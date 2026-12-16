@@ -1,5 +1,5 @@
 /* MY PLANNER — PAGE RENDERER */
-import { getState, addItem, updateItem, deleteItem, updateSettings, archiveItem, moveToTrash, restoreBucketItem, moveArchivedItemToTrash, permanentlyDeleteBucketItem } from "./store.js";
+import { getState, addItem, updateItem, deleteItem, updateSettings, setCollection, archiveItem, moveToTrash, restoreBucketItem, moveArchivedItemToTrash, permanentlyDeleteBucketItem } from "./store.js";
 import ThemeManager from "./theme.js";
 import { setLanguage, getLanguage } from "./language.js";
 import { showToast } from "./messages.js";
@@ -646,7 +646,7 @@ function renderAIPlanner(container){
   container.append(pageHeading("ai-planner",en?"A planning companion for every section.":"دستیار برنامه‌ریزی در کنار همه بخش‌ها."));
   const panel=card(en?"AI service status":"وضعیت اتصال هوش مصنوعی",null,"insight-card");
   panel.append($("p","insight-copy",en?"The AI model service is not connected to this app yet. Settings here control the planned assistant behavior, but this page will not pretend that a live AI response is available.":"سرویس مدل هوش مصنوعی هنوز به برنامه متصل نشده است. تنظیمات این بخش رفتار مورد انتظار دستیار را مشخص می‌کنند، اما برنامه پاسخ ساختگی را به‌عنوان پاسخ هوش مصنوعی نمایش نمی‌دهد."));
-  panel.append($("p","muted-copy",en?"Context selected from: ":"زمینه انتخاب‌شده از بخش: ")+document.createTextNode(contextNames));
+  panel.append($("p","muted-copy",(en?"Context selected from: ":"زمینه انتخاب‌شده از بخش: ")+contextNames));
   const summary=card(en?"Your current planner context":"خلاصه اطلاعات مرتبط",null,"settings-panel");
   summary.append($("p","settings-hint",en?contextNames+": "+items.length+" saved items. "+pending.length+" open tasks across your planner.":contextNames+": "+items.length+" مورد ثبت‌شده؛ "+pending.length+" وظیفه باز در کل برنامه."));
   summary.append(button(en?"Back to this section":"بازگشت به همین بخش","btn-secondary",()=>navigateTo(contextPage)));
