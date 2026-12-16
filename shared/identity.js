@@ -24,7 +24,12 @@ function getIdentity() {
     return value;
   } catch { return null; }
 }
-function setIdentity(identity) {\n  if (!identity || typeof identity.displayName !== "string") throw new TypeError("A display name is required.");\n  localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));\n  return identity;\n}\nfunction createGuestIdentity() {
+function setIdentity(identity) {
+  if (!identity || typeof identity.displayName !== "string") throw new TypeError("A display name is required.");
+  localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
+  return identity;
+}
+function createGuestIdentity() {
   const existing = getIdentity();
   if (existing) return existing;
   const id = nextGuestId();
