@@ -6,6 +6,7 @@ import { showToast } from "./messages.js";
 import EitaaBridge from "./eitaa.js";
 import SearchManager from "./search.js";
 import { navigateTo } from "./router.js";
+import { getIdentity, createGuestIdentity } from "./identity.js";
 
 const EN_TEXT = {
 "صبح بخیر":"Good morning","روز بخیر":"Good day","عصر بخیر":"Good evening",
@@ -165,6 +166,7 @@ const list = (items, renderer) => {
 function makeHeader(page) {
   const header = document.getElementById("app-header");
   if (!header) return;
+  const identity = getIdentity();
   const wrap = $("div","app-topbar");
   const brand = $("div","brand-lockup");
   const mark = $("img","brand-mark");
@@ -172,6 +174,7 @@ function makeHeader(page) {
   mark.alt = "My Planner";
   const names = $("div","brand-names");
   names.append($("strong","","My Planner"));
+  if (identity?.displayName) names.append($("small","brand-user-name",identity.displayName));
   brand.append(mark,names);
 
   const actions = $("div","topbar-actions");
@@ -186,17 +189,10 @@ function makeHeader(page) {
   };
   addAction("search",getLanguage()==="en"?"Search":"جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
   addAction("bell",getLanguage()==="en"?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
-  addAction("settings",getLanguage()==="en"?"Settings":"تنظیمات",()=>navigateTo("settings"));
   addAction("archive",getLanguage()==="en"?"Archive":"بایگانی",()=>navigateTo("archive"));
   addAction("trash-2",getLanguage()==="en"?"Trash":"سطل زباله",()=>navigateTo("trash"));
   addAction("headset",getLanguage()==="en"?"Support":"پشتیبانی",()=>navigateTo("support"));
-  const profile = button("", "icon-button topbar-icon profile-button",()=>navigateTo("settings"));
-  profile.setAttribute("aria-label",getLanguage()==="en"?"Profile":"پروفایل");
-  const profileIcon = document.createElement("i");
-  profileIcon.setAttribute("data-lucide","user-round");
-  profileIcon.setAttribute("aria-hidden","true");
-  profile.append(profileIcon);
-  actions.append(profile);
+  addAction("user-round",getLanguage()==="en"?"Profile":"پروفایل",()=>navigateTo("profile"),"profile-button");
 
   wrap.append(brand,actions);
   header.replaceChildren(wrap);
@@ -501,13 +497,69 @@ function renderLifeDashboard(container){
   container.append(pageHeading("life-dashboard","نمای کلی بخش‌های برنامه."),grid);
 }
 
+function renderWelcome(container) {
+  const en = getLanguage() === "en";
+  const panel = $("section","welcome-entry-card");
+  const mark = $("img","welcome-entry-logo");
+  mark.src = "./assets/icons/app-icon.svg";
+  mark.alt = "My Planner";
+  panel.append(mark,$("h1","welcome-entry-title","My Planner"));
+  panel.append($("p","welcome-entry-copy",en?"Your personal space to plan, grow, and make progress.":"فضای شخصی تو برای برنامه‌ریزی، رشد و پیشرفت."));
+  const choices = $("div","welcome-entry-actions");
+  choices.append(
+    button(en?"Create an account":"ثبت‌نام می‌کنم","btn-primary",()=>navigateTo("register")),
+    button(en?"Continue as guest":"ورود به‌عنوان مهمان", "btn-secondary",()=>{
+      createGuestIdentity();
+      navigateTo("home",{replace:true});
+    })
+  );
+  panel.append(choices);
+  container.append(panel);
+}
+function renderRegister(container) {
+  const en = getLanguage() === "en";
+  const panel = card(en?"Create your account":"ثبت‌نام در My Planner",null,"settings-panel registration-panel");
+  panel.append($("p","settings-hint",en
+    ?"Choose a sign-up method. Account creation will be connected to the secure authentication service in the next setup step."
+    :"روش ثبت‌نامت را انتخاب کن. اتصال ثبت‌نام امن به سرویس حساب کاربری در مرحلهٔ بعد تکمیل می‌شود."));
+  const methods=$("div","registration-methods");
+  [
+    ["mail",en?"Email":"ایمیل"],
+    ["smartphone",en?"Mobile number":"شمارهٔ موبایل"],
+    ["message-circle",en?"Eitaa ID":"شناسهٔ ایتا"]
+  ].forEach(([icon,label])=>{
+    const item=button("", "registration-method",()=>showToast(en?"This sign-up method is being connected.":"این روش ثبت‌نام در حال اتصال است.","info"));
+    const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");
+    item.append(glyph,$("span","",label));methods.append(item);
+  });
+  panel.append(methods,button(en?"Back":"بازگشت","btn-quiet",()=>navigateTo("welcome",{replace:true})));
+  container.append(pageHeading("register",""),panel);
+  if(window.lucide?.createIcons)window.lucide.createIcons();
+}
+function renderProfile(container) {
+  const en=getLanguage()==="en", identity=getIdentity();
+  const panel=card(en?"Your profile":"پروفایل من",null,"settings-panel profile-panel");
+  const displayName=identity?.displayName||(en?"Guest":"مهمان");
+  panel.append($("div","profile-avatar", " "),$("h2","profile-display-name",displayName));
+  if(identity?.type==="guest") panel.append($("p","settings-hint",en?"Guest account — data is stored on this device.":"حساب مهمان؛ اطلاعات فعلاً روی همین دستگاه ذخیره می‌شود."));
+  if(identity?.id) panel.append($("p","profile-id",(en?"User ID: ":"شناسهٔ کاربری: ")+identity.id));
+  panel.append(button(en?"Settings":"تنظیمات","btn-secondary",()=>navigateTo("settings")));
+  if(identity?.type==="guest") panel.append(button(en?"Create an account":"ساخت حساب کاربری","btn-primary",()=>navigateTo("register")));
+  container.append(pageHeading("profile",""),panel);
+}
 function renderPage(page="home"){
   activePage=page;
   const container=document.getElementById("page-container");
   if(!container)return;
   container.replaceChildren();
+  const entryPage=["welcome","register"].includes(page);
+  document.getElementById("app-header")?.classList.toggle("entry-header-hidden",entryPage);
+  document.getElementById("main-navigation")?.classList.toggle("entry-navigation-hidden",entryPage);
   makeHeader(page);
-  if(page==="home")renderHome(container);
+  if(page==="welcome")renderWelcome(container);
+  else if(page==="register")renderRegister(container);
+  else if(page==="profile")renderProfile(container);
+  else if(page==="home")renderHome(container);
   else if(page==="tasks")renderTasks(container);
   else if(page==="calendar")renderCalendar(container);
   else if(page==="focus")renderFocus(container);
