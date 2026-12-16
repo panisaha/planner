@@ -7,6 +7,63 @@ import EitaaBridge from "./eitaa.js";
 import SearchManager from "./search.js";
 import { navigateTo } from "./router.js";
 
+const EN_TEXT = {
+"صبح بخیر":"Good morning","روز بخیر":"Good day","عصر بخیر":"Good evening",
+"برای امروزت یک برنامه‌ی سبک و قابل انجام بچین.":"Build a light, achievable plan for today.",
+"یک قدم کوچک هم پیشرفت محسوب می‌شود.":"Every small step counts.",
+"افزودن وظیفه":"Add task","وظایف باقی‌مانده":"Remaining tasks","برای پیگیری":"To follow up",
+"تکمیل‌شده":"Completed","در همه‌ی روزها":"All time","اهداف فعال":"Active goals","قدم‌های بلندمدت":"Long-term steps",
+"کارهای پیش رو":"Upcoming tasks","رفتن به همه وظایف":"View all tasks","پیشنهاد امروز":"Today's suggestion",
+"برنامه‌ات شلوغ به نظر می‌رسد؛ فقط سه کار مهم را برای امروز انتخاب کن.":"Your schedule looks busy; choose just three important tasks for today.",
+"یک کار را انتخاب کن و فقط ۱۵ دقیقه روی شروع آن تمرکز کن.":"Choose one task and focus on getting started for just 15 minutes.",
+"امروز فضای خوبی برای برنامه‌ریزی و تعیین یک هدف کوچک داری.":"Today is a good opportunity to plan and set a small goal.",
+"پیشنهاد محلی برنامه؛ اتصال هوش مصنوعی هنوز راه‌اندازی نشده است.":"A local suggestion. AI service is not connected yet.",
+"کارهایت را ثبت کن، اولویت بده و پیشرفت را ببین.":"Add tasks, set priorities, and track your progress.",
+"مثلاً: مرور فصل اول":"e.g. Review chapter one","عنوان وظیفه":"Task title","موعد":"Due date","اولویت":"Priority",
+"متوسط":"Medium","زیاد":"High","کم":"Low","افزودن":"Add","وظیفه ذخیره شد":"Task saved",
+"در انتظار انجام":"Pending","عنوان":"Title","توضیحات":"Details","توضیحات (اختیاری)":"Details (optional)",
+"ذخیره":"Save","ذخیره شد":"Saved","بدون عنوان":"Untitled","بدون موعد":"No due date","موعد: ":"Due: ",
+"افزودن مورد جدید":"Add new item","موارد ثبت‌شده":"Saved items","عنوان یادداشت":"Note title",
+"ثبت رویداد":"Add event","عنوان رویداد":"Event title","تاریخ":"Date","ساعت":"Time","رویداد ثبت شد":"Event saved",
+"قرارها و رویدادهای مهمت را ثبت کن.":"Keep track of important events and appointments.",
+"یک بازه‌ی کوتاه انتخاب کن و با تمرکز پیش برو.":"Choose a short session and focus.",
+"تایمر تمرکز":"Focus timer","شروع":"Start","مکث":"Pause","ادامه":"Resume","شروع مجدد":"Restart",
+"مدت پیش‌فرض: ۲۵ دقیقه":"Default duration: 25 minutes","آفرین! زمان تمرکز تمام شد.":"Well done! Your focus session is complete.",
+"اطلاعاتت را اینجا ثبت و در همین دستگاه نگه‌داری کن.":"Add information here and keep it on this device.",
+"موارد بایگانی‌شده را هر زمان خواستی برگردان.":"Restore archived items whenever you like.",
+"موارد حذف‌شده را بازیابی یا برای همیشه پاک کن.":"Restore deleted items or remove them permanently.",
+"بازیابی":"Restore","انتقال به زباله‌دان":"Move to trash","حذف همیشگی":"Delete permanently",
+"پیشنهادها و گزارش خطاهایت را برای بررسی ثبت کن.":"Send suggestions and bug reports.",
+"ارسال پیام":"Send message","پیام":"Message","گزارش خطا":"Bug report","پیشنهاد ویژگی":"Feature suggestion",
+"شناسه ایتا":"Eitaa ID","پیامت را بنویس...":"Write your message...","نوع درخواست":"Request type",
+"ثبت درخواست":"Submit request","درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.":"Request saved on this device; support delivery is not connected yet.",
+"اتصال هوش مصنوعی":"AI connection",
+"زیرساخت رابط دستیار آماده شده، اما سرویس مدل هوش مصنوعی هنوز به سرور متصل نشده است؛ بنابراین این صفحه فعلاً پاسخ ساختگی را به‌عنوان هوش مصنوعی نمایش نمی‌دهد.":"The assistant interface is ready, but the AI model service is not connected to the server. No simulated AI responses are shown.",
+"وظایف باز فعلی: ":"Open tasks: "," مورد. پس از اتصال امن سرویس AI، دستیار می‌تواند با اجازه‌ی تو از همین داده‌ها برای پیشنهاد برنامه استفاده کند.":" items. Once the AI service is securely connected, it can use this data with your permission to suggest a plan.",
+"نمای کلی بر اساس اطلاعات ذخیره‌شده در این دستگاه.":"Overview based on information stored on this device.",
+"نمای کلی بخش‌های برنامه.":"Overview of your planner sections.",
+"کل وظایف":"Total tasks","ثبت‌شده":"Saved","در انتظار":"Pending","وظایف باز":"Open tasks","اهداف":"Goals","عادت‌ها":"Habits",
+"جستجو در وظایف، یادداشت‌ها و رویدادها...":"Search tasks, notes, and events...",
+"برای جستجو، عبارتی بنویس.":"Type something to search."
+};
+function localizeRenderedPage(root) {
+  if (getLanguage() !== "en" || !root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (EN_TEXT[trimmed]) node.nodeValue = original.replace(trimmed, EN_TEXT[trimmed]);
+  }
+  root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
+    if (EN_TEXT[el.placeholder]) el.placeholder = EN_TEXT[el.placeholder];
+  });
+  root.querySelectorAll("[aria-label]").forEach(el => {
+    if (EN_TEXT[el.getAttribute("aria-label")]) el.setAttribute("aria-label", EN_TEXT[el.getAttribute("aria-label")]);
+  });
+}
+
 const PAGE_TITLES = {
   home:"خانه", calendar:"تقویم", tasks:"وظایف", journal:"دفتر روزانه",
   goals:"اهداف", focus:"تمرکز", study:"مطالعه", finance:"مدیریت مالی",
@@ -80,14 +137,14 @@ function makeHeader(page) {
     control.append(glyph);
     actions.append(control);
   };
-  addAction("search","جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
-  addAction("bell","اعلان‌ها",()=>navigateTo("reminders"));
-  addAction("settings","تنظیمات",()=>navigateTo("settings"));
-  addAction("archive","بایگانی",()=>navigateTo("archive"));
-  addAction("trash-2","سطل زباله",()=>navigateTo("trash"));
-  addAction("headset","پشتیبانی",()=>navigateTo("support"));
+  addAction("search",getLanguage()==="en"?"Search":"جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
+  addAction("bell",getLanguage()==="en"?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
+  addAction("settings",getLanguage()==="en"?"Settings":"تنظیمات",()=>navigateTo("settings"));
+  addAction("archive",getLanguage()==="en"?"Archive":"بایگانی",()=>navigateTo("archive"));
+  addAction("trash-2",getLanguage()==="en"?"Trash":"سطل زباله",()=>navigateTo("trash"));
+  addAction("headset",getLanguage()==="en"?"Support":"پشتیبانی",()=>navigateTo("support"));
   const profile = button("", "icon-button topbar-icon profile-button",()=>navigateTo("settings"));
-  profile.setAttribute("aria-label","پروفایل");
+  profile.setAttribute("aria-label",getLanguage()==="en"?"Profile":"پروفایل");
   const profileIcon = document.createElement("i");
   profileIcon.setAttribute("data-lucide","user-round");
   profileIcon.setAttribute("aria-hidden","true");
@@ -415,6 +472,7 @@ function renderPage(page="home"){
   else if(page==="life-dashboard")renderLifeDashboard(container);
   else renderCollection(container,page);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
+  localizeRenderedPage(container);
 }
 
 
