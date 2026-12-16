@@ -338,7 +338,7 @@ ol {
 @font-face{font-family:"B Nazanin";src:url("../assets/fonts/BNazanin.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 
 /* Language-aware typography */
-html[lang="en"],html[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
+html[lang="en"],html[lang="en"] body{font-family:var(--app-font,Georgia,"Times New Roman",serif)}
 html[lang="fa"],html[lang="fa"] body{font-family:var(--app-font,"B Nazanin"),"Vazirmatn",Tahoma,sans-serif}
 
 
