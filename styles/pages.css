@@ -306,3 +306,41 @@ html[data-density="compact"] .navigation-item{min-height:42px}
 .settings-feedback-row .feedback-button{width:54px;height:52px;min-width:54px;border-radius:14px}
 .settings-feedback-row .feedback-button svg{width:27px;height:27px;stroke-width:2.2}
 .settings-feedback-row .feedback-button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+
+
+/* Habit garden: individual glass terrariums and theme-aware progress */
+.garden-add-panel{max-width:900px;margin:0 auto 16px}
+.garden-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:900px;margin:0 auto}
+.garden-card{min-width:0;padding:13px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:12px}
+.garden-terrarium{height:190px;display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,#9bcbb8 48%,var(--border));border-radius:17px;background:linear-gradient(145deg,color-mix(in srgb,#d8eee4 18%,var(--surface-secondary)),color-mix(in srgb,#a6d2c0 12%,var(--surface)));position:relative}
+.garden-terrarium svg{height:180px;width:auto;max-width:100%;filter:drop-shadow(0 8px 9px rgba(0,0,0,.12))}
+.garden-meta{display:flex;align-items:center;gap:10px;min-width:0}
+.garden-habit-name{font-size:15px;color:var(--text-primary);overflow-wrap:anywhere}
+.garden-progress-ring{width:49px;height:49px;flex:0 0 49px;position:relative;display:grid;place-items:center;color:var(--text-primary);font-size:10px;font-weight:700}
+.garden-progress-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.garden-ring-track,.garden-ring-value{fill:none;stroke-width:5}
+.garden-ring-track{stroke:var(--surface-secondary)}
+.garden-ring-value{stroke:var(--pink);stroke-linecap:round;transition:stroke-dasharray .25s ease}
+.garden-checkin{width:100%;min-height:37px;font-size:12px}
+.garden-checkin:disabled{opacity:.68;cursor:default}
+.garden-actions{display:flex;justify-content:flex-end;gap:7px}
+.garden-actions .row-remove{font-size:11px}
+.planner-custom-picker{cursor:pointer}
+.planner-native-select-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.planner-native-select-trigger{width:100%;max-width:none;text-align:start;min-height:42px}
+.planner-picker-toolbar{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;margin-bottom:12px}
+.planner-picker-month{text-align:center;color:var(--text-primary)}
+.planner-picker-nav{height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface-secondary);color:var(--pink);font-size:22px}
+.planner-picker-weekdays,.planner-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.planner-picker-weekdays{margin-bottom:7px;color:var(--text-muted);font-size:12px}
+.planner-picker-weekdays span{padding:7px 0}
+.planner-picker-day{min-width:0;min-height:39px;border:1px solid transparent;border-radius:10px;background:var(--surface-secondary);color:var(--text-primary);font-size:13px}
+.planner-picker-day.outside{opacity:.35}
+.planner-picker-day.selected{background:var(--primary-soft);border-color:var(--pink);color:var(--text-primary)}
+.planner-time-preview{padding:8px;text-align:center;font-size:27px;font-weight:700;color:var(--pink);direction:ltr}
+.planner-picker-section-title{display:block;margin:10px 0;color:var(--text-secondary);font-size:13px}
+.planner-time-grid,.planner-minute-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:150px;overflow:auto;padding:2px}
+.planner-minute-grid{max-height:170px}
+.planner-time-option{min-height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface-secondary);color:var(--text-primary);font-size:12px}
+.planner-time-option.selected{background:var(--primary-soft);border-color:var(--pink);color:var(--pink)}
+@media(max-width:520px){.garden-grid{grid-template-columns:1fr}.garden-terrarium{height:205px}.planner-modal.planner-time-picker{max-height:88vh}.planner-time-grid,.planner-minute-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
