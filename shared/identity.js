@@ -24,7 +24,7 @@ function getIdentity() {
     return value;
   } catch { return null; }
 }
-function createGuestIdentity() {
+function setIdentity(identity) {\n  if (!identity || typeof identity.displayName !== "string") throw new TypeError("A display name is required.");\n  localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));\n  return identity;\n}\nfunction createGuestIdentity() {
   const existing = getIdentity();
   if (existing) return existing;
   const id = nextGuestId();
@@ -38,4 +38,4 @@ function createGuestIdentity() {
   catch (error) { console.error("Could not save guest identity:", error); }
   return identity;
 }
-export { getIdentity, createGuestIdentity };
+export { getIdentity, createGuestIdentity, setIdentity };
