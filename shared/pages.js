@@ -176,29 +176,27 @@ function makeHeader(page) {
   names.append($("strong","","My Planner"));
   if (identity?.displayName) names.append($("small","brand-user-name",identity.displayName));
   brand.append(mark,names);
-
   const actions = $("div","topbar-actions");
-  const addAction = (icon, label, handler, extraClass = "") => {
-    const control = button("", "icon-button topbar-icon " + extraClass, handler);
-    control.setAttribute("aria-label", label);
-    const glyph = document.createElement("i");
-    glyph.setAttribute("data-lucide", icon);
-    glyph.setAttribute("aria-hidden", "true");
-    control.append(glyph);
-    actions.append(control);
+  const addAction = (icon,label,handler) => {
+    const control=button("","icon-button topbar-icon",handler);
+    control.setAttribute("aria-label",label);
+    const glyph=document.createElement("i");
+    glyph.setAttribute("data-lucide",icon);
+    glyph.setAttribute("aria-hidden","true");
+    control.append(glyph);actions.append(control);
   };
-  addAction("search",getLanguage()==="en"?"Search":"جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
-  addAction("bell",getLanguage()==="en"?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
-  addAction("archive",getLanguage()==="en"?"Archive":"بایگانی",()=>navigateTo("archive"));
-  addAction("trash-2",getLanguage()==="en"?"Trash":"سطل زباله",()=>navigateTo("trash"));
-  addAction("headset",getLanguage()==="en"?"Support":"پشتیبانی",()=>navigateTo("support"));
-  addAction("user-round",getLanguage()==="en"?"Profile":"پروفایل",()=>navigateTo("profile"),"profile-button");
-
+  const en=getLanguage()==="en";
+  addAction("search",en?"Search":"جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
+  addAction("bell",en?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
+  addAction("settings",en?"Settings":"تنظیمات",()=>navigateTo("settings"));
+  addAction("archive",en?"Archive":"بایگانی",()=>navigateTo("archive"));
+  addAction("trash-2",en?"Trash":"سطل زباله",()=>navigateTo("trash"));
+  addAction("headset",en?"Support":"پشتیبانی",()=>navigateTo("support"));
+  addAction("user-round",en?"Profile":"پروفایل",()=>navigateTo("profile"));
   wrap.append(brand,actions);
   header.replaceChildren(wrap);
-  if (window.lucide?.createIcons) window.lucide.createIcons();
+  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
-
 const PAGE_TITLES_EN = {
   home:"Home",calendar:"Calendar",tasks:"Tasks",journal:"Journal",goals:"Goals",focus:"Focus",
   study:"Study",finance:"Finance",statistics:"Statistics","ai-planner":"AI Planner",reminders:"Reminders",
@@ -330,23 +328,97 @@ function renderCollection(container,page){
 }
 
 function renderCalendar(container){
-  const state=getState(),events=state.events||[];
-  container.append(pageHeading("calendar","قرارها و رویدادهای مهمت را ثبت کن."));
-  const panel=card("ثبت رویداد",null,"editor-card"),form=$("form","inline-form");
-  const title=$("input","form-control");title.placeholder="عنوان رویداد";title.required=true;
-  const date=$("input","form-control");date.type="date";date.value=todayISO();
-  const time=$("input","form-control");time.type="time";
-  form.append(field("عنوان",title),field("تاریخ",date),field("ساعت",time),submitButton("ثبت رویداد","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value});showToast("رویداد ثبت شد");renderPage("calendar");});
-  panel.append(form);container.append(panel);
-  const sorted=[...events].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  container.append(card("رویدادها",list(sorted,event=>{const row=$("div","simple-record");const body=$("div","",event.title+" · "+faDate(event.date)+(event.time?" · "+event.time:""));
-    const actions=$("div","record-actions");
-    actions.append(button("بایگانی","row-remove",()=>{archiveItem("events",event.id);renderPage("calendar");}));
-    actions.append(button("حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
-    row.append(body,actions);return row;})));
+  const en=getLanguage()==="en";
+  const events=getState().events||[];
+  let anchor=new Date();anchor.setHours(12,0,0,0);
+  let selectedISO=todayISO();
+  const monthParts=date=>{
+    const parts=new Intl.DateTimeFormat("en-US-u-ca-persian",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);
+    return {year:Number(parts.find(p=>p.type==="year").value),month:Number(parts.find(p=>p.type==="month").value),day:Number(parts.find(p=>p.type==="day").value)};
+  };
+  const persianMonthName=date=>new Intl.DateTimeFormat(en?"en-US-u-ca-persian":"fa-IR-u-ca-persian",{month:"long"}).format(date);
+  const persianDay=date=>new Intl.NumberFormat(en?"en-US":"fa-IR").format(monthParts(date).day);
+  const iso=date=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  const firstOfPersianMonth=date=>{
+    const d=new Date(date);d.setHours(12,0,0,0);
+    for(let i=0;i<35&&monthParts(d).day!==1;i++)d.setDate(d.getDate()-1);
+    return d;
+  };
+  const shiftMonth=(date,delta)=>{
+    let d=new Date(date);d.setDate(d.getDate()+(delta>0?32:-1));
+    const target=monthParts(d);
+    for(let i=0;i<35;i++){
+      const p=monthParts(d);
+      if(p.year===target.year&&p.month===target.month&&p.day===1)return d;
+      d.setDate(d.getDate()+(delta>0?1:-1));
+    }
+    return firstOfPersianMonth(d);
+  };
+  const heading=pageHeading("calendar",en?"Your Persian calendar, with every event in its place.":"تقویم شمسی تو؛ رویدادها دقیقاً روی روز خودشان.");
+  container.append(heading);
+  const calendarCard=card("",null,"calendar-card");
+  const top=$("div","calendar-toolbar");
+  const monthLabel=$("strong","calendar-month-title","");
+  const controls=$("div","calendar-month-controls");
+  const prev=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,-1);paint();});
+  const next=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,1);paint();});
+  const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
+  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-down",en?"Next month":"ماه بعد"]]){
+    el.setAttribute("aria-label",label);const i=document.createElement("i");i.setAttribute("data-lucide",icon);el.append(i);
+  }
+  controls.append(prev,next,today);top.append(monthLabel,controls);
+  const grid=$("div","calendar-grid");
+  const weekdays=(en?["Sat","Sun","Mon","Tue","Wed","Thu","Fri"]:["ش","ی","د","س","چ","پ","ج"]);
+  const dayHeaders=$("div","calendar-weekdays");
+  weekdays.forEach(day=>dayHeaders.append($("span","",day)));
+  const days=$("div","calendar-days");
+  const selectedPanel=$("div","calendar-selected-events");
+  calendarCard.append(top,dayHeaders,days,selectedPanel);container.append(calendarCard);
+  function paint(){
+    const first=firstOfPersianMonth(anchor),parts=monthParts(first);
+    monthLabel.textContent=persianMonthName(first)+" "+new Intl.NumberFormat(en?"en-US":"fa-IR").format(parts.year);
+    days.replaceChildren();
+    const offset=(first.getDay()+1)%7;
+    const start=new Date(first);start.setDate(first.getDate()-offset);
+    for(let i=0;i<42;i++){
+      const date=new Date(start);date.setDate(start.getDate()+i);
+      const p=monthParts(date),same=p.year===parts.year&&p.month===parts.month;
+      const dateISO=iso(date),dayEvents=events.filter(event=>event.date===dateISO);
+      const cell=button("","calendar-day"+(!same?" outside-month":"")+(dateISO===selectedISO?" selected":"")+(dateISO===todayISO()?" today":""),()=>{selectedISO=dateISO;paint();});
+      cell.append($("span","calendar-day-number",persianDay(date)));
+      if(dayEvents.length){const dots=$("span","calendar-event-dots");for(let j=0;j<Math.min(dayEvents.length,3);j++)dots.append($("i","calendar-event-dot"));cell.append(dots);}
+      cell.setAttribute("aria-label",new Intl.DateTimeFormat(en?"en-US":"fa-IR",{dateStyle:"full"}).format(date)+(dayEvents.length?(en?", "+dayEvents.length+" events":"، "+dayEvents.length+" رویداد"):""));
+      days.append(cell);
+    }
+    const selectedDate=new Date(selectedISO+"T12:00:00");
+    const selectedTitle=$("div","calendar-selected-heading");
+    selectedTitle.append($("strong","",new Intl.DateTimeFormat(en?"en-US":"fa-IR-u-ca-persian",{dateStyle:"full"}).format(selectedDate)));
+    const add=button(en?"Add event":"افزودن رویداد","btn-primary",()=>openEventForm(selectedISO));
+    selectedTitle.append(add);selectedPanel.replaceChildren(selectedTitle);
+    const matching=events.filter(event=>event.date===selectedISO).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    if(!matching.length)selectedPanel.append(empty(en?"No events for this day.":"برای این روز رویدادی ثبت نشده است."));
+    matching.forEach(event=>{
+      const row=$("div","calendar-event-row");
+      row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title));
+      row.append(button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      selectedPanel.append(row);
+    });
+  }
+  function openEventForm(dateValue){
+    const panel=card(en?"New event":"رویداد جدید",null,"editor-card calendar-event-form");
+    const form=$("form","support-form");
+    const title=$("input","form-control");title.placeholder=en?"Event title":"عنوان رویداد";title.required=true;
+    const date=$("input","form-control");date.type="date";date.value=dateValue;
+    const time=$("input","form-control");time.type="time";
+    const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Notes (optional)":"توضیحات (اختیاری)";
+    form.append(field(en?"Title":"عنوان",title),field(en?"Date":"تاریخ",date),field(en?"Time":"ساعت",time),field(en?"Notes":"توضیحات",note),submitButton(en?"Save event":"ثبت رویداد","btn-primary"));
+    form.addEventListener("submit",event=>{event.preventDefault();if(!title.value.trim())return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value,content:note.value.trim()});showToast(en?"Event saved":"رویداد ثبت شد");renderPage("calendar");});
+    panel.append(form);
+    const root=document.getElementById("modal-container");if(root){const overlay=$("div","planner-modal-backdrop");const dialog=$("section","planner-modal");const close=button("×","planner-modal-close",()=>root.replaceChildren());dialog.append(close,panel);overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);}
+  }
+  paint();
+  if(window.lucide?.createIcons)window.lucide.createIcons();
 }
-
 function renderFocus(container){
   container.append(pageHeading("focus","یک بازه‌ی کوتاه انتخاب کن و با تمرکز پیش برو."));
   const panel=card("تایمر تمرکز",null,"focus-panel");
@@ -362,92 +434,91 @@ function renderFocus(container){
 }
 
 function renderSettings(container){
-  const settings=getState().settings||{};
-  const en=getLanguage()==="en";
+  const en=getLanguage()==="en",settings=getState().settings||{};
   const t=en?{
-    title:"Settings",subtitle:"Make My Planner feel like yours.",
-    appearance:"Appearance & colors",appearanceHint:"Choose a complete color atmosphere.",
-    language:"Language",calendar:"Calendar",dark:"Midnight",light:"Soft light",coffee:"Warm coffee",
-    rose:"Rose",plum:"Plum",lavender:"Lavender",ocean:"Ocean",sage:"Sage",
-    languageHint:"The interface language. Some older page content is still being localized.",
-    calendarHint:"Choose the calendar used for dates.",
-    persian:"Persian calendar",gregorian:"Gregorian calendar",
-    device:"Your data",deviceHint:"Your planner data is saved in this browser on this device.",
-    eitaa:"Eitaa connection",eitaaUnavailable:"This option is available inside the Eitaa mini app.",
-    enableEitaa:"Enable Eitaa messages",account:"Connected account: ",
-    permissionDenied:"Message permission was not granted.",
-    connected:"Messaging permission was saved. The server service is not ready yet."
+    appearance:"Appearance & colors",appearanceHint:"Choose a complete visual atmosphere.",
+    language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",
+    numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",
+    saturday:"Saturday",sunday:"Sunday",ai:"AI planner",aiHint:"Control how the planning assistant uses your planner data.",
+    aiEnabled:"Enable AI assistant",aiContext:"Allow AI to use information from each section",aiDaily:"Daily planning suggestions",
+    aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",aiStyle:"Assistant response style",
+    balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",
+    notifications:"Notifications & reminders",notificationsOn:"Enable notifications",taskAlerts:"Task due alerts",
+    eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",
+    privacy:"Privacy & data",privacyHint:"Your current planner data is stored locally in this browser.",
+    export:"Export backup",clear:"Clear local planner data",profile:"Account & profile",profileHint:"Manage your display name and account identity.",
+    eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",
+    enableEitaa:"Enable Eitaa messages",account:"Connected account: ",permissionDenied:"Messaging permission was not granted.",
+    connected:"Permission saved. Server delivery is not configured yet.",saved:"Setting saved."
   }:{
-    title:"تنظیمات",subtitle:"مای پلنر را مطابق سلیقه‌ات تنظیم کن.",
-    appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای رنگی دلخواهت را انتخاب کن.",
-    language:"زبان برنامه",calendar:"نوع تقویم",dark:"نیمه‌شب",light:"روشن",coffee:"قهوه‌ای",
-    rose:"رز",plum:"آلویی",lavender:"یاسی",ocean:"اقیانوسی",sage:"سبز مریم‌گلی",
-    languageHint:"زبان رابط برنامه. ترجمه‌ی بخش‌های قدیمی‌تر نیز در حال تکمیل است.",
-    calendarHint:"تقویمی را که برای نمایش تاریخ‌ها می‌خواهی انتخاب کن.",
-    persian:"تقویم شمسی",gregorian:"تقویم میلادی",
-    device:"داده‌های برنامه",deviceHint:"اطلاعات برنامه در مرورگر همین دستگاه ذخیره می‌شود.",
-    eitaa:"اتصال به ایتا",eitaaUnavailable:"این گزینه فقط داخل محیط برنامک ایتا فعال می‌شود.",
-    enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",
-    permissionDenied:"مجوز ارسال پیام داده نشد.",
-    connected:"مجوز پیام‌رسانی ثبت شد؛ سرویس سرور هنوز آماده نیست."
+    appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای کامل ظاهری برنامه را انتخاب کن.",
+    language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",
+    numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",
+    saturday:"شنبه",sunday:"یکشنبه",ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار برنامه‌ریزی چطور از اطلاعات برنامه استفاده کند.",
+    aiEnabled:"فعال بودن دستیار هوشمند",aiContext:"اجازه استفاده از اطلاعات همه بخش‌ها",aiDaily:"پیشنهاد برنامه روزانه",
+    aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",aiStyle:"سبک پاسخ‌گویی دستیار",
+    balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",
+    notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن اعلان‌ها",taskAlerts:"یادآوری موعد وظایف",
+    eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",
+    privacy:"حریم خصوصی و داده‌ها",privacyHint:"اطلاعات فعلی برنامه در حافظه محلی همین مرورگر ذخیره می‌شود.",
+    export:"دریافت نسخه پشتیبان",clear:"پاک‌کردن اطلاعات محلی برنامه",profile:"حساب و پروفایل",profileHint:"نام نمایشی و شناسه حساب خود را مدیریت کن.",
+    eitaa:"اتصال به ایتا",eitaaUnavailable:"اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.",
+    enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",permissionDenied:"مجوز پیام‌رسانی داده نشد.",
+    connected:"مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.",saved:"تنظیم ذخیره شد."
   };
-  container.append(pageHeading("settings",t.subtitle));
-  const appearance=card(t.appearance,null,"settings-panel settings-appearance");
-  appearance.append($("p","settings-hint",t.appearanceHint));
-  const themeGrid=$("div","theme-grid");
-  const themeOptions=[
-    ["dark",t.dark,"#080808","#4a071c","#c98fa8"],
-    ["light",t.light,"#f7f3ef","#5c0e2a","#b97891"],
-    ["coffee",t.coffee,"#171310","#76543b","#b99a78"],
-    ["rose",t.rose,"#160d12","#842b50","#e3a2bd"],
-    ["plum",t.plum,"#100b16","#63366f","#d0a6d9"],
-    ["lavender",t.lavender,"#11101a","#665b9b","#c7b9f1"],
-    ["ocean",t.ocean,"#091319","#24677a","#8bcbd5"],
-    ["sage",t.sage,"#101611","#486e55","#a9c8a9"]
-  ];
-  themeOptions.forEach(([value,label,bg,primary,accent])=>{
-    const option=button("", "theme-choice"+((settings.theme||ThemeManager.getTheme())===value?" selected":""),()=>{
-      ThemeManager.setTheme(value);
-      renderPage("settings");
+  const page=pageHeading("settings",en?"A complete control center for your planner.":"مرکز کامل مدیریت و شخصی‌سازی مای پلنر.");
+  container.append(page);
+  const themeCard=card(t.appearance,null,"settings-panel");
+  themeCard.append($("p","settings-hint",t.appearanceHint));
+  const grid=$("div","theme-grid");
+  const themes=[["dark",en?"Midnight":"نیمه‌شب","#080808","#4a071c","#d9aabd"],["light",en?"Light":"روشن","#f7f3ef","#5c0e2a","#b97891"],["coffee",en?"Coffee":"قهوه‌ای","#171310","#76543b","#b99a78"],["rose",en?"Rose":"رز","#160d12","#842b50","#e3a2bd"],["plum",en?"Plum":"آلویی","#100b16","#63366f","#d0a6d9"],["lavender",en?"Lavender":"یاسی","#11101a","#665b9b","#c7b9f1"],["ocean",en?"Ocean":"اقیانوسی","#091319","#24677a","#8bcbd5"],["sage",en?"Sage":"سبز مریم‌گلی","#101611","#486e55","#a9c8a9"]];
+  themes.forEach(([id,label,bg,primary,accent])=>{const b=button("","theme-choice"+((settings.theme||"dark")===id?" selected":""),()=>{ThemeManager.setTheme(id);renderPage("settings");});const sw=$("span","theme-swatches");[bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;sw.append(dot);});b.append(sw,$("span","theme-choice-label",label));grid.append(b);});
+  themeCard.append(grid);container.append(themeCard);
+  const preference=card(en?"Language, calendar & display":"زبان، تقویم و نمایش",null,"settings-panel");
+  const choice=(label,value,options,onChange)=>{
+    const row=$("div","settings-choice-row");row.append($("span","settings-choice-label",label));
+    const current=options.find(o=>o[0]===value)?.[1]||options[0][1];
+    const trigger=button(current,"settings-choice-button",()=>{
+      const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal"),head=$("div","planner-modal-heading");
+      head.append($("strong","",label),button("×","planner-modal-close",()=>overlay.remove()));
+      dialog.append(head);
+      options.forEach(([v,l])=>{const opt=button(l,"settings-option"+(v===value?" selected":""),()=>{onChange(v);overlay.remove();renderPage("settings");});dialog.append(opt);});
+      overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+      document.getElementById("modal-container")?.replaceChildren(overlay);
     });
-    option.setAttribute("aria-pressed",String((settings.theme||ThemeManager.getTheme())===value));
-    const swatches=$("span","theme-swatches");
-    [bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;swatches.append(dot);});
-    option.append(swatches,$("span","theme-choice-label",label));
-    themeGrid.append(option);
-  });
-  appearance.append(themeGrid);
-  container.append(appearance);
-
-  const preferences=card(en?"Language & calendar":"زبان و تقویم",null,"settings-panel");
-  const language=$( "select","form-control");
-  [["fa","فارسی"],["en","English"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=getLanguage()===v;language.append(o);});
-  language.addEventListener("change",async()=>{await setLanguage(language.value);renderPage("settings");});
-  const calendar=$("select","form-control");
-  [[ "persian",t.persian ],[ "gregorian",t.gregorian ]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;o.selected=(settings.calendar||"persian")===v;calendar.append(o);});
-  calendar.addEventListener("change",()=>updateSettings({calendar:calendar.value}));
-  preferences.append(field(t.language,language),$("p","settings-hint",t.languageHint),field(t.calendar,calendar),$("p","settings-hint",t.calendarHint));
-  container.append(preferences);
-
-  const dataPanel=card(t.device,null,"settings-panel");
-  dataPanel.append($("p","settings-hint",t.deviceHint));
-  container.append(dataPanel);
-
-  const eitaaPanel=card(t.eitaa,null,"settings-panel");
-  const eitaaUser=EitaaBridge.getUser();
+    row.append(trigger);return row;
+  };
+  preference.append(choice(t.language,getLanguage(),[["fa","فارسی"],["en","English"]],async value=>{await setLanguage(value);}),choice(t.calendar,settings.calendar||"persian",[["persian",t.persian],["gregorian",t.gregorian]],value=>updateSettings({calendar:value})),choice(t.numbers,settings.numberFormat||"fa",[["fa",t.faNumbers],["en",t.enNumbers]],value=>updateSettings({numberFormat:value})),choice(t.week,settings.weekStartsOn===0?0:6,[[6,t.saturday],[0,t.sunday]],value=>updateSettings({weekStartsOn:value})));
+  container.append(preference);
+  const ai=card(t.ai,null,"settings-panel");ai.append($("p","settings-hint",t.aiHint));
+  const toggle=(label,key,defaultValue=true)=>{
+    const row=$("label","settings-toggle-row"),input=$("input","settings-toggle");input.type="checkbox";input.checked=settings[key]===undefined?defaultValue:!!settings[key];input.addEventListener("change",()=>{updateSettings({[key]:input.checked});showToast(t.saved);});
+    row.append(input,$("span","",label));return row;
+  };
+  ai.append(toggle(t.aiEnabled,"aiEnabled",false),toggle(t.aiContext,"aiContext",true),toggle(t.aiDaily,"aiDaily",true),toggle(t.aiSplit,"aiSplit",true),toggle(t.aiReview,"aiReview",true));
+  ai.append(choice(t.aiStyle,settings.aiStyle||"balanced",[["balanced",t.balanced],["friendly",t.friendly],["concise",t.concise],["detailed",t.detailed]],value=>updateSettings({aiStyle:value})));
+  container.append(ai);
+  const notifications=card(t.notifications,null,"settings-panel");
+  notifications.append(toggle(t.notificationsOn,"notificationsEnabled",true),toggle(t.taskAlerts,"taskNotifications",true),toggle(t.eventAlerts,"eventNotifications",true),toggle(t.habitAlerts,"habitNotifications",true),toggle(t.dailyAlerts,"dailyReviewEnabled",true));
+  const time=$("input","form-control");time.type="time";time.value=settings.dailyReviewTime||"20:00";time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
+  notifications.append(field(t.reminderTime,time));container.append(notifications);
+  const privacy=card(t.privacy,null,"settings-panel");privacy.append($("p","settings-hint",t.privacyHint));
+  privacy.append(button(t.export,"btn-secondary",()=>{
+    const blob=new Blob([JSON.stringify(getState(),null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=$("a","");a.href=url;a.download="my-planner-backup.json";a.click();URL.revokeObjectURL(url);
+  }));
+  privacy.append(button(t.clear,"btn-danger",()=>{
+    const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal");
+    dialog.append($("h2","",en?"Delete all local data?":"همه اطلاعات محلی پاک شود؟"),$("p","settings-hint",en?"This cannot be undone. Export a backup first if needed.":"این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر."));
+    const actions=$("div","planner-modal-actions");actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>overlay.remove()),button(en?"Delete everything":"پاک‌کردن همه","btn-danger",()=>{localStorage.removeItem("my-planner-data");localStorage.removeItem("my-planner-identity-v1");overlay.remove();location.reload();}));
+    dialog.append(actions);overlay.append(dialog);document.getElementById("modal-container")?.replaceChildren(overlay);
+  }));container.append(privacy);
+  const profile=card(t.profile,null,"settings-panel");profile.append($("p","settings-hint",t.profileHint),button(en?"Open profile":"نمایش پروفایل","btn-secondary",()=>navigateTo("profile")));container.append(profile);
+  const eitaaPanel=card(t.eitaa,null,"settings-panel"),eitaaUser=EitaaBridge.getUser();
   eitaaPanel.append($("p","settings-hint",eitaaUser?(t.account+(eitaaUser.firstName||"Eitaa user")):t.eitaaUnavailable));
-  if(EitaaBridge.isAvailable()){
-    eitaaPanel.append(button(t.enableEitaa,"btn-secondary",async()=>{
-      const permission=await EitaaBridge.requestWriteAccess();
-      if(!permission.granted){showToast(t.permissionDenied,"warning");return;}
-      try{localStorage.setItem("my-planner-eitaa-permission-asked","yes");}catch{}
-      const result=await EitaaBridge.sendMessageRequest({text:en?"My Planner messaging is now enabled for this account.":"پیام‌رسانی My Planner برای این حساب فعال شد.",notificationId:"my-planner-permission-confirmed-v1"});
-      showToast(result.sent?t.connected:t.connected,"warning");
-    }));
-  }
+  if(EitaaBridge.isAvailable())eitaaPanel.append(button(t.enableEitaa,"btn-secondary",async()=>{const permission=await EitaaBridge.requestWriteAccess();if(!permission.granted){showToast(t.permissionDenied,"warning");return;}try{localStorage.setItem("my-planner-eitaa-permission-asked","yes");}catch{}await EitaaBridge.sendMessageRequest({text:en?"My Planner messaging is enabled.":"پیام‌رسانی My Planner فعال شد.",notificationId:"my-planner-permission-confirmed-v1"});showToast(t.connected,"info");}));
   container.append(eitaaPanel);
 }
-
 function renderSupport(container){
   container.append(pageHeading("support","پیشنهادها و گزارش خطاهایت را برای بررسی ثبت کن."));
   const panel=card("ارسال پیام",null,"editor-card"),form=$("form","support-form");
