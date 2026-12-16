@@ -24,13 +24,13 @@
 
 .card-title {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: calc((16px) * var(--font-scale, 1));
   font-weight: 700;
 }
 
 .card-description {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc((13px) * var(--font-scale, 1));
 }
 
 /* Buttons */
@@ -47,7 +47,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 
-  font-size: 14px;
+  font-size: calc((14px) * var(--font-scale, 1));
   font-weight: 600;
 
   transition:
@@ -116,7 +116,7 @@
 
 .form-label {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc((13px) * var(--font-scale, 1));
   font-weight: 600;
 }
 
@@ -145,7 +145,7 @@
 
 .field-error {
   color: var(--danger);
-  font-size: 12px;
+  font-size: calc((12px) * var(--font-scale, 1));
 }
 
 /* Badges */
@@ -162,7 +162,7 @@
   background: var(--surface-secondary);
   color: var(--text-secondary);
 
-  font-size: 11px;
+  font-size: calc((11px) * var(--font-scale, 1));
   font-weight: 600;
 }
 
@@ -229,7 +229,7 @@
 
 .empty-state h3 {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: calc((16px) * var(--font-scale, 1));
 }
 
 /* Loading states */
@@ -280,7 +280,7 @@
 .page-error h2 {
   margin-bottom: 10px;
   color: var(--danger);
-  font-size: 19px;
+  font-size: calc((19px) * var(--font-scale, 1));
 }
 
 .page-error p {
