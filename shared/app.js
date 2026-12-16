@@ -32,7 +32,7 @@ const App = {
   },
 
   async loadModules() {
-    const [language, navigation, router, theme, messages, pages, onboarding, pwa] = await Promise.all([
+    const [language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite] = await Promise.all([
       import("./language.js"),
       import("./navigation.js"),
       import("./router.js"),
@@ -40,9 +40,10 @@ const App = {
       import("./messages.js"),
       import("./pages.js"),
       import("./onboarding.js"),
-      import("./pwa.js")
+      import("./pwa.js"),
+      import("./appwrite.js")
     ]);
-    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding, pwa });
+    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite });
   },
 
   showLoading() {
