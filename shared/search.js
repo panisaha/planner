@@ -10,19 +10,28 @@ const SEARCHABLE_COLLECTIONS = [
   "events",
   "goals",
   "journalEntries",
+  "dailyReviews",
+  "moodEntries",
   "habits",
+  "focusSessions",
   "studySubjects",
+  "studySessions",
   "transactions",
   "reminders",
   "books",
   "watchlist",
-  "notes"
+  "notes",
+  "supportRequests"
 ];
 
 const SearchManager = {
   normalize(value) {
     return String(value ?? "")
       .toLocaleLowerCase()
+      .normalize("NFD")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[يى]/g, "ی")
+      .replace(/ك/g, "ک")
       .normalize("NFC")
       .trim();
   },

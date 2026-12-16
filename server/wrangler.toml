@@ -1,0 +1,10 @@
+name = "my-planner-eitaa-gateway"
+main = "eitaa-worker.js"
+compatibility_date = "2026-12-15"
+
+[[kv_namespaces]]
+binding = "NOTIFICATION_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+APP_ORIGIN = "https://YOUR-PLANNER-DOMAIN.example"

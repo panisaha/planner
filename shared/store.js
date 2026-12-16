@@ -21,6 +21,9 @@ const DEFAULT_DATA = {
   watchlist: [],
   notes: [],
   dailyReviews: [],
+  supportRequests: [],
+  archive: [],
+  trash: [],
   settings: {
     language: "fa",
     theme: "dark",
@@ -214,6 +217,54 @@ function subscribe(listener) {
   };
 }
 
+
+function moveToBucket(collection, id, bucket) {
+  if (!["archive", "trash"].includes(bucket)) throw new Error("Invalid bucket.");
+  if (!Array.isArray(state[collection]) || collection === bucket) return null;
+  const index = state[collection].findIndex(item => item.id === id);
+  if (index < 0) return null;
+  const [item] = state[collection].splice(index, 1);
+  const moved = { ...item, originalCollection: collection, movedAt: new Date().toISOString() };
+  state[bucket].push(moved);
+  saveData();
+  notify({ type: "item:move", collection, bucket, id });
+  return cloneData(moved);
+}
+function archiveItem(collection, id) { return moveToBucket(collection, id, "archive"); }
+function moveToTrash(collection, id) { return moveToBucket(collection, id, "trash"); }
+function moveArchivedItemToTrash(id) {
+  const index = state.archive.findIndex(item => item.id === id);
+  if (index < 0) return null;
+  const [item] = state.archive.splice(index, 1);
+  state.trash.push({ ...item, movedAt: new Date().toISOString() });
+  saveData();
+  notify({ type: "item:move", bucket: "archive", target: "trash", id });
+  return cloneData(item);
+}
+function restoreBucketItem(bucket, id) {
+  if (!["archive", "trash"].includes(bucket)) throw new Error("Invalid bucket.");
+  const index = state[bucket].findIndex(item => item.id === id);
+  if (index < 0) return null;
+  const [item] = state[bucket].splice(index, 1);
+  const target = Array.isArray(state[item.originalCollection]) ? item.originalCollection : "notes";
+  const restored = { ...item };
+  delete restored.originalCollection;
+  delete restored.movedAt;
+  state[target].push(restored);
+  saveData();
+  notify({ type: "item:restore", bucket, collection: target, id });
+  return cloneData(restored);
+}
+function permanentlyDeleteBucketItem(bucket, id) {
+  if (!["archive", "trash"].includes(bucket)) throw new Error("Invalid bucket.");
+  const before = state[bucket].length;
+  state[bucket] = state[bucket].filter(item => item.id !== id);
+  if (state[bucket].length === before) return false;
+  saveData();
+  notify({ type: "item:permanent-delete", bucket, id });
+  return true;
+}
+
 function clearAllData() {
   state = cloneData(DEFAULT_DATA);
 
@@ -230,6 +281,11 @@ export {
   addItem,
   updateItem,
   deleteItem,
+  archiveItem,
+  moveToTrash,
+  restoreBucketItem,
+  moveArchivedItemToTrash,
+  permanentlyDeleteBucketItem,
   updateSettings,
   subscribe,
   clearAllData,

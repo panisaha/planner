@@ -5,7 +5,7 @@
 
 import { getState, updateSettings } from "./store.js";
 
-const THEMES = ["dark", "light"];
+const THEMES = ["dark", "light", "coffee", "rose", "plum", "lavender", "ocean", "sage"];
 
 const ThemeManager = {
   currentTheme: "dark",
@@ -29,7 +29,7 @@ const ThemeManager = {
     this.currentTheme = theme;
 
     document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
 
     if (save) {
       updateSettings({ theme });
@@ -45,7 +45,7 @@ const ThemeManager = {
   },
 
   toggle() {
-    const nextTheme = this.currentTheme === "dark"
+    const nextTheme = this.currentTheme === "dark" || this.currentTheme === "coffee"
       ? "light"
       : "dark";
 
