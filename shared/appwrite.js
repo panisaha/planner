@@ -16,11 +16,9 @@ function createAppwriteClient() {
     .setEndpoint(APPWRITE_CONFIG.endpoint)
     .setProject(APPWRITE_CONFIG.projectId);
 
-  return {
-    client,
-    account: new window.Appwrite.Account(client),
-    tablesDB: new window.Appwrite.TablesDB(client)
-  };
+  const account = new window.Appwrite.Account(client);
+  const tablesDB = window.Appwrite.TablesDB ? new window.Appwrite.TablesDB(client) : null;
+  return { client, account, tablesDB };
 }
 
 let services;
@@ -41,4 +39,4 @@ export const appwriteConfig = APPWRITE_CONFIG;
 export const client = services.client;
 export const account = services.account;
 export const tablesDB = services.tablesDB;
-export const isAppwriteReady = Boolean(client && account && tablesDB);
+export const isAppwriteReady = Boolean(client && account);
