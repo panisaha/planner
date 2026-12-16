@@ -340,3 +340,8 @@ ol {
 /* Language-aware typography */
 html[lang="en"],html[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
 html[lang="fa"],html[lang="fa"] body{font-family:var(--app-font,"B Nazanin"),"Vazirmatn",Tahoma,sans-serif}
+
+
+/* Keep the selected typography and scale consistent throughout the app. */
+html{font-family:var(--app-font,"B Nazanin"),"Vazirmatn",Tahoma,sans-serif;font-size:var(--app-font-size,15px)}
+body,#app{font-family:inherit;font-size:var(--app-font-size,15px)}
