@@ -98,6 +98,10 @@ function localizeRenderedPage(root) {
     const original = node.nodeValue;
     const trimmed = original.trim();
     if (EN_TEXT[trimmed]) node.nodeValue = original.replace(trimmed, EN_TEXT[trimmed]);
+    else if (trimmed.startsWith("موعد: ")) node.nodeValue = original.replace(trimmed, "Due: " + trimmed.slice(6));
+    else if (trimmed.startsWith("عنوان ")) node.nodeValue = original.replace(trimmed, "Title " + trimmed.slice(6));
+    else if (trimmed.startsWith("درخواست پشتیبانی: ")) node.nodeValue = original.replace(trimmed, "Support request: " + trimmed.slice(17));
+    else if (trimmed.startsWith("وظایف باز فعلی: ")) node.nodeValue = original.replace(trimmed, "Currently open tasks: " + trimmed.slice(16));
   }
   root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
     if (EN_TEXT[el.placeholder]) el.placeholder = EN_TEXT[el.placeholder];
