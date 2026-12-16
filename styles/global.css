@@ -4,7 +4,7 @@
    ===================================== */
 
 :root {
-  font-family: "B Nazanin", "BNazanin", "Vazirmatn", Tahoma, sans-serif;
+  font-family: var(--app-font, "B Nazanin"), "Vazirmatn", Tahoma, sans-serif;
 
   color-scheme: dark;
 
@@ -339,4 +339,4 @@ ol {
 
 /* Language-aware typography */
 html[lang="en"],html[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif}
-html[lang="fa"],html[lang="fa"] body{font-family:"B Nazanin","BNazanin","Vazirmatn",Tahoma,sans-serif}
+html[lang="fa"],html[lang="fa"] body{font-family:var(--app-font,"B Nazanin"),"Vazirmatn",Tahoma,sans-serif}
