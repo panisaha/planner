@@ -7,7 +7,7 @@ import { translate } from "./language.js";
 import { navigateTo, ROUTES } from "./router.js";
 
 const NAVIGATION_ITEMS = [
-  { id: "home", key: "navigation.home", icon: "home" },
+  { id: "home", key: "navigation.home", icon: "house" },
   { id: "calendar", key: "navigation.calendar", icon: "calendar-days" },
   { id: "tasks", key: "navigation.tasks", icon: "list-checks" },
   { id: "journal", key: "navigation.journal", icon: "book-heart" },
@@ -15,7 +15,7 @@ const NAVIGATION_ITEMS = [
   { id: "focus", key: "navigation.focus", icon: "timer" },
   { id: "study", key: "navigation.study", icon: "graduation-cap" },
   { id: "finance", key: "navigation.finance", icon: "wallet" },
-  { id: "statistics", key: "navigation.statistics", icon: "chart-no-axes-column-increasing" },
+  { id: "statistics", key: "navigation.statistics", icon: "chart-no-axes-combined" },
   { id: "ai-planner", key: "navigation.aiPlanner", icon: "brain-circuit" },
   { id: "reminders", key: "navigation.reminders", icon: "bell" },
   { id: "habit-garden", key: "navigation.habitGarden", icon: "sprout" },
@@ -23,7 +23,7 @@ const NAVIGATION_ITEMS = [
   { id: "bookshelf", key: "navigation.bookshelf", icon: "library" },
   { id: "watchlist", key: "navigation.watchlist", icon: "clapperboard" },
   { id: "notes", key: "navigation.notes", icon: "notebook-pen" },
-  { id: "life-dashboard", key: "navigation.lifeDashboard", icon: "layout-dashboard" }
+  { id: "life-dashboard", key: "navigation.lifeDashboard", icon: "gauge" }
 ];
 
 const GLOBAL_ITEMS = [
