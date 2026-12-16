@@ -118,7 +118,7 @@ const PAGE_TITLES = {
   statistics:"آمار", "ai-planner":"برنامه‌ریز هوشمند", reminders:"یادآورها",
   "habit-garden":"باغ عادت‌ها", mood:"حال و انرژی", bookshelf:"کتابخانه",
   watchlist:"فهرست تماشا", notes:"یادداشت‌ها", "life-dashboard":"داشبورد زندگی",
-  settings:"تنظیمات", support:"پشتیبانی", archive:"بایگانی", trash:"زباله‌دان"
+  settings:"تنظیمات", support:"پشتیبانی", archive:"بایگانی", trash:"زباله‌دان", profile:"پروفایل", register:"ثبت‌نام"
 };
 const COLLECTIONS = {
   tasks:"tasks", calendar:"events", goals:"goals", notes:"notes",
@@ -203,7 +203,7 @@ const PAGE_TITLES_EN = {
   home:"Home",calendar:"Calendar",tasks:"Tasks",journal:"Journal",goals:"Goals",focus:"Focus",
   study:"Study",finance:"Finance",statistics:"Statistics","ai-planner":"AI Planner",reminders:"Reminders",
   "habit-garden":"Habit Garden",mood:"Mood & Energy",bookshelf:"Bookshelf",watchlist:"Watchlist",
-  notes:"Notes","life-dashboard":"Life Dashboard",settings:"Settings",support:"Support",archive:"Archive",trash:"Trash"
+  notes:"Notes","life-dashboard":"Life Dashboard",settings:"Settings",support:"Support",archive:"Archive",trash:"Trash",profile:"Profile",register:"Create account"
 };
 function pageHeading(page, subtitle) {
   const head = $("div","page-heading");
@@ -524,13 +524,12 @@ function renderRegister(container) {
     :"روش ثبت‌نامت را انتخاب کن. اتصال ثبت‌نام امن به سرویس حساب کاربری در مرحلهٔ بعد تکمیل می‌شود."));
   const methods=$("div","registration-methods");
   [
-    ["mail",en?"Email":"ایمیل"],
-    ["smartphone",en?"Mobile number":"شمارهٔ موبایل"],
-    ["message-circle",en?"Eitaa ID":"شناسهٔ ایتا"]
-  ].forEach(([icon,label])=>{
-    const item=button("", "registration-method",()=>showToast(en?"This sign-up method is being connected.":"این روش ثبت‌نام در حال اتصال است.","info"));
-    const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");
-    item.append(glyph,$("span","",label));methods.append(item);
+    [en?"Email":"ایمیل"],
+    [en?"Mobile number":"شمارهٔ موبایل"],
+    [en?"Eitaa ID":"شناسهٔ ایتا"]
+  ].forEach(([label])=>{
+    const item=button(label, "registration-method",()=>showToast(en?"This sign-up method is being connected.":"این روش ثبت‌نام در حال اتصال است.","info"));
+    methods.append(item);
   });
   panel.append(methods,button(en?"Back":"بازگشت","btn-quiet",()=>navigateTo("welcome",{replace:true})));
   container.append(pageHeading("register",""),panel);
