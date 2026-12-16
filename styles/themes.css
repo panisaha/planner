@@ -178,3 +178,15 @@ textarea::placeholder {
 #main-navigation{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;border-color:color-mix(in srgb,var(--primary) 55%,transparent)!important}
 .card,.stat-card,.search-panel,.modal,.settings-panel,.calendar-card{background:color-mix(in srgb,var(--surface) 82%,transparent)!important;border-color:color-mix(in srgb,var(--border) 82%,var(--primary))!important}
 .planner-modal{background:var(--surface)!important;border-color:var(--pink)!important}
+
+
+/* Remove legacy fixed burgundy values that caused color remnants after theme changes. */
+:root,[data-theme]{background-color:var(--background);color:var(--text-primary)}
+body,#app,#page-container{background-color:var(--background);color:var(--text-primary)}
+#app-header{background:color-mix(in srgb,var(--background) 94%,transparent)}
+#main-navigation{background:color-mix(in srgb,var(--surface) 90%,transparent)!important;border-color:color-mix(in srgb,var(--primary) 58%,var(--border))!important}
+.card,.stat-card,.search-panel,.modal,.settings-panel,.calendar-card,.planner-modal{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;border-color:color-mix(in srgb,var(--border) 70%,var(--primary))!important;color:var(--text-primary)}
+.welcome-card,.welcome-entry-card{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;border-color:color-mix(in srgb,var(--primary) 62%,var(--border))!important}
+.insight-card{background:color-mix(in srgb,var(--surface-secondary) 90%,transparent)!important;border-color:var(--border)!important}
+.planner-modal{background:var(--surface)!important;border-color:var(--pink)!important}
+input,textarea,select{background:var(--surface-secondary);color:var(--text-primary);border-color:var(--border)}
