@@ -472,7 +472,7 @@ function renderSettings(container){
     saturday:"Saturday",sunday:"Sunday",ai:"AI planner",aiHint:"Control how the planning assistant uses your planner data.",
     aiEnabled:"Enable AI assistant",aiContext:"Allow AI to use information from each section",aiDaily:"Daily planning suggestions",
     aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",aiStyle:"Assistant response style",
-    balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",
+    balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",\n    allTabs:"Show AI entry points in every section",fontSize:"Text size",font:"Persian font",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",vazir:"Vazirmatn",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant",
     notifications:"Notifications & reminders",notificationsOn:"Enable notifications",taskAlerts:"Task due alerts",
     eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",
     privacy:"Privacy & data",privacyHint:"Your current planner data is stored locally in this browser.",
@@ -487,7 +487,7 @@ function renderSettings(container){
     saturday:"شنبه",sunday:"یکشنبه",ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار برنامه‌ریزی چطور از اطلاعات برنامه استفاده کند.",
     aiEnabled:"فعال بودن دستیار هوشمند",aiContext:"اجازه استفاده از اطلاعات همه بخش‌ها",aiDaily:"پیشنهاد برنامه روزانه",
     aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",aiStyle:"سبک پاسخ‌گویی دستیار",
-    balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",
+    balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",\n    allTabs:"نمایش دستیار در همه بخش‌ها",fontSize:"اندازه نوشته",font:"فونت فارسی",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",vazir:"وزیرمتن",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی دستیار هوشمند",
     notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن اعلان‌ها",taskAlerts:"یادآوری موعد وظایف",
     eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",
     privacy:"حریم خصوصی و داده‌ها",privacyHint:"اطلاعات فعلی برنامه در حافظه محلی همین مرورگر ذخیره می‌شود.",
@@ -504,6 +504,17 @@ function renderSettings(container){
   const themes=[["dark",en?"Midnight":"نیمه‌شب","#080808","#4a071c","#d9aabd"],["light",en?"Light":"روشن","#f7f3ef","#5c0e2a","#b97891"],["coffee",en?"Coffee":"قهوه‌ای","#171310","#76543b","#b99a78"],["rose",en?"Rose":"رز","#160d12","#842b50","#e3a2bd"],["plum",en?"Plum":"آلویی","#100b16","#63366f","#d0a6d9"],["lavender",en?"Lavender":"یاسی","#11101a","#665b9b","#c7b9f1"],["ocean",en?"Ocean":"اقیانوسی","#091319","#24677a","#8bcbd5"],["sage",en?"Sage":"سبز مریم‌گلی","#101611","#486e55","#a9c8a9"]];
   themes.forEach(([id,label,bg,primary,accent])=>{const b=button("","theme-choice"+((settings.theme||"dark")===id?" selected":""),()=>{ThemeManager.setTheme(id);renderPage("settings");});const sw=$("span","theme-swatches");[bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;sw.append(dot);});b.append(sw,$("span","theme-choice-label",label));grid.append(b);});
   themeCard.append(grid);container.append(themeCard);
+  const display=card(en?"Typography & layout":"فونت و چیدمان",null,"settings-panel");
+  const size=$("input","form-control");size.type="range";size.min="13";size.max="22";size.step="1";size.value=settings.fontSize||15;
+  const sizeLabel=$("span","settings-choice-label",size.value+"px");
+  size.addEventListener("input",()=>{sizeLabel.textContent=size.value+"px";document.documentElement.style.setProperty("--app-font-size",size.value+"px");updateSettings({fontSize:Number(size.value)});});
+  display.append(field(t.fontSize,size),sizeLabel,
+    choice(t.font,settings.fontFamily||"bnazanin",[["bnazanin",t.nazanin],["vazirmatn",t.vazir]],value=>{document.documentElement.style.setProperty("--app-font",value==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, sans-serif');updateSettings({fontFamily:value});}),
+    choice(t.density,settings.layoutDensity||"comfortable",[["comfortable",t.comfortable],["compact",t.compact]],value=>{document.documentElement.dataset.density=value;updateSettings({layoutDensity:value});}));
+  document.documentElement.style.setProperty("--app-font-size",(settings.fontSize||15)+"px");
+  document.documentElement.dataset.density=settings.layoutDensity||"comfortable";
+  if(settings.fontFamily==="vazirmatn")document.documentElement.style.setProperty("--app-font","Vazirmatn, sans-serif");
+  container.append(display);
   const preference=card(en?"Language, calendar & display":"زبان، تقویم و نمایش",null,"settings-panel");
   const choice=(label,value,options,onChange)=>{
     const row=$("div","settings-choice-row");row.append($("span","settings-choice-label",label));
@@ -526,6 +537,14 @@ function renderSettings(container){
     row.append(input,$("span","",label));return row;
   };
   ai.append(toggle(t.aiEnabled,"aiEnabled",false),toggle(t.aiContext,"aiContext",true),toggle(t.aiDaily,"aiDaily",true),toggle(t.aiSplit,"aiSplit",true),toggle(t.aiReview,"aiReview",true));
+  ai.append(toggle(t.allTabs,"showAIInTabs",true));
+  const score=$("input","form-control");score.type="number";score.min="0";score.max="20";score.value=settings.dailySelfScore??10;
+  score.addEventListener("change",()=>{const value=Math.max(0,Math.min(20,Number(score.value)||0));score.value=value;updateSettings({dailySelfScore:value});});
+  ai.append(field(t.dailyScore,score));
+  const feedback=$("div","settings-feedback-row");
+  feedback.append(button("","feedback-button",()=>{updateSettings({aiFeedback:"positive"});showToast(t.saved);}),button("","feedback-button",()=>{updateSettings({aiFeedback:"negative"});showToast(t.saved);}));
+  ["thumbs-up","thumbs-down"].forEach((name,index)=>{const b=feedback.children[index],i=document.createElement("i");i.setAttribute("data-lucide",name);b.append(i);b.setAttribute("aria-label",index===0?(en?"Helpful":"مفید بود"):(en?"Not helpful":"مفید نبود"));});
+  ai.append($("p","settings-hint",t.aiFeedback),feedback);
   ai.append(choice(t.aiStyle,settings.aiStyle||"balanced",[["balanced",t.balanced],["friendly",t.friendly],["concise",t.concise],["detailed",t.detailed]],value=>updateSettings({aiStyle:value})));
   container.append(ai);
   const notifications=card(t.notifications,null,"settings-panel");
