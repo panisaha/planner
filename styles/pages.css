@@ -344,3 +344,10 @@ html[data-density="compact"] .navigation-item{min-height:42px}
 .planner-time-option{min-height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface-secondary);color:var(--text-primary);font-size:12px}
 .planner-time-option.selected{background:var(--primary-soft);border-color:var(--pink);color:var(--pink)}
 @media(max-width:520px){.garden-grid{grid-template-columns:1fr}.garden-terrarium{height:205px}.planner-modal.planner-time-picker{max-height:88vh}.planner-time-grid,.planner-minute-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+
+/* Subtle active state for the top utility icons; keeps their dimensions unchanged. */
+#app-header .topbar-icon.is-active svg,
+body.search-open #app-header .topbar-icon[data-action="search"] svg {
+  stroke-width: 2.15;
+}
