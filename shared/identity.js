@@ -5,7 +5,7 @@ const FIRST_GUEST_ID = 1001;
 
 function nextGuestId() {
   let next = Number(localStorage.getItem(NEXT_GUEST_ID_KEY));
-  if (!Number.isSafeInteger(next) || next < FIRST_GUEST_ID) next = FIRST_GUEST_ID;
+  if (!Number.isSafeInteger(next) || next < FIRST_GUEST_ID || next > 99999) next = FIRST_GUEST_ID;
   localStorage.setItem(NEXT_GUEST_ID_KEY, String(next + 1));
   return String(next);
 }
