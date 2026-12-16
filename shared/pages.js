@@ -404,7 +404,7 @@ function renderCalendar(container){
   const prev=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,-1);paint();});
   const next=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,1);paint();});
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
-  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-down",en?"Next month":"ماه بعد"]]){
+  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-right",en?"Next month":"ماه بعد"]]){
     el.setAttribute("aria-label",label);const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");el.append(glyph);
   }
   controls.append(prev,next,today);top.append(monthLabel,controls);
@@ -804,6 +804,39 @@ function renderProfile(container) {
   if(identity?.type==="guest") panel.append(button(en?"Create an account":"ساخت حساب کاربری","btn-primary",()=>navigateTo("register")));
   container.append(pageHeading("profile",""),panel);
 }
+
+function enhanceSelectControls(root){
+  root.querySelectorAll("select:not([data-planner-select-enhanced])").forEach(select=>{
+    select.dataset.plannerSelectEnhanced="true";
+    const label=select.closest(".form-field")?.querySelector(".field-label")?.textContent?.trim()||select.getAttribute("aria-label")||"انتخاب گزینه";
+    const trigger=button("","settings-choice-button planner-native-select-trigger",()=>{
+      const modalRoot=document.getElementById("modal-container");if(!modalRoot)return;
+      const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal");
+      dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+      const heading=$("div","planner-modal-heading");
+      heading.append($("strong","",label),button("×","planner-modal-close",()=>modalRoot.replaceChildren()));
+      dialog.append(heading);
+      Array.from(select.options).forEach(option=>{
+        const choice=button(option.textContent,"settings-option"+(option.value===select.value?" selected":""),()=>{
+          select.value=option.value;
+          select.dispatchEvent(new Event("change",{bubbles:true}));
+          select.dispatchEvent(new Event("input",{bubbles:true}));
+          updateLabel();modalRoot.replaceChildren();trigger.focus();
+        });
+        choice.setAttribute("aria-pressed",String(option.value===select.value));
+        dialog.append(choice);
+      });
+      overlay.addEventListener("click",event=>{if(event.target===overlay)modalRoot.replaceChildren();});
+      overlay.append(dialog);modalRoot.replaceChildren(overlay);
+    });
+    trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-label",label);
+    const updateLabel=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||label;};
+    updateLabel();select.addEventListener("change",updateLabel);
+    select.classList.add("planner-native-select-hidden");
+    select.insertAdjacentElement("afterend",trigger);
+  });
+}
+
 function renderPage(page="home"){
   activePage=page;
   const container=document.getElementById("page-container");
@@ -838,6 +871,7 @@ function renderPage(page="home"){
     aiShortcut.append(button(en?"Open contextual assistant":"گفت‌وگو درباره این بخش","btn-secondary",()=>{try{sessionStorage.setItem("my-planner-ai-context",page);}catch{}navigateTo("ai-planner");}));
     container.append(aiShortcut);
   }
+  enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
 }
