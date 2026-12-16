@@ -529,17 +529,18 @@ function renderSettings(container){
   const display=card(text.typography,null,"settings-panel");
   const size=$("input","form-control");size.type="range";size.min="13";size.max="22";size.step="1";size.value=settings.fontSize||15;
   const sizeLabel=$("span","settings-choice-label",size.value+"px");
-  size.addEventListener("input",()=>{sizeLabel.textContent=size.value+"px";document.documentElement.style.setProperty("--app-font-size",size.value+"px");updateSettings({fontSize:Number(size.value)});});
+  size.addEventListener("input",()=>{sizeLabel.textContent=size.value+"px";document.documentElement.style.setProperty("--app-font-size",size.value+"px");document.documentElement.style.fontSize=size.value+"px";updateSettings({fontSize:Number(size.value)});});
   display.append(field(text.fontSize,size),sizeLabel,
     openChoice(text.font,settings.fontFamily||"bnazanin",[["bnazanin",text.nazanin],["vazirmatn",text.vazir]],value=>{
-      document.documentElement.style.setProperty("--app-font",value==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, sans-serif');updateSettings({fontFamily:value});
+      document.documentElement.style.setProperty("--app-font",value==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');document.documentElement.style.fontFamily="var(--app-font)";updateSettings({fontFamily:value});
     }),
     openChoice(text.density,settings.layoutDensity||"comfortable",[["comfortable",text.comfortable],["compact",text.compact]],value=>{
       document.documentElement.dataset.density=value;updateSettings({layoutDensity:value});
     }));
   document.documentElement.style.setProperty("--app-font-size",(settings.fontSize||15)+"px");
   document.documentElement.dataset.density=settings.layoutDensity||"comfortable";
-  if(settings.fontFamily==="vazirmatn")document.documentElement.style.setProperty("--app-font","Vazirmatn, sans-serif");
+  document.documentElement.style.setProperty("--app-font",settings.fontFamily==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');
+  document.documentElement.style.fontSize=(settings.fontSize||15)+"px";
   container.append(display);
   const preferences=card(en?"Language, calendar & display":"زبان، تقویم و نمایش",null,"settings-panel");
   preferences.append(
@@ -844,7 +845,7 @@ function openSearch(){
   const overlay=$("div","search-backdrop");
   const panel=$("section","search-panel");
   const top=$("div","search-top");
-  const input=$("input","form-control");input.type="search";input.placeholder="جستجو در وظایف، یادداشت‌ها و رویدادها...";
+  const input=$("input","form-control");input.type="search";input.placeholder=getLanguage()==="en"?"Search tasks, notes, events, and more...":"جستجو در وظایف، یادداشت‌ها، رویدادها و بخش‌های دیگر...";
   const close=button("×","row-remove",()=>root.replaceChildren());
   top.append(input,close);
   const results=$("div","search-results");
@@ -852,9 +853,9 @@ function openSearch(){
   function runSearch(){
     const matches=SearchManager.search(input.value);
     SearchManager.renderResults(results,matches,result=>{
-      const route=({events:"calendar",journalEntries:"journal",studySubjects:"study",transactions:"finance",books:"bookshelf"})[result.collection]||result.collection;
+      const route=({events:"calendar",journalEntries:"journal",dailyReviews:"journal",moodEntries:"mood",studySubjects:"study",studySessions:"study",transactions:"finance",books:"bookshelf",supportRequests:"support"})[result.collection]||result.collection;
       root.replaceChildren();
-      location.hash="#/fa/"+route;
+      navigateTo(route);
     });
   }
   input.addEventListener("input",runSearch);
