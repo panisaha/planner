@@ -199,14 +199,14 @@ ol {
 }
 
 .loader-content h1 {
-  font-size: 27px;
+  font-size: calc((27px) * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
 .loader-subtitle {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc((13px) * var(--font-scale, 1));
 }
 
 .loader-spinner {
@@ -224,7 +224,7 @@ ol {
 
 .loader-text {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: calc((13px) * var(--font-scale, 1));
 }
 
 /* Loading animations */
@@ -307,7 +307,7 @@ ol {
   }
 
   .loader-content h1 {
-    font-size: 24px;
+    font-size: calc((24px) * var(--font-scale, 1));
   }
 }
 
@@ -317,7 +317,7 @@ ol {
   }
 
   body {
-    font-size: 14px;
+    font-size: calc((14px) * var(--font-scale, 1));
   }
 }
 
