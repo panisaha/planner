@@ -3,7 +3,7 @@
    ===================================== */
 
 const LANGUAGE_CONFIG = {
-  fa: { code: "fa", name: "فارسی", direction: "rtl", font: "Vazirmatn" },
+  fa: { code: "fa", name: "فارسی", direction: "rtl", font: "B Nazanin" },
   en: { code: "en", name: "English", direction: "ltr", font: "Inter" }
 };
 
