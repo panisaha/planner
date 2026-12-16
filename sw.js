@@ -3,7 +3,7 @@ const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./styles/global.css", "./styles/themes.css", "./styles/components.css",
   "./styles/pages.css", "./styles/rtl.css", "./styles/ltr.css",
-  "./shared/app.js", "./shared/pages.js", "./shared/store.js",
+  "./shared/app.js", "./shared/pages.js", "./shared/identity.js", "./shared/store.js",
   "./shared/theme.js", "./shared/language.js", "./shared/messages.js",
   "./shared/navigation.js", "./shared/router.js", "./shared/eitaa.js",
   "./shared/onboarding.js", "./shared/notifications.js",
