@@ -3,6 +3,7 @@
    ===================================== */
 
 const ROUTES = [
+  "welcome", "register", "profile",
   "home",
   "calendar",
   "tasks",
@@ -89,6 +90,8 @@ function resolveRoute() {
     };
   }
 
+  if (!getIdentity() && !["welcome","register"].includes(page)) page = "welcome";
+  if (getIdentity() && page === "welcome") page = "home";
   return {
     language,
     page,
@@ -190,7 +193,7 @@ function initRouter() {
     history.replaceState(
       { myPlanner: true, route: page, previous: null },
       "",
-      buildRoute(route.language, page)
+      buildRoute(route.language, getIdentity() ? page : "welcome")
     );
   } else if (!history.state?.myPlanner) {
     const route = resolveRoute();
