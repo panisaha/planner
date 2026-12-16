@@ -539,7 +539,9 @@ function renderProfile(container) {
   const en=getLanguage()==="en", identity=getIdentity();
   const panel=card(en?"Your profile":"پروفایل من",null,"settings-panel profile-panel");
   const displayName=identity?.displayName||(en?"Guest":"مهمان");
-  panel.append($("div","profile-avatar", " "),$("h2","profile-display-name",displayName));
+  const avatar=$("div","profile-avatar");
+  const avatarIcon=document.createElement("i");avatarIcon.setAttribute("data-lucide","user-round");avatarIcon.setAttribute("aria-hidden","true");avatar.append(avatarIcon);
+  panel.append(avatar,$("h2","profile-display-name",displayName));
   if(identity?.type==="guest") panel.append($("p","settings-hint",en?"Guest account — data is stored on this device.":"حساب مهمان؛ اطلاعات فعلاً روی همین دستگاه ذخیره می‌شود."));
   if(identity?.id) panel.append($("p","profile-id",(en?"User ID: ":"شناسهٔ کاربری: ")+identity.id));
   panel.append(button(en?"Settings":"تنظیمات","btn-secondary",()=>navigateTo("settings")));
