@@ -11,10 +11,11 @@ function getIdentity() {
 function createGuestIdentity() {
   const existing = getIdentity();
   if (existing) return existing;
-  const number = Math.floor(100 + Math.random() * 900);
+  const id = String(100000 + Math.floor(Math.random() * 900000));
+  const localizedId = new Intl.NumberFormat("fa-IR").format(Number(id));
   const identity = {
-    id: "guest-" + crypto.randomUUID(),
-    displayName: "کاربر " + number,
+    id,
+    displayName: "کاربر " + localizedId,
     type: "guest",
     createdAt: new Date().toISOString()
   };
