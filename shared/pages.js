@@ -350,7 +350,7 @@ function renderCalendar(container){
     for(let i=0;i<35;i++){
       const p=monthParts(d);
       if(p.year===target.year&&p.month===target.month&&p.day===1)return d;
-      d.setDate(d.getDate()+(delta>0?1:-1));
+      d.setDate(d.getDate()-1);
     }
     return firstOfPersianMonth(d);
   };
@@ -368,7 +368,9 @@ function renderCalendar(container){
   }
   controls.append(prev,next,today);top.append(monthLabel,controls);
   const grid=$("div","calendar-grid");
-  const weekdays=(en?["Sat","Sun","Mon","Tue","Wed","Thu","Fri"]:["ش","ی","د","س","چ","پ","ج"]);
+  const baseDays=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["ی","د","س","چ","پ","ج","ش"];
+  const startDay=getState().settings.weekStartsOn===0?0:6;
+  const weekdays=baseDays.slice(startDay).concat(baseDays.slice(0,startDay));
   const dayHeaders=$("div","calendar-weekdays");
   weekdays.forEach(day=>dayHeaders.append($("span","",day)));
   const days=$("div","calendar-days");
@@ -378,7 +380,8 @@ function renderCalendar(container){
     const first=firstOfPersianMonth(anchor),parts=monthParts(first);
     monthLabel.textContent=persianMonthName(first)+" "+new Intl.NumberFormat(en?"en-US":"fa-IR").format(parts.year);
     days.replaceChildren();
-    const offset=(first.getDay()+1)%7;
+    const weekStart=getState().settings.weekStartsOn===0?0:6;
+    const offset=(first.getDay()-weekStart+7)%7;
     const start=new Date(first);start.setDate(first.getDate()-offset);
     for(let i=0;i<42;i++){
       const date=new Date(start);date.setDate(start.getDate()+i);
@@ -482,7 +485,7 @@ function renderSettings(container){
       const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal"),head=$("div","planner-modal-heading");
       head.append($("strong","",label),button("×","planner-modal-close",()=>overlay.remove()));
       dialog.append(head);
-      options.forEach(([v,l])=>{const opt=button(l,"settings-option"+(v===value?" selected":""),()=>{onChange(v);overlay.remove();renderPage("settings");});dialog.append(opt);});
+      options.forEach(([v,l])=>{const opt=button(l,"settings-option"+(v===value?" selected":""),()=>{Promise.resolve(onChange(v)).then(()=>{overlay.remove();renderPage("settings");});});dialog.append(opt);});
       overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
       document.getElementById("modal-container")?.replaceChildren(overlay);
     });
