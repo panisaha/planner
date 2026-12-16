@@ -233,3 +233,24 @@
 .planner-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 .settings-panel{max-width:900px}
 @media(max-width:430px){.calendar-month-controls{gap:4px}.calendar-nav-button{width:31px;height:31px}.calendar-today{padding:4px 7px;font-size:11px}.calendar-days{gap:3px}.calendar-day{border-radius:9px;min-height:47px}.calendar-day-number{font-size:12px}.planner-modal{padding:17px}.settings-choice-row{align-items:flex-start;flex-direction:column}.settings-choice-button{max-width:none;width:100%}}
+
+/* Statistics charts and curated starter shelves */
+.statistics-chart-card{width:100%;max-width:900px;margin:0 auto 16px}
+.statistics-bars{display:flex;flex-direction:column;gap:12px}
+.statistics-bar-row{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;align-items:center;gap:10px}
+.statistics-bar-label,.statistics-bar-value{font-size:11px;color:var(--text-muted)}
+.statistics-bar-track{height:11px;border-radius:20px;background:var(--surface-secondary);overflow:hidden}
+.statistics-bar-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),var(--pink))}
+.statistics-completion{display:flex;align-items:center;gap:18px}
+.statistics-ring{width:100px;height:100px;flex:0 0 100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pink) var(--completion),var(--surface-secondary) 0);position:relative}
+.statistics-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--surface)}
+.statistics-ring strong{position:relative;font-size:19px;color:var(--text-primary)}
+.starter-suggestions{width:100%;max-width:900px;margin:0 auto 16px}
+.starter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.starter-tile{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px;border:1px solid var(--border);border-radius:15px;background:var(--surface-secondary)}
+.starter-tile strong{font-size:14px}.starter-tile small,.starter-kind{font-size:11px;color:var(--text-muted)}
+.starter-tile .btn{min-height:34px;margin-top:5px;font-size:12px}
+.registration-form-area{margin-top:14px}
+.registration-error{padding:10px 12px;border:1px solid var(--danger);border-radius:12px;color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent);font-size:12px;line-height:1.8}
+.registration-error[hidden]{display:none}
+@media(max-width:500px){.starter-grid{grid-template-columns:1fr}.statistics-bar-row{grid-template-columns:42px minmax(0,1fr) 22px;gap:7px}.statistics-ring{width:82px;height:82px;flex-basis:82px}}
