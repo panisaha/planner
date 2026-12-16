@@ -262,3 +262,41 @@
 html[data-density="compact"] .card,html[data-density="compact"] .settings-panel{padding:12px}
 html[data-density="compact"] .settings-toggle-row{padding:5px 0}
 html[data-density="compact"] .navigation-item{min-height:42px}
+
+
+/* Final theme-aware surfaces and compact seven-action header */
+#app-header .app-topbar{gap:8px;min-width:0}
+#app-header .brand-lockup{flex:0 1 auto;min-width:0;gap:7px}
+#app-header .brand-mark{flex:0 0 36px;width:36px;height:36px;object-fit:contain}
+#app-header .brand-names{min-width:0}
+#app-header .brand-user-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app-header .topbar-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:clamp(1px,.45vw,5px)}
+#app-header .topbar-icon{width:clamp(26px,3vw,33px);height:clamp(26px,3vw,33px);min-width:clamp(26px,3vw,33px);padding:0;display:grid;place-items:center;color:var(--pink);border:0;background:transparent;box-shadow:none}
+#app-header .topbar-icon:hover{background:var(--primary-soft);color:var(--pink)}
+#app-header .topbar-icon svg{width:17px;height:17px}
+.navigation-item.active{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 55%,var(--border));color:var(--text-primary)}
+.welcome-card,.welcome-entry-card{border-color:color-mix(in srgb,var(--primary) 65%,var(--border))}
+.welcome-card{background:linear-gradient(125deg,color-mix(in srgb,var(--primary) 28%,var(--surface)),var(--surface-secondary))}
+.welcome-entry-card{background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text-primary)}
+.card,.stat-card,.search-panel,.modal,.settings-panel,.calendar-card,.planner-modal{color:var(--text-primary)}
+.settings-panel{width:100%;max-width:900px;margin-inline:auto}
+.settings-panel .form-control{color:var(--text-primary);background:var(--surface-secondary);border-color:var(--border)}
+.settings-choice-button,.settings-option,.theme-choice,.starter-tile{color:var(--text-primary);background:var(--surface-secondary);border-color:var(--border)}
+@media(max-width:760px){
+ #app-header{padding-inline:7px}
+ #app-header .app-topbar{gap:4px}
+ #app-header .topbar-actions{gap:1px}
+ #app-header .topbar-icon{width:28px;height:28px;min-width:28px}
+ #app-header .topbar-icon svg{width:15px;height:15px}
+ #app-header .brand-mark{width:31px;height:31px;flex-basis:31px}
+ #app-header .brand-names strong{font-size:12px}
+ #app-header .brand-user-name{font-size:10px;max-width:78px}
+}
+@media(max-width:370px){
+ #app-header .brand-names{display:flex}
+ #app-header .brand-names strong{font-size:10px}
+ #app-header .brand-user-name{max-width:54px;font-size:9px}
+ #app-header .brand-mark{width:27px;height:27px;flex-basis:27px}
+ #app-header .topbar-icon{width:25px;height:25px;min-width:25px}
+ #app-header .topbar-icon svg{width:14px;height:14px}
+}
