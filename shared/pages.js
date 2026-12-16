@@ -293,12 +293,13 @@ function taskRow(task) {
 function priorityLabel(p){return ({high:"زیاد",medium:"متوسط",low:"کم"})[p]||p;}
 
 function renderTasks(container) {
+  const en=getLanguage()==="en";
   const tasks = getState().tasks || [];
   container.append(pageHeading("tasks","کارهایت را ثبت کن، اولویت بده و پیشرفت را ببین."));
   const panel = card("افزودن وظیفه",null,"editor-card");
   const form = $("form","inline-form");
   const title = $("input","form-control"); title.placeholder="مثلاً: مرور فصل اول"; title.required=true; title.maxLength=120;
-  const date = $("input","form-control"); date.type="date"; date.value=todayISO();
+  const date=customDateInput(todayISO(),en?"Choose due date":"انتخاب تاریخ موعد");
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
   form.append(field("عنوان وظیفه",title),field("موعد",date),field("اولویت",priority),submitButton("افزودن","btn-primary"));
@@ -366,6 +367,153 @@ function renderCollection(container,page){
     row.append(content,actions);
     return row;
   })));
+}
+
+
+function openCustomDatePicker(input,label){
+  const en=getLanguage()==="en",settings=getState().settings||{},isPersian=(settings.calendar||"persian")==="persian";
+  const root=document.getElementById("modal-container");if(!root)return;
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const parts=d=>{
+    const p=new Intl.DateTimeFormat(isPersian?"en-US-u-ca-persian":"en-US-u-ca-gregory",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(d);
+    return {year:Number(p.find(x=>x.type==="year").value),month:Number(p.find(x=>x.type==="month").value),day:Number(p.find(x=>x.type==="day").value)};
+  };
+  const firstOfMonth=d=>{
+    const x=new Date(d);x.setHours(12,0,0,0);
+    if(!isPersian){x.setDate(1);return x;}
+    for(let i=0;i<35&&parts(x).day!==1;i++)x.setDate(x.getDate()-1);
+    return x;
+  };
+  const shiftMonth=(d,delta)=>{
+    if(!isPersian){const x=firstOfMonth(d);x.setMonth(x.getMonth()+delta);return firstOfMonth(x);}
+    const x=firstOfMonth(d);x.setDate(x.getDate()+(delta>0?40:-1));return firstOfMonth(x);
+  };
+  let selected=input.value||todayISO(),anchor=new Date(selected+"T12:00:00");
+  if(Number.isNaN(anchor.getTime()))anchor=new Date();
+  const locale=isPersian?(en?"en-US-u-ca-persian":"fa-IR-u-ca-persian"):(en?"en-US":"fa-IR-u-ca-gregory");
+  const weekStart=settings.weekStartsOn===0?0:6;
+  const weekdays=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["ی","د","س","چ","پ","ج","ش"];
+  const ordered=weekdays.slice(weekStart).concat(weekdays.slice(0,weekStart));
+  const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-date-picker");
+  dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+  const heading=$("div","planner-modal-heading"),title=$("strong","",label);
+  heading.append(title,button("×","planner-modal-close",()=>root.replaceChildren()));
+  const toolbar=$("div","planner-picker-toolbar"),month=$("strong","planner-picker-month","");
+  const grid=$("div","planner-picker-grid"),heads=$("div","planner-picker-weekdays");
+  ordered.forEach(x=>heads.append($("span","",x)));
+  toolbar.append(button("‹","planner-picker-nav",()=>{anchor=shiftMonth(anchor,-1);paint();}),month,button("›","planner-picker-nav",()=>{anchor=shiftMonth(anchor,1);paint();}));
+  dialog.append(heading,toolbar,heads,grid);
+  function paint(){
+    const first=firstOfMonth(anchor),m=parts(first);month.textContent=new Intl.DateTimeFormat(locale,{month:"long",year:"numeric"}).format(first);
+    grid.replaceChildren();
+    const offset=(first.getDay()-weekStart+7)%7,start=new Date(first);start.setDate(first.getDate()-offset);
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const p=parts(d),same=p.year===m.year&&p.month===m.month,key=iso(d);
+      const b=button(new Intl.NumberFormat(en?"en-US":"fa-IR").format(p.day),"planner-picker-day"+(!same?" outside":"")+(key===selected?" selected":""),()=>{
+        selected=key;input.value=key;input.dispatchEvent(new Event("change",{bubbles:true}));root.replaceChildren();
+      });
+      b.setAttribute("aria-pressed",String(key===selected));grid.append(b);
+    }
+  }
+  paint();overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+}
+function customDateInput(value,label){
+  const input=$("input","form-control planner-custom-picker");input.type="text";input.readOnly=true;input.value=value||"";input.placeholder=label;
+  input.setAttribute("aria-haspopup","dialog");input.addEventListener("click",()=>openCustomDatePicker(input,label));return input;
+}
+function openCustomTimePicker(input,label){
+  const root=document.getElementById("modal-container");if(!root)return;
+  const en=getLanguage()==="en",parts=(input.value||"20:00").split(":");
+  let hour=Number(parts[0])||0,minute=Number(parts[1])||0;
+  const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-time-picker");
+  dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+  const heading=$("div","planner-modal-heading");
+  heading.append($("strong","",label),button("×","planner-modal-close",()=>root.replaceChildren()));
+  const preview=$("div","planner-time-preview",""),hourTitle=$("strong","planner-picker-section-title",en?"Hour":"ساعت");
+  const hourGrid=$("div","planner-time-grid"),minuteTitle=$("strong","planner-picker-section-title",en?"Minute":"دقیقه");
+  const minuteGrid=$("div","planner-minute-grid"),actions=$("div","planner-modal-actions");
+  function paint(){
+    preview.textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");
+    hourGrid.replaceChildren();minuteGrid.replaceChildren();
+    for(let h=0;h<24;h++){const b=button(String(h).padStart(2,"0"),"planner-time-option"+(h===hour?" selected":""),()=>{hour=h;paint();});b.setAttribute("aria-pressed",String(h===hour));hourGrid.append(b);}
+    for(let m=0;m<60;m++){const b=button(String(m).padStart(2,"0"),"planner-time-option"+(m===minute?" selected":""),()=>{minute=m;paint();});b.setAttribute("aria-pressed",String(m===minute));minuteGrid.append(b);}
+  }
+  actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>root.replaceChildren()),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.dispatchEvent(new Event("change",{bubbles:true}));root.replaceChildren();}));
+  dialog.append(heading,preview,hourTitle,hourGrid,minuteTitle,minuteGrid,actions);paint();
+  overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+}
+function customTimeInput(value,label){
+  const input=$("input","form-control planner-custom-picker");input.type="text";input.readOnly=true;input.value=value||"";input.placeholder=label;
+  input.setAttribute("aria-haspopup","dialog");input.addEventListener("click",()=>openCustomTimePicker(input,label));return input;
+}
+function enhanceSelectControls(root){
+  root.querySelectorAll("select:not([data-planner-select-enhanced])").forEach(select=>{
+    select.dataset.plannerSelectEnhanced="true";
+    const label=select.closest(".form-field")?.querySelector(".field-label")?.textContent?.trim()||select.getAttribute("aria-label")||"انتخاب گزینه";
+    const trigger=button("","settings-choice-button planner-native-select-trigger",()=>{
+      const modalRoot=document.getElementById("modal-container");if(!modalRoot)return;
+      const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal");
+      dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+      const heading=$("div","planner-modal-heading");heading.append($("strong","",label),button("×","planner-modal-close",()=>modalRoot.replaceChildren()));dialog.append(heading);
+      Array.from(select.options).forEach(option=>{
+        const choice=button(option.textContent,"settings-option"+(option.value===select.value?" selected":""),()=>{
+          select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));select.dispatchEvent(new Event("input",{bubbles:true}));
+          updateLabel();modalRoot.replaceChildren();trigger.focus();
+        });
+        choice.disabled=option.disabled;choice.setAttribute("aria-pressed",String(option.value===select.value));dialog.append(choice);
+      });
+      overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)modalRoot.replaceChildren();});modalRoot.replaceChildren(overlay);
+    });
+    trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-label",label);
+    const updateLabel=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||label;};
+    updateLabel();select.addEventListener("change",updateLabel);select.classList.add("planner-native-select-hidden");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",trigger);
+  });
+}
+function gardenPlantSvg(progress){
+  const flower=progress>=70?'<g transform="translate(70 37)"><ellipse rx="7" ry="15" cy="-13" fill="#F0A9C3"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(60)"/><ellipse rx="7" ry="15" cy="-13" fill="#F5C0D2" transform="rotate(120)"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(180)"/><ellipse rx="7" ry="15" cy="-13" fill="#F5C0D2" transform="rotate(240)"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(300)"/><circle r="7" fill="#E9B85D"/><circle r="2" fill="#FFF1B8"/></g>':'';
+  const leaves=progress>=25?'<path d="M70 76 Q38 74 40 51 Q63 47 71 70Z" fill="url(#leaf)"/><path d="M72 66 Q78 38 101 43 Q103 65 74 73Z" fill="url(#leaf2)"/><path d="M70 88 Q51 83 52 69 Q68 66 72 84Z" fill="#6FAF7C"/>':progress>=5?'<path d="M70 82 Q47 78 50 61 Q67 58 72 78Z" fill="url(#leaf)"/>':'';
+  const stem=progress>=5?'<path d="M70 94 Q69 74 70 49" stroke="#477D58" stroke-width="4" fill="none" stroke-linecap="round"/>':'';
+  const seed=progress<5?'<ellipse cx="70" cy="91" rx="8" ry="11" fill="#C99C67"/><path d="M66 87 Q70 82 75 87" stroke="#E8C99A" stroke-width="2" fill="none"/>':'';
+  return '<svg viewBox="0 0 140 150" role="img" aria-label="Growing habit plant" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".48" stop-color="#c5e8dc" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient><linearGradient id="leaf" x1="0" x2="1"><stop stop-color="#8DCB91"/><stop offset="1" stop-color="#397A52"/></linearGradient><linearGradient id="leaf2" x1="0" x2="1"><stop stop-color="#A5D7A2"/><stop offset="1" stop-color="#4D9462"/></linearGradient></defs><ellipse cx="70" cy="132" rx="39" ry="6" fill="#000" opacity=".08"/><rect x="18" y="9" width="104" height="126" rx="25" fill="url(#glass)" stroke="#A8CFC0" stroke-width="2.2"/><path d="M22 99 Q70 88 118 99 L118 113 Q118 131 100 131 L40 131 Q22 131 22 113Z" fill="#76533E"/><path d="M25 100 Q70 91 115 100" fill="none" stroke="#B38A68" stroke-width="3"/><path d="M57 110 Q70 105 82 110 M62 117 Q70 113 77 118" fill="none" stroke="#C49A74" stroke-width="2" opacity=".75"/>'+seed+stem+leaves+flower+'<path d="M31 22 Q24 70 32 112" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none"/><path d="M109 28 Q116 62 110 88" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none"/></svg>';
+}
+function renderHabitGarden(container){
+  const en=getLanguage()==="en",habits=getState().habits||[],settings=getState().settings||{};
+  const weekStart=settings.weekStartsOn===0?0:6;
+  const today=new Date();today.setHours(12,0,0,0);
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const todayKey=iso(today),weekOffset=(today.getDay()-weekStart+7)%7,weekStartDate=new Date(today);weekStartDate.setDate(today.getDate()-weekOffset);
+  const weekKeys=Array.from({length:7},(_,i)=>{const d=new Date(weekStartDate);d.setDate(d.getDate()+i);return iso(d);});
+  container.append(pageHeading("habit-garden",en?"Give every habit its own little place to grow.":"برای هر عادت، یک جای کوچک برای رشد بساز."));
+  const addPanel=card(en?"Plant a new habit":"کاشت عادت جدید",null,"editor-card garden-add-panel");
+  const form=$("form","inline-form"),title=$("input","form-control");
+  title.placeholder=en?"Habit name":"نام عادت";title.maxLength=100;title.required=true;
+  form.append(field(en?"Habit name":"نام عادت",title),submitButton(en?"Add habit":"افزودن عادت","btn-primary"));
+  form.addEventListener("submit",e=>{e.preventDefault();const name=title.value.trim();if(!name)return;addItem("habits",{title:name,status:"active",completedDates:[]});showToast(en?"Habit added":"عادت اضافه شد");renderPage("habit-garden");});
+  addPanel.append(form);container.append(addPanel);
+  const grid=$("div","garden-grid");
+  if(!habits.length)grid.append(empty(en?"Your garden is waiting for its first seed. Add a habit to begin.":"باغچه‌ات منتظر اولین بذر است. یک عادت اضافه کن تا شروع شود."));
+  habits.forEach(habit=>{
+    const completed=Array.isArray(habit.completedDates)?habit.completedDates:[];
+    const weekDone=weekKeys.filter(key=>completed.includes(key)).length;
+    const progress=Math.max(0,Math.min(100,Number.isFinite(Number(habit.progress))&&habit.progress>0?Math.round(Number(habit.progress)):Math.round(weekDone/7*100)));
+    const doneToday=completed.includes(todayKey);
+    const article=$("article","garden-card");
+    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(progress);
+    const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
+    ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
+    meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
+    const checkin=button(doneToday?(en?"Done today":"امروز ثبت شد"):(en?"Mark today complete":"ثبت پیشرفت امروز"),"btn-primary garden-checkin",()=>{
+      const next=doneToday?completed.filter(x=>x!==todayKey):[...completed,todayKey];
+      updateItem("habits",habit.id,{completedDates:next,progress:Math.round(weekKeys.filter(key=>next.includes(key)).length/7*100)});
+      renderPage("habit-garden");
+    });
+    checkin.disabled=doneToday;
+    const actions=$("div","garden-actions");
+    actions.append(button(en?"Archive":"بایگانی","row-remove",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
+    article.append(terrarium,meta,checkin,actions);grid.append(article);
+  });
+  container.append(grid);
 }
 
 function renderCalendar(container){
@@ -449,8 +597,8 @@ function renderCalendar(container){
     const panel=card(en?"New event":"رویداد جدید",null,"editor-card calendar-event-form");
     const form=$("form","support-form");
     const title=$("input","form-control");title.placeholder=en?"Event title":"عنوان رویداد";title.required=true;
-    const date=$("input","form-control");date.type="date";date.value=dateValue;
-    const time=$("input","form-control");time.type="time";
+    const date=customDateInput(dateValue,en?"Choose date":"انتخاب تاریخ");
+    const time=customTimeInput("",en?"Choose time":"انتخاب ساعت");
     const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Notes (optional)":"توضیحات (اختیاری)";
     form.append(field(en?"Title":"عنوان",title),field(en?"Date":"تاریخ",date),field(en?"Time":"ساعت",time),field(en?"Notes":"توضیحات",note),submitButton(en?"Save event":"ثبت رویداد","btn-primary"));
     form.addEventListener("submit",event=>{event.preventDefault();if(!title.value.trim()||!date.value)return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value,content:note.value.trim()});showToast(en?"Event saved":"رویداد ثبت شد");document.getElementById("modal-container")?.replaceChildren();renderPage("calendar");});
@@ -563,7 +711,7 @@ function renderSettings(container){
   ai.append($("p","settings-hint",text.aiFeedback),feedback);container.append(ai);
   const notifications=card(text.notifications,null,"settings-panel");
   notifications.append(toggle(text.notificationsOn,"notificationsEnabled",true),toggle(text.taskAlerts,"taskNotifications",true),toggle(text.eventAlerts,"eventNotifications",true),toggle(text.habitAlerts,"habitNotifications",true),toggle(text.dailyAlerts,"dailyReviewEnabled",true));
-  const time=$("input","form-control");time.type="time";time.value=settings.dailyReviewTime||"20:00";time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
+  const time=customTimeInput(settings.dailyReviewTime||"20:00",text.reminderTime);time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
   const permissionStatus=()=>typeof Notification==="undefined"?text.permissionDenied:Notification.permission==="granted"?text.permissionGranted:Notification.permission==="denied"?text.permissionDenied:text.permissionDefault;
   notifications.append(field(text.reminderTime,time),$("p","settings-hint",text.permission+": "+permissionStatus()));
   if(typeof Notification!=="undefined"&&Notification.permission!=="granted"){
@@ -829,6 +977,7 @@ function renderPage(page="home"){
   else if(page==="archive"||page==="trash")renderBucketPage(container,page);
   else if(page==="ai-planner")renderAIPlanner(container);
   else if(page==="statistics")renderStatistics(container);
+  else if(page==="habit-garden")renderHabitGarden(container);
   else if(page==="life-dashboard")renderLifeDashboard(container);
   else renderCollection(container,page);
   if(!entryPage && page!=="ai-planner" && getState().settings.showAIInTabs!==false){
@@ -838,6 +987,7 @@ function renderPage(page="home"){
     aiShortcut.append(button(en?"Open contextual assistant":"گفت‌وگو درباره این بخش","btn-secondary",()=>{try{sessionStorage.setItem("my-planner-ai-context",page);}catch{}navigateTo("ai-planner");}));
     container.append(aiShortcut);
   }
+  enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
 }
