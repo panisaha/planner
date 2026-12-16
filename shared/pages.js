@@ -6,7 +6,8 @@ import { showToast } from "./messages.js";
 import EitaaBridge from "./eitaa.js";
 import SearchManager from "./search.js";
 import { navigateTo } from "./router.js";
-import { getIdentity, createGuestIdentity, setIdentity } from "./identity.js";\nimport { account, isAppwriteReady } from "./appwrite.js";
+import { getIdentity, createGuestIdentity, setIdentity } from "./identity.js";
+import { account, isAppwriteReady } from "./appwrite.js";
 
 const EN_TEXT = {
 "صبح بخیر":"Good morning","روز بخیر":"Good day","عصر بخیر":"Good evening",
@@ -556,7 +557,8 @@ function renderSupport(container){
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا";eitaa.required=true;
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
   form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),submitButton("ثبت درخواست","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();addItem("supportRequests",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
+  form.addEventListener("submit",e=>{e.preventDefault();addItem("supportRequests",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"
+شناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
   panel.append(form);container.append(panel);
 }
 
