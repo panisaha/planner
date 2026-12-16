@@ -507,7 +507,7 @@ function renderSettings(container){
     eitaa:"اتصال به ایتا",eitaaUnavailable:"اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.",enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",saved:"تنظیم ذخیره شد.",cancel:"انصراف",deleteTitle:"همه اطلاعات محلی پاک شود؟",deleteCopy:"این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر.",deleteAll:"پاک‌کردن همه",restore:"بازیابی نسخه پشتیبان",backupInvalid:"فایل پشتیبان معتبر نیست.",backupDone:"نسخه پشتیبان بازیابی شد.",connected:"مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.",permissionError:"مجوز پیام‌رسانی داده نشد."
   };
   container.append(pageHeading("settings",en?"A complete control center for your planner.":"مرکز کامل مدیریت و شخصی‌سازی مای پلنر."));
-  const openChoice=(label,value,options,onChange)=>{
+  const openChoice=(label,value,options,onChange,rerender=true)=>{
     const row=$("div","settings-choice-row");row.append($("span","settings-choice-label",label));
     let selectedValue=value;
     const current=options.find(option=>option[0]===selectedValue)?.[1]||options[0][1];
@@ -517,7 +517,7 @@ function renderSettings(container){
       head.append($("strong","",label),button("×","planner-modal-close",()=>root.replaceChildren()));
       dialog.append(head);
       options.forEach(([optionValue,optionLabel])=>dialog.append(button(optionLabel,"settings-option"+(optionValue===selectedValue?" selected":""),async()=>{
-        await onChange(optionValue);selectedValue=optionValue;trigger.textContent=optionLabel;root.replaceChildren();
+        await onChange(optionValue);selectedValue=optionValue;trigger.textContent=optionLabel;root.replaceChildren();if(rerender)renderPage("settings");
       })));
       overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
     });
@@ -560,10 +560,10 @@ function renderSettings(container){
   const fontKey=en?"fontFamilyEn":"fontFamilyFa";
   const fontChoice=openChoice(text.font,en?typographyDraft.fontFamilyEn:typographyDraft.fontFamilyFa,fontOptions,value=>{
     typographyDraft[fontKey]=value;previewTypography();
-  });
+  },false);
   const densityChoice=openChoice(text.density,typographyDraft.layoutDensity,[["comfortable",text.comfortable],["compact",text.compact]],value=>{
     typographyDraft.layoutDensity=value;previewTypography();
-  });
+  },false);
   display.append(field(text.fontSize,size),sizeLabel,fontChoice,densityChoice,
     button(text.apply,"btn-primary",()=>{
       updateSettings({
