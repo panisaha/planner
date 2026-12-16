@@ -73,6 +73,9 @@ function createNavigationItem(item, activePage) {
 function renderNavigation(activePage = "home") {
   const container = document.getElementById("main-navigation");
   if (!container) return;
+  const entryOnly = ["welcome","register"].includes(activePage);
+  container.hidden = entryOnly;
+  if (entryOnly) { container.replaceChildren(); return; }
 
   const nav = document.createElement("div");
   nav.className = "navigation-scroll";
