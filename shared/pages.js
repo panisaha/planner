@@ -88,10 +88,10 @@ function makeHeader(page) {
   addAction("headset","پشتیبانی",()=>navigateTo("support"));
   const profile = button("", "icon-button topbar-icon profile-button",()=>navigateTo("settings"));
   profile.setAttribute("aria-label","پروفایل");
-  const avatar = document.createElement("img");
-  avatar.src = "./assets/icons/app-icon.svg";
-  avatar.alt = "My Planner";
-  profile.append(avatar);
+  const profileIcon = document.createElement("i");
+  profileIcon.setAttribute("data-lucide","user-round");
+  profileIcon.setAttribute("aria-hidden","true");
+  profile.append(profileIcon);
   actions.append(profile);
 
   wrap.append(brand,actions);
