@@ -10,13 +10,18 @@ const SEARCHABLE_COLLECTIONS = [
   "events",
   "goals",
   "journalEntries",
+  "dailyReviews",
+  "moodEntries",
   "habits",
+  "focusSessions",
   "studySubjects",
+  "studySessions",
   "transactions",
   "reminders",
   "books",
   "watchlist",
-  "notes"
+  "notes",
+  "supportRequests"
 ];
 
 const SearchManager = {
