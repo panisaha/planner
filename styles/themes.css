@@ -173,3 +173,8 @@ textarea::placeholder {
  --text-primary:#e9f1e8;--text-secondary:#b5c5b3;--text-muted:#7f937e;--border:#394b3b;
  --success:#83c5a0;--warning:#e8c17b;--danger:#e58b98;--info:#91bde0;--card-shadow:0 10px 28px rgba(0,0,0,.32)
 }
+
+/* Theme surfaces stay in sync when switching palettes */
+#main-navigation{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;border-color:color-mix(in srgb,var(--primary) 55%,transparent)!important}
+.card,.stat-card,.search-panel,.modal,.settings-panel,.calendar-card{background:color-mix(in srgb,var(--surface) 82%,transparent)!important;border-color:color-mix(in srgb,var(--border) 82%,var(--primary))!important}
+.planner-modal{background:var(--surface)!important;border-color:var(--pink)!important}
