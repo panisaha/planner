@@ -808,6 +808,10 @@ function renderPage(page="home"){
   activePage=page;
   const container=document.getElementById("page-container");
   if(!container)return;
+  const typography=getState().settings||{};
+  document.documentElement.style.setProperty("--app-font",typography.fontFamily==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');
+  document.documentElement.style.setProperty("--app-font-size",(typography.fontSize||15)+"px");
+  document.documentElement.style.fontSize=(typography.fontSize||15)+"px";
   container.replaceChildren();
   const entryPage=["welcome","register"].includes(page);
   document.getElementById("app-header")?.classList.toggle("entry-header-hidden",entryPage);
