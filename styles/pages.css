@@ -254,3 +254,11 @@
 .registration-error{padding:10px 12px;border:1px solid var(--danger);border-radius:12px;color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent);font-size:12px;line-height:1.8}
 .registration-error[hidden]{display:none}
 @media(max-width:500px){.starter-grid{grid-template-columns:1fr}.statistics-bar-row{grid-template-columns:42px minmax(0,1fr) 22px;gap:7px}.statistics-ring{width:82px;height:82px;flex-basis:82px}}
+
+/* Additional settings controls */
+.settings-feedback-row{display:flex;gap:10px;margin:8px 0 14px}
+.feedback-button{width:42px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface-secondary);color:var(--pink)}
+.feedback-button svg{width:18px;height:18px}
+html[data-density="compact"] .card,html[data-density="compact"] .settings-panel{padding:12px}
+html[data-density="compact"] .settings-toggle-row{padding:5px 0}
+html[data-density="compact"] .navigation-item{min-height:42px}
