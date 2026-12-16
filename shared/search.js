@@ -42,11 +42,19 @@ const SearchManager = {
       item.name,
       item.description,
       item.content,
+      item.text,
+      item.body,
+      item.note,
+      item.details,
+      item.subtitle,
       item.category,
       item.author,
-      item.subject
+      item.subject,
+      item.subjectName,
+      item.taskName,
+      Array.isArray(item.tags) ? item.tags.join(" ") : item.tags
     ]
-      .filter(Boolean)
+      .filter(value => value !== undefined && value !== null && value !== "")
       .join(" ");
   },
 

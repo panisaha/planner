@@ -190,7 +190,13 @@ function makeHeader(page) {
   const actions = $("div","topbar-actions");
   const addAction = (icon,label,handler) => {
     const control=button("","icon-button topbar-icon",handler);
+    control.dataset.action=icon;
     control.setAttribute("aria-label",label);
+    const routeForAction={"bell":"reminders","settings":"settings","archive":"archive","trash-2":"trash","headset":"support","user-round":"profile"};
+    if(routeForAction[icon]===page){
+      control.classList.add("is-active");
+      control.setAttribute("aria-current","page");
+    }
     const glyph=document.createElement("i");
     glyph.setAttribute("data-lucide",icon);
     glyph.setAttribute("aria-hidden","true");
@@ -996,25 +1002,26 @@ function renderPage(page="home"){
 function openSearch(){
   const root=document.getElementById("search-container");
   if(!root)return;
+  const closeSearch=()=>{root.replaceChildren();document.body.classList.remove("search-open");};
   const overlay=$("div","search-backdrop");
   const panel=$("section","search-panel");
   const top=$("div","search-top");
   const input=$("input","form-control");input.type="search";input.placeholder=getLanguage()==="en"?"Search tasks, notes, events, and more...":"جستجو در وظایف، یادداشت‌ها، رویدادها و بخش‌های دیگر...";
-  const close=button("×","row-remove",()=>root.replaceChildren());
+  const close=button("×","row-remove",closeSearch);
   top.append(input,close);
   const results=$("div","search-results");
   results.append(empty("برای جستجو، عبارتی بنویس."));
   function runSearch(){
     const matches=SearchManager.search(input.value);
     SearchManager.renderResults(results,matches,result=>{
-      const route=({events:"calendar",journalEntries:"journal",dailyReviews:"journal",moodEntries:"mood",studySubjects:"study",studySessions:"study",transactions:"finance",books:"bookshelf",supportRequests:"support"})[result.collection]||result.collection;
-      root.replaceChildren();
+      const route=({events:"calendar",journalEntries:"journal",dailyReviews:"journal",moodEntries:"mood",studySubjects:"study",studySessions:"study",transactions:"finance",books:"bookshelf",supportRequests:"support",habits:"habit-garden",focusSessions:"focus"})[result.collection]||result.collection;
+      closeSearch();
       navigateTo(route);
     });
   }
   input.addEventListener("input",runSearch);
-  overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});
-  panel.append(top,results);overlay.append(panel);root.replaceChildren(overlay);input.focus();
+  overlay.addEventListener("click",event=>{if(event.target===overlay)closeSearch();});
+  panel.append(top,results);overlay.append(panel);root.replaceChildren(overlay);document.body.classList.add("search-open");input.focus();
 }
 
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
