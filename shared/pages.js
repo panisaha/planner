@@ -785,7 +785,14 @@ function renderPage(page="home"){
   else if(page==="statistics")renderStatistics(container);
   else if(page==="life-dashboard")renderLifeDashboard(container);
   else renderCollection(container,page);
-  if(!entryPage && page!=="ai-planner" && getState().settings.showAIInTabs!==false){\n    const en=getLanguage()==="en";\n    const aiShortcut=card(en?"AI assistant for this section":"دستیار هوشمند این بخش",null,"ai-context-card");\n    aiShortcut.append($("p","settings-hint",en?"Open the assistant with this section as context.":"این بخش را همراه با زمینه‌اش به دستیار هوشمند بفرست."));\n    aiShortcut.append(button(en?"Open contextual assistant":"گفت‌وگو درباره این بخش","btn-secondary",()=>{try{sessionStorage.setItem("my-planner-ai-context",page);}catch{}navigateTo("ai-planner");}));\n    container.append(aiShortcut);\n  }\n  container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
+  if(!entryPage && page!=="ai-planner" && getState().settings.showAIInTabs!==false){
+    const en=getLanguage()==="en";
+    const aiShortcut=card(en?"AI assistant for this section":"دستیار هوشمند این بخش",null,"ai-context-card");
+    aiShortcut.append($("p","settings-hint",en?"Open the assistant with this section as context.":"این بخش را همراه با زمینه‌اش به دستیار هوشمند بفرست."));
+    aiShortcut.append(button(en?"Open contextual assistant":"گفت‌وگو درباره این بخش","btn-secondary",()=>{try{sessionStorage.setItem("my-planner-ai-context",page);}catch{}navigateTo("ai-planner");}));
+    container.append(aiShortcut);
+  }
+  container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
 }
 
