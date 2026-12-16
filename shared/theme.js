@@ -29,7 +29,7 @@ const ThemeManager = {
     this.currentTheme = theme;
 
     document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
 
     if (save) {
       updateSettings({ theme });
