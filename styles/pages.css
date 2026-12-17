@@ -477,3 +477,69 @@ html[data-density="comfortable"] .task-row,html[data-density="comfortable"] .sim
     animation: none;
   }
 }
+
+/* Dialogs inherit the active planner language, font and theme tokens. */
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal,
+#modal-container .modal,
+#modal-container .planner-modal {
+  font-family: inherit;
+  font-size: inherit;
+  direction: inherit;
+  text-align: start;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--border) 76%, var(--primary)) !important;
+}
+
+.modal-backdrop .modal *,
+.planner-modal-backdrop .planner-modal *,
+#modal-container .modal *,
+#modal-container .planner-modal * {
+  font-family: inherit;
+}
+
+.modal-backdrop .modal :is(input, textarea, select),
+.planner-modal-backdrop .planner-modal :is(input, textarea, select) {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.modal-backdrop .modal :is(button, .btn),
+.planner-modal-backdrop .planner-modal :is(button, .btn) {
+  font: inherit;
+}
+
+.modal-backdrop .modal .btn-primary,
+.planner-modal-backdrop .planner-modal .btn-primary {
+  background: var(--primary);
+  color: var(--cream, #fff);
+  border-color: var(--primary);
+}
+
+.modal-backdrop .modal .btn-secondary,
+.planner-modal-backdrop .planner-modal .btn-secondary {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.modal-backdrop .modal .btn-danger,
+.planner-modal-backdrop .planner-modal .btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+html[dir="rtl"] .modal-backdrop .modal,
+html[dir="rtl"] .planner-modal-backdrop .planner-modal {
+  text-align: right;
+}
+
+html[dir="ltr"] .modal-backdrop .modal,
+html[dir="ltr"] .planner-modal-backdrop .planner-modal {
+  text-align: left;
+}
