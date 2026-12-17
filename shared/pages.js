@@ -447,8 +447,8 @@ function renderCollection(container,page){
     if(item.content)content.append($("p","record-description",item.content));
     content.append($("small","record-date",faDate(item.date||item.createdAt)));
     const actions=$("div","record-actions");
-    actions.append(button(en?"Archive":"بایگانی","row-remove",()=>{archiveItem(collection,item.id);renderPage(page);}));
-    actions.append(button(en?"Delete":"حذف","row-remove",()=>{moveToTrash(collection,item.id);renderPage(page);}));
+    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
+    actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
     row.append(content,actions);
     return row;
   })));
@@ -602,7 +602,7 @@ function renderHabitGarden(container){
     });
     checkin.disabled=doneToday;
     const actions=$("div","garden-actions");
-    actions.append(button(en?"Archive":"بایگانی","row-remove",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
+    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
     article.append(terrarium,meta,checkin,actions);grid.append(article);
   });
   container.append(grid);
@@ -1046,6 +1046,7 @@ function renderProfile(container) {
 }
 function renderPage(page="home"){
   activePage=page;
+  if(page!=="home" && homeClockTimer){clearInterval(homeClockTimer);homeClockTimer=null;}
   const container=document.getElementById("page-container");
   if(!container)return;
   const typography=getState().settings||{};
