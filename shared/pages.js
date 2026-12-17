@@ -153,7 +153,6 @@ const iconButton = (icon, label, action, cls="row-icon-button") => {
   const node = button("", cls, action);
   node.type = "button";
   node.setAttribute("aria-label", label);
-  node.title = label;
   const glyph = $("i", "");
   glyph.setAttribute("data-lucide", icon);
   glyph.setAttribute("aria-hidden", "true");
@@ -645,7 +644,7 @@ function renderCalendar(container){
   const prev=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,-1);paint();});
   const next=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,1);paint();});
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
-  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-down",en?"Next month":"ماه بعد"]]){
+  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-right",en?"Next month":"ماه بعد"]]){
     el.setAttribute("aria-label",label);const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");el.append(glyph);
   }
   controls.append(prev,next,today);top.append(monthLabel,controls);
@@ -682,7 +681,7 @@ function renderCalendar(container){
     matching.forEach(event=>{
       const row=$("div","calendar-event-row");
       row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title||""));
-      row.append(button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      row.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
       selectedPanel.append(row);
     });
   }
