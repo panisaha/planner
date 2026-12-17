@@ -263,6 +263,7 @@ let homeClockTimer = null;
 let onlineClockOffsetMs = null;
 let onlineClockSyncedAt = 0;
 let onlineClockPerfSyncedAt = 0;
+let onlineClockLastAttemptAt = 0;
 let onlineClockRequest = null;
 
 function renderHomeClocks(container) {
@@ -295,9 +296,12 @@ function renderHomeClocks(container) {
     }
   };
   tick();
-  homeClockTimer = setInterval(tick, 1000);
-
-  if (!onlineClockRequest || Date.now() - onlineClockSyncedAt > 15 * 60 * 1000) {
+  const syncOnlineClock = () => {
+    if (onlineClockRequest) return;
+    const retryDelay = onlineClockOffsetMs === null ? 60 * 1000 : 15 * 60 * 1000;
+    if (Date.now() - onlineClockLastAttemptAt < retryDelay) return;
+    onlineClockLastAttemptAt = Date.now();
+    onlineStatus.textContent = en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…";
     onlineClockRequest = (async () => {
       const started = performance.now();
       try {
@@ -323,7 +327,12 @@ function renderHomeClocks(container) {
         onlineClockRequest = null;
       }
     })();
-  }
+  };
+  syncOnlineClock();
+  homeClockTimer = setInterval(() => {
+    tick();
+    syncOnlineClock();
+  }, 1000);
 }
 
 function renderHome(container) {
