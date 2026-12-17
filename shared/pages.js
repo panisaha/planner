@@ -262,6 +262,7 @@ function statCard(label,value,detail) {
 let homeClockTimer = null;
 let onlineClockOffsetMs = null;
 let onlineClockSyncedAt = 0;
+let onlineClockPerfSyncedAt = 0;
 let onlineClockRequest = null;
 
 function renderHomeClocks(container) {
@@ -286,7 +287,7 @@ function renderHomeClocks(container) {
   const tick = () => {
     localValue.textContent = format(new Date());
     if (onlineClockOffsetMs !== null) {
-      const elapsed = Math.max(0, performance.now() - onlineClockSyncedAt);
+      const elapsed = Math.max(0, performance.now() - onlineClockPerfSyncedAt);
       onlineValue.textContent = format(new Date(Date.now() + onlineClockOffsetMs + elapsed));
       onlineStatus.textContent = en ? "Synchronized from an internet time source" : "همگام‌شده با مرجع زمان اینترنت";
     } else {
@@ -311,6 +312,7 @@ function renderHomeClocks(container) {
         if (!Number.isFinite(serverEpoch)) throw new Error("Invalid time response");
         onlineClockOffsetMs = serverEpoch - Date.now() + (received - started) / 2;
         onlineClockSyncedAt = Date.now();
+        onlineClockPerfSyncedAt = received;
         onlineStatus.textContent = en ? "Time synchronized" : "زمان با موفقیت همگام شد";
         tick();
       } catch {
