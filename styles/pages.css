@@ -351,3 +351,18 @@ html[data-density="compact"] .navigation-item{min-height:42px}
 body.search-open #app-header .topbar-icon[data-action="search"] svg {
   stroke-width: 2.15;
 }
+
+
+/* Home clocks and compact icon-only record actions */
+.home-clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.clock-item{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-secondary)}
+.clock-label{color:var(--text-secondary);font-size:12px}
+.clock-value{color:var(--text-primary);font-size:clamp(20px,3vw,28px);font-variant-numeric:tabular-nums;letter-spacing:.04em;direction:ltr;text-align:start}
+.clock-status{color:var(--text-muted);font-size:11px;line-height:1.6}
+.row-icon-button{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface-secondary);color:var(--text-secondary);cursor:pointer}
+.row-icon-button svg{width:17px;height:17px;stroke-width:1.8}
+.row-icon-button:hover{color:var(--text-primary);border-color:var(--primary)}
+.planner-native-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.planner-native-select-trigger svg{width:16px;height:16px;flex:0 0 auto;color:var(--text-muted)}
+.planner-select-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.home-clocks{grid-template-columns:1fr}.clock-item{padding:12px}}
