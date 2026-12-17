@@ -139,6 +139,7 @@ const $ = (tag, cls, text) => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
   if (text !== undefined) node.textContent = text;
+  if (String(tag).toLowerCase() === "form") node.noValidate = true;
   return node;
 };
 const button = (text, cls, action) => {
@@ -148,6 +149,17 @@ const button = (text, cls, action) => {
   return node;
 };
 const submitButton = (text, cls) => { const node = $("button", "btn " + (cls || "btn-primary"), text); node.type = "submit"; return node; };
+const iconButton = (icon, label, action, cls="row-icon-button") => {
+  const node = button("", cls, action);
+  node.type = "button";
+  node.setAttribute("aria-label", label);
+  node.title = label;
+  const glyph = $("i", "");
+  glyph.setAttribute("data-lucide", icon);
+  glyph.setAttribute("aria-hidden", "true");
+  node.append(glyph);
+  return node;
+};
 const card = (title, body, extra) => {
   const node = $("section", "card " + (extra || ""));
   if (title) node.append($("h2", "card-title", title));
@@ -248,6 +260,71 @@ function statCard(label,value,detail) {
   return el;
 }
 
+let homeClockTimer = null;
+let onlineClockOffsetMs = null;
+let onlineClockSyncedAt = 0;
+let onlineClockRequest = null;
+
+function renderHomeClocks(container) {
+  if (homeClockTimer) clearInterval(homeClockTimer);
+  const en = getLanguage() === "en";
+  const panel = card(en ? "Clocks" : "ساعت‌ها", null, "home-clocks");
+  const local = $("div", "clock-item");
+  const online = $("div", "clock-item");
+  local.append($("span", "clock-label", en ? "Device local time" : "ساعت محلی دستگاه"));
+  const localValue = $("strong", "clock-value", "--:--:--");
+  local.append(localValue);
+  online.append($("span", "clock-label", en ? "Internet-synced time" : "ساعت آنلاین"));
+  const onlineValue = $("strong", "clock-value", "--:--:--");
+  const onlineStatus = $("small", "clock-status", en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…");
+  online.append(onlineValue, onlineStatus);
+  panel.append(local, online);
+  container.append(panel);
+
+  const format = date => new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).format(date);
+  const tick = () => {
+    localValue.textContent = format(new Date());
+    if (onlineClockOffsetMs !== null) {
+      const elapsed = Math.max(0, performance.now() - onlineClockSyncedAt);
+      onlineValue.textContent = format(new Date(Date.now() + onlineClockOffsetMs + elapsed));
+      onlineStatus.textContent = en ? "Synchronized from an internet time source" : "همگام‌شده با مرجع زمان اینترنت";
+    } else {
+      onlineValue.textContent = "--:--:--";
+    }
+  };
+  tick();
+  homeClockTimer = setInterval(tick, 1000);
+
+  if (!onlineClockRequest || Date.now() - onlineClockSyncedAt > 15 * 60 * 1000) {
+    onlineClockRequest = (async () => {
+      const started = performance.now();
+      try {
+        const response = await fetch("https://worldtimeapi.org/api/timezone/Etc/UTC", {
+          cache: "no-store",
+          headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) throw new Error("Time source unavailable");
+        const data = await response.json();
+        const received = performance.now();
+        const serverEpoch = Number(data.unixtime) * 1000;
+        if (!Number.isFinite(serverEpoch)) throw new Error("Invalid time response");
+        onlineClockOffsetMs = serverEpoch - Date.now() + (received - started) / 2;
+        onlineClockSyncedAt = Date.now();
+        onlineStatus.textContent = en ? "Time synchronized" : "زمان با موفقیت همگام شد";
+        tick();
+      } catch {
+        onlineClockOffsetMs = null;
+        onlineValue.textContent = "--:--:--";
+        onlineStatus.textContent = en ? "Online time is unavailable; check your connection." : "ساعت آنلاین در دسترس نیست؛ اتصال اینترنت را بررسی کن.";
+      } finally {
+        onlineClockRequest = null;
+      }
+    })();
+  }
+}
+
 function renderHome(container) {
   const state = getState();
   const tasks = state.tasks || [];
@@ -263,18 +340,21 @@ function renderHome(container) {
   welcomeRow.append(welcomeCopy,button("افزودن وظیفه","btn-primary",()=>openEditor("tasks")));
   welcome.append(welcomeRow);
   container.append(welcome);
+  renderHomeClocks(container);
   const stats = $("div","stats-grid");
   stats.append(statCard("وظایف باقی‌مانده",todayTasks.length,"برای پیگیری"),statCard("تکمیل‌شده",done,"در همه‌ی روزها"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
   container.append(stats);
   const grid = $("div","content-grid");
   const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,5),t=>taskRow(t)));
   taskCard.append(button("رفتن به همه وظایف","btn-quiet",()=>location.hash="#/fa/tasks"));
-  const insight = card("پیشنهاد امروز",null,"insight-card");
-  insight.append($("p","insight-copy",todayTasks.length>5
-    ? "برنامه‌ات شلوغ به نظر می‌رسد؛ فقط سه کار مهم را برای امروز انتخاب کن."
-    : todayTasks.length ? "یک کار را انتخاب کن و فقط ۱۵ دقیقه روی شروع آن تمرکز کن."
-    : "امروز فضای خوبی برای برنامه‌ریزی و تعیین یک هدف کوچک داری."));
-  insight.append($("span","insight-note","پیشنهاد محلی برنامه؛ اتصال هوش مصنوعی هنوز راه‌اندازی نشده است."));
+  const en = getLanguage() === "en";
+  const insight = card(en ? "Suggestions" : "پیشنهادها",null,"insight-card");
+  insight.append($("p","insight-copy",en
+    ? "The AI assistant has not been built yet and is not available at the moment."
+    : "دستیار هوش مصنوعی My Planner هنوز ساخته نشده و در حال حاضر در دسترس نیست."));
+  insight.append($("span","insight-note",en
+    ? "As soon as it is ready, we will announce it on the official information channel."
+    : "به‌محض آماده‌شدن، خبر آن در کانال اطلاع‌رسانی رسمی منتشر خواهد شد."));
   grid.append(taskCard,insight);
   container.append(grid);
 }
@@ -290,8 +370,8 @@ function taskRow(task) {
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
-  actions.append(button("بایگانی","row-remove",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
-  actions.append(button("×","row-remove",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
+  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
+  actions.append(iconButton("trash-2", "حذف",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
   row.append(check,body,actions);
   if(task.status==="completed") row.classList.add("is-complete");
   return row;
@@ -472,7 +552,14 @@ function enhanceSelectControls(root){
       overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)modalRoot.replaceChildren();});modalRoot.replaceChildren(overlay);
     });
     trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-label",label);
-    const updateLabel=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||label;};
+    const updateLabel=()=>{
+      const caption=$("span","planner-select-caption",select.selectedOptions[0]?.textContent||label);
+      const chevron=$("i","");
+      chevron.setAttribute("data-lucide","chevron-down");
+      chevron.setAttribute("aria-hidden","true");
+      trigger.replaceChildren(caption,chevron);
+      window.lucide?.createIcons?.();
+    };
     updateLabel();select.addEventListener("change",updateLabel);select.classList.add("planner-native-select-hidden");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",trigger);
   });
 }
@@ -786,9 +873,9 @@ function renderBucketPage(container,bucket){
     body.append($("strong","",item.title||"بدون عنوان"));
     body.append($("small","record-date",faDate(item.movedAt||item.createdAt)));
     const actions=$("div","record-actions");
-    actions.append(button("بازیابی","btn-secondary",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
-    if(bucket==="archive") actions.append(button("انتقال به زباله‌دان","row-remove",()=>{moveArchivedItemToTrash(item.id);renderPage(bucket);}));
-    else actions.append(button("حذف همیشگی","row-remove",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
+    actions.append(iconButton("rotate-ccw", "بازیابی",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
+    if(bucket==="archive") actions.append(iconButton("trash-2", "انتقال به زباله‌دان",()=>{moveArchivedItemToTrash(item.id);renderPage(bucket);}));
+    else actions.append(iconButton("trash-2", "حذف همیشگی",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
     row.append(body,actions);return row;
   })));
 }
@@ -996,6 +1083,7 @@ function renderPage(page="home"){
   enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
+  window.lucide?.createIcons?.();
 }
 
 
@@ -1026,6 +1114,17 @@ function openSearch(){
 
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
 function initPages(){
+  document.addEventListener("submit", event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const invalid = form.querySelector(":invalid");
+    if (!invalid) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const en = getLanguage() === "en";
+    showToast(en ? "Please complete the required fields correctly." : "لطفاً فیلدهای ضروری را کامل و درست وارد کن.", "warning");
+    invalid.focus?.();
+  }, true);
   window.addEventListener("planner:routechange",e=>renderPage(e.detail.page));
   window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));
