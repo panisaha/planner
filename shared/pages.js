@@ -139,6 +139,7 @@ const $ = (tag, cls, text) => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
   if (text !== undefined) node.textContent = text;
+  if (String(tag).toLowerCase() === "form") node.noValidate = true;
   return node;
 };
 const button = (text, cls, action) => {
@@ -148,6 +149,16 @@ const button = (text, cls, action) => {
   return node;
 };
 const submitButton = (text, cls) => { const node = $("button", "btn " + (cls || "btn-primary"), text); node.type = "submit"; return node; };
+const iconButton = (icon, label, action, cls="row-icon-button") => {
+  const node = button("", cls, action);
+  node.type = "button";
+  node.setAttribute("aria-label", label);
+  const glyph = $("i", "");
+  glyph.setAttribute("data-lucide", icon);
+  glyph.setAttribute("aria-hidden", "true");
+  node.append(glyph);
+  return node;
+};
 const card = (title, body, extra) => {
   const node = $("section", "card " + (extra || ""));
   if (title) node.append($("h2", "card-title", title));
@@ -248,6 +259,82 @@ function statCard(label,value,detail) {
   return el;
 }
 
+let homeClockTimer = null;
+let onlineClockOffsetMs = null;
+let onlineClockSyncedAt = 0;
+let onlineClockPerfSyncedAt = 0;
+let onlineClockLastAttemptAt = 0;
+let onlineClockRequest = null;
+
+function renderHomeClocks(container) {
+  if (homeClockTimer) clearInterval(homeClockTimer);
+  const en = getLanguage() === "en";
+  const panel = card(en ? "Clocks" : "ساعت‌ها", null, "home-clocks");
+  const local = $("div", "clock-item");
+  const online = $("div", "clock-item");
+  local.append($("span", "clock-label", en ? "Device local time" : "ساعت محلی دستگاه"));
+  const localValue = $("strong", "clock-value", "--:--:--");
+  local.append(localValue);
+  online.append($("span", "clock-label", en ? "Internet-synced time" : "ساعت آنلاین"));
+  const onlineValue = $("strong", "clock-value", "--:--:--");
+  const onlineStatus = $("small", "clock-status", en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…");
+  online.append(onlineValue, onlineStatus);
+  panel.append(local, online);
+  container.append(panel);
+
+  const format = date => new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).format(date);
+  const tick = () => {
+    localValue.textContent = format(new Date());
+    if (onlineClockOffsetMs !== null) {
+      const elapsed = Math.max(0, performance.now() - onlineClockPerfSyncedAt);
+      onlineValue.textContent = format(new Date(Date.now() + onlineClockOffsetMs + elapsed));
+      onlineStatus.textContent = en ? "Synchronized from an internet time source" : "همگام‌شده با مرجع زمان اینترنت";
+    } else {
+      onlineValue.textContent = "--:--:--";
+    }
+  };
+  tick();
+  const syncOnlineClock = () => {
+    if (onlineClockRequest) return;
+    const retryDelay = onlineClockOffsetMs === null ? 60 * 1000 : 15 * 60 * 1000;
+    if (Date.now() - onlineClockLastAttemptAt < retryDelay) return;
+    onlineClockLastAttemptAt = Date.now();
+    onlineStatus.textContent = en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…";
+    onlineClockRequest = (async () => {
+      const started = performance.now();
+      try {
+        const response = await fetch("https://worldtimeapi.org/api/timezone/Etc/UTC", {
+          cache: "no-store",
+          headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) throw new Error("Time source unavailable");
+        const data = await response.json();
+        const received = performance.now();
+        const serverEpoch = Number(data.unixtime) * 1000;
+        if (!Number.isFinite(serverEpoch)) throw new Error("Invalid time response");
+        onlineClockOffsetMs = serverEpoch - Date.now() + (received - started) / 2;
+        onlineClockSyncedAt = Date.now();
+        onlineClockPerfSyncedAt = received;
+        onlineStatus.textContent = en ? "Time synchronized" : "زمان با موفقیت همگام شد";
+        tick();
+      } catch {
+        onlineClockOffsetMs = null;
+        onlineValue.textContent = "--:--:--";
+        onlineStatus.textContent = en ? "Online time is unavailable; check your connection." : "ساعت آنلاین در دسترس نیست؛ اتصال اینترنت را بررسی کن.";
+      } finally {
+        onlineClockRequest = null;
+      }
+    })();
+  };
+  syncOnlineClock();
+  homeClockTimer = setInterval(() => {
+    tick();
+    syncOnlineClock();
+  }, 1000);
+}
+
 function renderHome(container) {
   const state = getState();
   const tasks = state.tasks || [];
@@ -263,18 +350,21 @@ function renderHome(container) {
   welcomeRow.append(welcomeCopy,button("افزودن وظیفه","btn-primary",()=>openEditor("tasks")));
   welcome.append(welcomeRow);
   container.append(welcome);
+  renderHomeClocks(container);
   const stats = $("div","stats-grid");
   stats.append(statCard("وظایف باقی‌مانده",todayTasks.length,"برای پیگیری"),statCard("تکمیل‌شده",done,"در همه‌ی روزها"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
   container.append(stats);
   const grid = $("div","content-grid");
   const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,5),t=>taskRow(t)));
   taskCard.append(button("رفتن به همه وظایف","btn-quiet",()=>location.hash="#/fa/tasks"));
-  const insight = card("پیشنهاد امروز",null,"insight-card");
-  insight.append($("p","insight-copy",todayTasks.length>5
-    ? "برنامه‌ات شلوغ به نظر می‌رسد؛ فقط سه کار مهم را برای امروز انتخاب کن."
-    : todayTasks.length ? "یک کار را انتخاب کن و فقط ۱۵ دقیقه روی شروع آن تمرکز کن."
-    : "امروز فضای خوبی برای برنامه‌ریزی و تعیین یک هدف کوچک داری."));
-  insight.append($("span","insight-note","پیشنهاد محلی برنامه؛ اتصال هوش مصنوعی هنوز راه‌اندازی نشده است."));
+  const en = getLanguage() === "en";
+  const insight = card(en ? "Suggestions" : "پیشنهادها",null,"insight-card");
+  insight.append($("p","insight-copy",en
+    ? "The AI assistant has not been built yet and is not available at the moment."
+    : "دستیار هوش مصنوعی My Planner هنوز ساخته نشده و در حال حاضر در دسترس نیست."));
+  insight.append($("span","insight-note",en
+    ? "As soon as it is ready, we will announce it on the official information channel."
+    : "به‌محض آماده‌شدن، خبر آن در کانال اطلاع‌رسانی رسمی منتشر خواهد شد."));
   grid.append(taskCard,insight);
   container.append(grid);
 }
@@ -290,8 +380,8 @@ function taskRow(task) {
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
-  actions.append(button("بایگانی","row-remove",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
-  actions.append(button("×","row-remove",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
+  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
+  actions.append(iconButton("trash-2", "حذف",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
   row.append(check,body,actions);
   if(task.status==="completed") row.classList.add("is-complete");
   return row;
@@ -368,8 +458,8 @@ function renderCollection(container,page){
     if(item.content)content.append($("p","record-description",item.content));
     content.append($("small","record-date",faDate(item.date||item.createdAt)));
     const actions=$("div","record-actions");
-    actions.append(button(en?"Archive":"بایگانی","row-remove",()=>{archiveItem(collection,item.id);renderPage(page);}));
-    actions.append(button(en?"Delete":"حذف","row-remove",()=>{moveToTrash(collection,item.id);renderPage(page);}));
+    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
+    actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
     row.append(content,actions);
     return row;
   })));
@@ -472,7 +562,14 @@ function enhanceSelectControls(root){
       overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)modalRoot.replaceChildren();});modalRoot.replaceChildren(overlay);
     });
     trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-label",label);
-    const updateLabel=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||label;};
+    const updateLabel=()=>{
+      const caption=$("span","planner-select-caption",select.selectedOptions[0]?.textContent||label);
+      const chevron=$("i","");
+      chevron.setAttribute("data-lucide","chevron-down");
+      chevron.setAttribute("aria-hidden","true");
+      trigger.replaceChildren(caption,chevron);
+      window.lucide?.createIcons?.();
+    };
     updateLabel();select.addEventListener("change",updateLabel);select.classList.add("planner-native-select-hidden");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",trigger);
   });
 }
@@ -516,7 +613,7 @@ function renderHabitGarden(container){
     });
     checkin.disabled=doneToday;
     const actions=$("div","garden-actions");
-    actions.append(button(en?"Archive":"بایگانی","row-remove",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
+    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
     article.append(terrarium,meta,checkin,actions);grid.append(article);
   });
   container.append(grid);
@@ -558,7 +655,7 @@ function renderCalendar(container){
   const prev=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,-1);paint();});
   const next=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,1);paint();});
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
-  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-down",en?"Next month":"ماه بعد"]]){
+  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-right",en?"Next month":"ماه بعد"]]){
     el.setAttribute("aria-label",label);const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");el.append(glyph);
   }
   controls.append(prev,next,today);top.append(monthLabel,controls);
@@ -595,7 +692,7 @@ function renderCalendar(container){
     matching.forEach(event=>{
       const row=$("div","calendar-event-row");
       row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title||""));
-      row.append(button(en?"Delete":"حذف","row-remove",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      row.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
       selectedPanel.append(row);
     });
   }
@@ -628,11 +725,24 @@ function renderFocus(container){
   container.append(panel);
 }
 
+function applySelectedTypography(settings,language=getLanguage()){
+  const family=language==="en"?(settings.fontFamilyEn||"inter"):(settings.fontFamilyFa||settings.fontFamily||"vazirmatn");
+  const stacks={
+    vazirmatn:'"Vazirmatn", Tahoma, sans-serif',
+    bnazanin:'"B Nazanin", "Vazirmatn", Tahoma, sans-serif',
+    khodkar:'"Far.Khodkar", "Vazirmatn", Tahoma, sans-serif',
+    georgia:'Georgia, "Times New Roman", serif',
+    inter:'Inter, Arial, sans-serif',
+    "dancing-script":'"Dancing Script", cursive'
+  };
+  document.documentElement.style.setProperty("--app-font",stacks[family]||stacks[language==="en"?"inter":"vazirmatn"]);
+  document.documentElement.style.fontFamily="var(--app-font)";
+}
 function renderSettings(container){
   const en=getLanguage()==="en",settings=getState().settings||{};
   const text=en?{
     appearance:"Appearance & colors",appearanceHint:"Choose a complete visual atmosphere.",
-    typography:"Typography & layout",fontSize:"Text size",font:"Persian font",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",vazir:"Vazirmatn",
+    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"B Nazanin and Khodkari need their licensed font files; otherwise a fallback is used.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",khodkar:"Khodkari",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
     language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",saturday:"Saturday",sunday:"Sunday",
     ai:"AI planner",aiHint:"Choose what the assistant may use and how it should behave. The live AI service is not connected yet.",aiEnabled:"Enable AI assistant features",aiContext:"Allow contextual use of planner information",aiDaily:"Daily planning suggestions",aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",allTabs:"Show contextual AI entry points in all sections",aiStyle:"Assistant response style",balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant interface",
     notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",
@@ -640,7 +750,7 @@ function renderSettings(container){
     eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",enableEitaa:"Enable Eitaa messages",account:"Connected account: ",saved:"Setting saved.",cancel:"Cancel",deleteTitle:"Delete all local data?",deleteCopy:"This cannot be undone. Export a backup first if needed.",deleteAll:"Delete everything",restore:"Import backup",backupInvalid:"This backup file is not valid.",backupDone:"Backup restored.",connected:"Permission saved. Server delivery is not configured yet.",permissionError:"Messaging permission was not granted."
   }:{
     appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای کامل ظاهری برنامه را انتخاب کن.",
-    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",vazir:"وزیرمتن",
+    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"نمایش بی‌نازنین و خودکاری به فایل مجاز فونت وابسته است؛ در نبود فایل، فونت جایگزین نمایش داده می‌شود.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",khodkar:"خودکاری",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
     language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",saturday:"شنبه",sunday:"یکشنبه",
     ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار به چه اطلاعاتی دسترسی داشته باشد و چگونه پاسخ بدهد. سرویس زنده هوش مصنوعی هنوز متصل نشده است.",aiEnabled:"فعال بودن قابلیت‌های دستیار هوشمند",aiContext:"اجازه استفاده زمینه‌ای از اطلاعات برنامه",aiDaily:"پیشنهاد برنامه روزانه",aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",allTabs:"نمایش ورودی دستیار در همه بخش‌ها",aiStyle:"سبک پاسخ‌گویی دستیار",balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی رابط دستیار",
     notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",
@@ -648,16 +758,16 @@ function renderSettings(container){
     eitaa:"اتصال به ایتا",eitaaUnavailable:"اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.",enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",saved:"تنظیم ذخیره شد.",cancel:"انصراف",deleteTitle:"همه اطلاعات محلی پاک شود؟",deleteCopy:"این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر.",deleteAll:"پاک‌کردن همه",restore:"بازیابی نسخه پشتیبان",backupInvalid:"فایل پشتیبان معتبر نیست.",backupDone:"نسخه پشتیبان بازیابی شد.",connected:"مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.",permissionError:"مجوز پیام‌رسانی داده نشد."
   };
   container.append(pageHeading("settings",en?"A complete control center for your planner.":"مرکز کامل مدیریت و شخصی‌سازی مای پلنر."));
-  const openChoice=(label,value,options,onChange)=>{
+  const openChoice=(label,value,options,onChange,rerender=true)=>{
     const row=$("div","settings-choice-row");row.append($("span","settings-choice-label",label));
-    const current=options.find(option=>option[0]===value)?.[1]||options[0][1];
-    const trigger=button(current,"settings-choice-button",()=>{
+    let selectedValue=value;
+    const trigger=button(options.find(option=>option[0]===selectedValue)?.[1]||options[0][1],"settings-choice-button",()=>{
       const root=document.getElementById("modal-container");if(!root)return;
       const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal"),head=$("div","planner-modal-heading");
       head.append($("strong","",label),button("×","planner-modal-close",()=>root.replaceChildren()));
       dialog.append(head);
-      options.forEach(([optionValue,optionLabel])=>dialog.append(button(optionLabel,"settings-option"+(optionValue===value?" selected":""),async()=>{
-        await onChange(optionValue);root.replaceChildren();renderPage("settings");
+      options.forEach(([optionValue,optionLabel])=>dialog.append(button(optionLabel,"settings-option"+(optionValue===selectedValue?" selected":""),async()=>{
+        await onChange(optionValue);selectedValue=optionValue;trigger.textContent=optionLabel;root.replaceChildren();if(rerender)renderPage("settings");
       })));
       overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
     });
@@ -681,20 +791,33 @@ function renderSettings(container){
   });
   themeCard.append(themeGrid);container.append(themeCard);
   const display=card(text.typography,null,"settings-panel");
-  const size=$("input","form-control");size.type="range";size.min="13";size.max="22";size.step="1";size.value=settings.fontSize||15;
+  const draft={
+    fontSize:Number(settings.fontSize||15),
+    fontFamilyFa:settings.fontFamilyFa||settings.fontFamily||"vazirmatn",
+    fontFamilyEn:settings.fontFamilyEn||"inter",
+    layoutDensity:settings.layoutDensity||"comfortable"
+  };
+  const size=$("input","form-control");size.type="range";size.min="13";size.max="22";size.step="1";size.value=draft.fontSize;
   const sizeLabel=$("span","settings-choice-label",size.value+"px");
-  size.addEventListener("input",()=>{sizeLabel.textContent=size.value+"px";document.documentElement.style.setProperty("--app-font-size",size.value+"px");document.documentElement.style.fontSize=size.value+"px";updateSettings({fontSize:Number(size.value)});});
-  display.append(field(text.fontSize,size),sizeLabel,
-    openChoice(text.font,settings.fontFamily||"bnazanin",[["bnazanin",text.nazanin],["vazirmatn",text.vazir]],value=>{
-      document.documentElement.style.setProperty("--app-font",value==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');document.documentElement.style.fontFamily="var(--app-font)";updateSettings({fontFamily:value});
-    }),
-    openChoice(text.density,settings.layoutDensity||"comfortable",[["comfortable",text.comfortable],["compact",text.compact]],value=>{
-      document.documentElement.dataset.density=value;updateSettings({layoutDensity:value});
-    }));
-  document.documentElement.style.setProperty("--app-font-size",(settings.fontSize||15)+"px");
-  document.documentElement.dataset.density=settings.layoutDensity||"comfortable";
-  document.documentElement.style.setProperty("--app-font",settings.fontFamily==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');
-  document.documentElement.style.fontSize=(settings.fontSize||15)+"px";
+  const preview=()=>{
+    document.documentElement.style.setProperty("--app-font-size",draft.fontSize+"px");
+    document.documentElement.style.setProperty("--font-scale",String(draft.fontSize/15));
+    document.documentElement.dataset.density=draft.layoutDensity;
+    applySelectedTypography(draft,en?"en":"fa");
+    document.documentElement.style.fontSize=draft.fontSize+"px";
+  };
+  size.addEventListener("input",()=>{draft.fontSize=Number(size.value);sizeLabel.textContent=size.value+"px";preview();});
+  const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["bnazanin",text.nazanin],["khodkar",text.khodkar]];
+  const fontKey=en?"fontFamilyEn":"fontFamilyFa";
+  const fontChoice=openChoice(text.font,en?draft.fontFamilyEn:draft.fontFamilyFa,fontOptions,value=>{draft[fontKey]=value;preview();},false);
+  const densityChoice=openChoice(text.density,draft.layoutDensity,[["comfortable",text.comfortable],["compact",text.compact]],value=>{draft.layoutDensity=value;preview();},false);
+  display.append(field(text.fontSize,size),sizeLabel,fontChoice,$("p","settings-hint",text.fontAvailability),densityChoice,
+    button(text.apply,"btn-primary",()=>{
+      updateSettings({fontSize:draft.fontSize,fontFamilyFa:draft.fontFamilyFa,fontFamilyEn:draft.fontFamilyEn,fontFamily:draft.fontFamilyFa,layoutDensity:draft.layoutDensity});
+      preview();showToast(text.saved);renderPage("settings");
+    })
+  );
+  preview();
   container.append(display);
   const preferences=card(en?"Language, calendar & display":"زبان، تقویم و نمایش",null,"settings-panel");
   preferences.append(
@@ -786,9 +909,9 @@ function renderBucketPage(container,bucket){
     body.append($("strong","",item.title||"بدون عنوان"));
     body.append($("small","record-date",faDate(item.movedAt||item.createdAt)));
     const actions=$("div","record-actions");
-    actions.append(button("بازیابی","btn-secondary",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
-    if(bucket==="archive") actions.append(button("انتقال به زباله‌دان","row-remove",()=>{moveArchivedItemToTrash(item.id);renderPage(bucket);}));
-    else actions.append(button("حذف همیشگی","row-remove",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
+    actions.append(iconButton("rotate-ccw", "بازیابی",()=>{restoreBucketItem(bucket,item.id);renderPage(bucket);}));
+    if(bucket==="archive") actions.append(iconButton("trash-2", "انتقال به زباله‌دان",()=>{moveArchivedItemToTrash(item.id);renderPage(bucket);}));
+    else actions.append(iconButton("trash-2", "حذف همیشگی",()=>{permanentlyDeleteBucketItem("trash",item.id);renderPage(bucket);}));
     row.append(body,actions);return row;
   })));
 }
@@ -960,11 +1083,14 @@ function renderProfile(container) {
 }
 function renderPage(page="home"){
   activePage=page;
+  if(page!=="home" && homeClockTimer){clearInterval(homeClockTimer);homeClockTimer=null;}
   const container=document.getElementById("page-container");
   if(!container)return;
   const typography=getState().settings||{};
-  document.documentElement.style.setProperty("--app-font",typography.fontFamily==="vazirmatn"?"Vazirmatn, sans-serif":'"B Nazanin", Vazirmatn, Tahoma, sans-serif');
+  applySelectedTypography(typography,getLanguage());
   document.documentElement.style.setProperty("--app-font-size",(typography.fontSize||15)+"px");
+  document.documentElement.style.setProperty("--font-scale",String((typography.fontSize||15)/15));
+  document.documentElement.dataset.density=typography.layoutDensity||"comfortable";
   document.documentElement.style.fontSize=(typography.fontSize||15)+"px";
   container.replaceChildren();
   const entryPage=["welcome","register"].includes(page);
@@ -996,6 +1122,7 @@ function renderPage(page="home"){
   enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
+  window.lucide?.createIcons?.();
 }
 
 
@@ -1026,6 +1153,17 @@ function openSearch(){
 
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
 function initPages(){
+  document.addEventListener("submit", event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const invalid = form.querySelector(":invalid");
+    if (!invalid) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const en = getLanguage() === "en";
+    showToast(en ? "Please complete the required fields correctly." : "لطفاً فیلدهای ضروری را کامل و درست وارد کن.", "warning");
+    invalid.focus?.();
+  }, true);
   window.addEventListener("planner:routechange",e=>renderPage(e.detail.page));
   window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));

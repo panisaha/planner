@@ -351,3 +351,195 @@ html[data-density="compact"] .navigation-item{min-height:42px}
 body.search-open #app-header .topbar-icon[data-action="search"] svg {
   stroke-width: 2.15;
 }
+
+
+/* Home clocks and compact icon-only record actions */
+.home-clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.clock-item{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-secondary)}
+.clock-label{color:var(--text-secondary);font-size:12px}
+.clock-value{color:var(--text-primary);font-size:clamp(20px,3vw,28px);font-variant-numeric:tabular-nums;letter-spacing:.04em;direction:ltr;text-align:start}
+.clock-status{color:var(--text-muted);font-size:11px;line-height:1.6}
+.row-icon-button{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface-secondary);color:var(--text-secondary);cursor:pointer}
+.row-icon-button svg{width:17px;height:17px;stroke-width:1.8}
+.row-icon-button:hover{color:var(--text-primary);border-color:var(--primary)}
+.planner-native-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.planner-native-select-trigger svg{width:16px;height:16px;flex:0 0 auto;color:var(--text-muted)}
+.planner-select-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.home-clocks{grid-template-columns:1fr}.clock-item{padding:12px}}
+
+
+/* Typography scale and density settings */
+.page-title{font-size:calc(clamp(23px,4vw,30px) * var(--font-scale,1))}
+.page-subtitle,.welcome-text,.task-name,.insight-copy,.empty-copy,.record-description,
+.settings-hint,.settings-choice-label,.settings-toggle-row,.calendar-event-time,
+.search-result-description,.search-empty,.brand-user-name{font-size:calc(1em * var(--font-scale,1))}
+.eyebrow,.stat-label,.field-label,.task-meta,.record-date,.stat-detail,.insight-note,
+.muted-copy,.starter-tile small,.starter-kind{font-size:calc(1em * var(--font-scale,1))}
+.welcome-title{font-size:calc(25px * var(--font-scale,1))}
+.stat-value{font-size:calc(27px * var(--font-scale,1))}
+.timer-display{font-size:calc(clamp(48px,12vw,76px) * var(--font-scale,1))}
+.calendar-month-title{font-size:calc(clamp(18px,4vw,24px) * var(--font-scale,1))}
+.settings-panel .card-title,.card-title{font-size:calc(16px * var(--font-scale,1))}
+.navigation-item{font-size:calc(13px * var(--font-scale,1))}
+html[data-density="compact"] .card,html[data-density="compact"] .settings-panel,html[data-density="compact"] .calendar-card{padding:clamp(10px,2vw,16px)}
+html[data-density="compact"] .task-row,html[data-density="compact"] .simple-record{padding-block:6px}
+html[data-density="comfortable"] .task-row,html[data-density="comfortable"] .simple-record{padding-block:12px}
+
+/* Unified planner dialogs: frosted but deliberately opaque for clear reading. */
+.modal-backdrop,
+.planner-modal-backdrop {
+  background: rgba(8, 8, 12, 0.72);
+  -webkit-backdrop-filter: blur(9px) saturate(112%);
+  backdrop-filter: blur(9px) saturate(112%);
+}
+
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal {
+  background: var(--surface) !important;
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--primary)) !important;
+  border-radius: 22px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255,255,255,0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  backdrop-filter: blur(18px) saturate(118%);
+  animation: planner-dialog-in 180ms ease-out both;
+}
+
+.modal-title,
+.planner-modal-heading,
+.planner-modal h2,
+.planner-modal strong {
+  color: var(--text-primary);
+}
+
+.modal-body,
+.planner-modal p,
+.planner-modal label {
+  color: var(--text-secondary);
+}
+
+.modal-close,
+.planner-modal-close {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.modal-close:hover,
+.planner-modal-close:hover {
+  background: var(--surface-hover);
+}
+
+.modal button:focus-visible,
+.modal input:focus-visible,
+.modal textarea:focus-visible,
+.modal select:focus-visible,
+.planner-modal button:focus-visible,
+.planner-modal input:focus-visible,
+.planner-modal textarea:focus-visible,
+.planner-modal select:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.modal-actions,
+.planner-modal-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@keyframes planner-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .modal-backdrop,
+  .planner-modal-backdrop { padding: 12px; }
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    width: 100%;
+    max-height: min(88dvh, 760px);
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    animation: none;
+  }
+}
+
+/* Dialogs inherit the active planner language, font and theme tokens. */
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal,
+#modal-container .modal,
+#modal-container .planner-modal {
+  font-family: inherit;
+  font-size: inherit;
+  direction: inherit;
+  text-align: start;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--border) 76%, var(--primary)) !important;
+}
+
+.modal-backdrop .modal *,
+.planner-modal-backdrop .planner-modal *,
+#modal-container .modal *,
+#modal-container .planner-modal * {
+  font-family: inherit;
+}
+
+.modal-backdrop .modal :is(input, textarea, select),
+.planner-modal-backdrop .planner-modal :is(input, textarea, select) {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.modal-backdrop .modal :is(button, .btn),
+.planner-modal-backdrop .planner-modal :is(button, .btn) {
+  font: inherit;
+}
+
+.modal-backdrop .modal .btn-primary,
+.planner-modal-backdrop .planner-modal .btn-primary {
+  background: var(--primary);
+  color: var(--cream, #fff);
+  border-color: var(--primary);
+}
+
+.modal-backdrop .modal .btn-secondary,
+.planner-modal-backdrop .planner-modal .btn-secondary {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.modal-backdrop .modal .btn-danger,
+.planner-modal-backdrop .planner-modal .btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+html[dir="rtl"] .modal-backdrop .modal,
+html[dir="rtl"] .planner-modal-backdrop .planner-modal {
+  text-align: right;
+}
+
+html[dir="ltr"] .modal-backdrop .modal,
+html[dir="ltr"] .planner-modal-backdrop .planner-modal {
+  text-align: left;
+}
