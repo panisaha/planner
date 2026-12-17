@@ -384,3 +384,96 @@ body.search-open #app-header .topbar-icon[data-action="search"] svg {
 html[data-density="compact"] .card,html[data-density="compact"] .settings-panel,html[data-density="compact"] .calendar-card{padding:clamp(10px,2vw,16px)}
 html[data-density="compact"] .task-row,html[data-density="compact"] .simple-record{padding-block:6px}
 html[data-density="comfortable"] .task-row,html[data-density="comfortable"] .simple-record{padding-block:12px}
+
+/* Unified planner dialogs: frosted but deliberately opaque for clear reading. */
+.modal-backdrop,
+.planner-modal-backdrop {
+  background: rgba(8, 8, 12, 0.72);
+  -webkit-backdrop-filter: blur(9px) saturate(112%);
+  backdrop-filter: blur(9px) saturate(112%);
+}
+
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal {
+  background: var(--surface) !important;
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--primary)) !important;
+  border-radius: 22px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255,255,255,0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  backdrop-filter: blur(18px) saturate(118%);
+  animation: planner-dialog-in 180ms ease-out both;
+}
+
+.modal-title,
+.planner-modal-heading,
+.planner-modal h2,
+.planner-modal strong {
+  color: var(--text-primary);
+}
+
+.modal-body,
+.planner-modal p,
+.planner-modal label {
+  color: var(--text-secondary);
+}
+
+.modal-close,
+.planner-modal-close {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.modal-close:hover,
+.planner-modal-close:hover {
+  background: var(--surface-hover);
+}
+
+.modal button:focus-visible,
+.modal input:focus-visible,
+.modal textarea:focus-visible,
+.modal select:focus-visible,
+.planner-modal button:focus-visible,
+.planner-modal input:focus-visible,
+.planner-modal textarea:focus-visible,
+.planner-modal select:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.modal-actions,
+.planner-modal-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@keyframes planner-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .modal-backdrop,
+  .planner-modal-backdrop { padding: 12px; }
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    width: 100%;
+    max-height: min(88dvh, 760px);
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    animation: none;
+  }
+}
