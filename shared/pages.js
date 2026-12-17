@@ -730,6 +730,7 @@ function applySelectedTypography(settings,language=getLanguage()){
   const stacks={
     vazirmatn:'"Vazirmatn", Tahoma, sans-serif',
     bnazanin:'"B Nazanin", "Vazirmatn", Tahoma, sans-serif',
+    khodkar:'"Far.Khodkar", "Vazirmatn", Tahoma, sans-serif',
     georgia:'Georgia, "Times New Roman", serif',
     inter:'Inter, Arial, sans-serif',
     "dancing-script":'"Dancing Script", cursive'
@@ -741,7 +742,7 @@ function renderSettings(container){
   const en=getLanguage()==="en",settings=getState().settings||{};
   const text=en?{
     appearance:"Appearance & colors",appearanceHint:"Choose a complete visual atmosphere.",
-    typography:"Typography & layout",fontSize:"Text size",font:"English font",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
+    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"B Nazanin and Khodkari need their licensed font files; otherwise a fallback is used.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",khodkar:"Khodkari",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
     language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",saturday:"Saturday",sunday:"Sunday",
     ai:"AI planner",aiHint:"Choose what the assistant may use and how it should behave. The live AI service is not connected yet.",aiEnabled:"Enable AI assistant features",aiContext:"Allow contextual use of planner information",aiDaily:"Daily planning suggestions",aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",allTabs:"Show contextual AI entry points in all sections",aiStyle:"Assistant response style",balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant interface",
     notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",
@@ -749,7 +750,7 @@ function renderSettings(container){
     eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",enableEitaa:"Enable Eitaa messages",account:"Connected account: ",saved:"Setting saved.",cancel:"Cancel",deleteTitle:"Delete all local data?",deleteCopy:"This cannot be undone. Export a backup first if needed.",deleteAll:"Delete everything",restore:"Import backup",backupInvalid:"This backup file is not valid.",backupDone:"Backup restored.",connected:"Permission saved. Server delivery is not configured yet.",permissionError:"Messaging permission was not granted."
   }:{
     appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای کامل ظاهری برنامه را انتخاب کن.",
-    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
+    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"نمایش بی‌نازنین و خودکاری به فایل مجاز فونت وابسته است؛ در نبود فایل، فونت جایگزین نمایش داده می‌شود.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",khodkar:"خودکاری",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
     language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",saturday:"شنبه",sunday:"یکشنبه",
     ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار به چه اطلاعاتی دسترسی داشته باشد و چگونه پاسخ بدهد. سرویس زنده هوش مصنوعی هنوز متصل نشده است.",aiEnabled:"فعال بودن قابلیت‌های دستیار هوشمند",aiContext:"اجازه استفاده زمینه‌ای از اطلاعات برنامه",aiDaily:"پیشنهاد برنامه روزانه",aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",allTabs:"نمایش ورودی دستیار در همه بخش‌ها",aiStyle:"سبک پاسخ‌گویی دستیار",balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی رابط دستیار",
     notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",
@@ -806,11 +807,11 @@ function renderSettings(container){
     document.documentElement.style.fontSize=draft.fontSize+"px";
   };
   size.addEventListener("input",()=>{draft.fontSize=Number(size.value);sizeLabel.textContent=size.value+"px";preview();});
-  const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["bnazanin",text.nazanin]];
+  const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["bnazanin",text.nazanin],["khodkar",text.khodkar]];
   const fontKey=en?"fontFamilyEn":"fontFamilyFa";
   const fontChoice=openChoice(text.font,en?draft.fontFamilyEn:draft.fontFamilyFa,fontOptions,value=>{draft[fontKey]=value;preview();},false);
   const densityChoice=openChoice(text.density,draft.layoutDensity,[["comfortable",text.comfortable],["compact",text.compact]],value=>{draft.layoutDensity=value;preview();},false);
-  display.append(field(text.fontSize,size),sizeLabel,fontChoice,densityChoice,
+  display.append(field(text.fontSize,size),sizeLabel,fontChoice,$("p","settings-hint",text.fontAvailability),densityChoice,
     button(text.apply,"btn-primary",()=>{
       updateSettings({fontSize:draft.fontSize,fontFamilyFa:draft.fontFamilyFa,fontFamilyEn:draft.fontFamilyEn,fontFamily:draft.fontFamilyFa,layoutDensity:draft.layoutDensity});
       preview();showToast(text.saved);renderPage("settings");
