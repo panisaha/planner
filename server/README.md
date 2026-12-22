@@ -1,25 +1,18 @@
-# My Planner Eitaa message gateway
+# My Planner server APIs
 
-This Worker keeps the Eitaa program token on the server and never exposes it to browser JavaScript.
+The Worker handles Eitaa messaging and server-issued guest identities.
 
-## Required configuration
+## Guest identity setup
 
-1. Create a Cloudflare KV namespace and replace the placeholder ID in \`wrangler.toml\`.
-2. Set \`EITAA_PROGRAM_TOKEN\` as a Worker Secret. Never commit it or paste it into the frontend.
-3. Set \`APP_ORIGIN\` to the exact HTTPS origin hosting My Planner.
-4. Deploy this Worker so the route \`/api/eitaa/messages\` is available on the same origin as the app, or configure a same-origin reverse proxy.
-5. The app calls this endpoint only after the Eitaa SDK permission prompt is accepted.
+1. Create a Cloudflare Worker using this directory's `wrangler.toml`.
+2. Create a Durable Object SQLite binding named `IDENTITY_COUNTER` for class `IdentityCounter` (the migration is included).
+3. Set Worker secret `APPWRITE_API_KEY`. The key needs permission to create rows in the Appwrite TablesDB.
+4. Confirm `APPWRITE_DATABASE_ID` is the exact database ID (currently configured as `MyPlannerDB`) and the table ID is `users`.
+5. Keep `APP_ORIGIN` set to the exact origin hosting the app.
+6. Deploy the Worker and route `/api/identity/guest` and `/api/eitaa/messages` to it. The frontend currently calls the same-origin path `/api/identity/guest`; if the Worker is on a workers.dev hostname, configure a same-origin route/proxy or update the frontend endpoint.
 
-## Security behavior
+The Durable Object serializes number allocation and keeps a request-id mapping so retries do not allocate a second number. The Worker writes the guest record to Appwrite before returning the identity. The browser stores only the returned identity; it no longer generates public IDs or maintains a local counter.
 
-- Verifies Eitaa \`initData\` using the documented HMAC-SHA256 procedure.
-- Rejects stale init data (older than 15 minutes) and users without \`allows_write_to_pm=true\`.
-- Derives \`chat_id\` only from verified signed user data; it does not trust a browser-supplied chat ID.
-- Enforces message length and uses a KV idempotency key to reduce duplicate sends.
-- KV idempotency and per-user daily limits are best-effort; they are not atomic exactly-once delivery or a reading of Eitaa actual remaining credit balance.
-- The Worker applies a conservative default cap of 10 messages per user per UTC day (configurable with `MAX_USER_MESSAGES_PER_DAY`, maximum 50).
-- Eitaa's API response is checked before the request is reported as successful.
+## Existing Eitaa messaging
 
-## Important limitations
-
-The Eitaa API deducts one credit per successfully sent message. This Worker does not know the remaining daily credit balance unless Eitaa exposes a separate balance endpoint. Do not invent a remaining-credit value in the UI.
+Set `EITAA_PROGRAM_TOKEN` as a Worker secret and configure the `NOTIFICATION_KV` namespace. Do not place secrets in frontend files or Git.

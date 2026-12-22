@@ -1,27 +1,14 @@
-/* MY PLANNER — LOCAL IDENTITY */
+/* MY PLANNER — SERVER-ALLOCATED GUEST IDENTITY */
 const IDENTITY_KEY = "my-planner-identity-v1";
-const NEXT_GUEST_ID_KEY = "my-planner-next-guest-id-v1";
-const FIRST_GUEST_ID = 1001;
+const IDENTITY_ENDPOINT = "/api/identity/guest";
 
-function nextGuestId() {
-  let next = Number(localStorage.getItem(NEXT_GUEST_ID_KEY));
-  if (!Number.isSafeInteger(next) || next < FIRST_GUEST_ID || next > 99999) next = FIRST_GUEST_ID;
-  localStorage.setItem(NEXT_GUEST_ID_KEY, String(next + 1));
-  return String(next);
-}
 function formatGuestName(id) {
   return "کاربر " + new Intl.NumberFormat("fa-IR").format(Number(id));
 }
 function getIdentity() {
   try {
     const value = JSON.parse(localStorage.getItem(IDENTITY_KEY) || "null");
-    if (!value || typeof value.displayName !== "string") return null;
-    if (value.type === "guest" && Number(value.id) >= 100000) {
-      value.id = nextGuestId();
-      value.displayName = formatGuestName(value.id);
-      localStorage.setItem(IDENTITY_KEY, JSON.stringify(value));
-    }
-    return value;
+    return value && typeof value.displayName === "string" ? value : null;
   } catch { return null; }
 }
 function setIdentity(identity) {
@@ -29,18 +16,35 @@ function setIdentity(identity) {
   localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
   return identity;
 }
-function createGuestIdentity() {
+async function createGuestIdentity() {
   const existing = getIdentity();
   if (existing) return existing;
-  const id = nextGuestId();
+
+  const pendingKey = "my-planner-guest-request-v1";
+  let requestId = localStorage.getItem(pendingKey);
+  if (!requestId) {
+    requestId = crypto.randomUUID();
+    localStorage.setItem(pendingKey, requestId);
+  }
+
+  const response = await fetch(IDENTITY_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestId })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.ok !== true || !result.identity) {
+    throw new Error(result.error || "ساخت شناسه از سرور ناموفق بود.");
+  }
+
   const identity = {
-    id,
-    displayName: formatGuestName(id),
+    id: String(result.identity.id),
+    displayName: result.identity.displayName || formatGuestName(result.identity.id),
     type: "guest",
-    createdAt: new Date().toISOString()
+    createdAt: result.identity.createdAt
   };
-  try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity)); }
-  catch (error) { console.error("Could not save guest identity:", error); }
+  setIdentity(identity);
+  localStorage.removeItem(pendingKey);
   return identity;
 }
 export { getIdentity, createGuestIdentity, setIdentity };

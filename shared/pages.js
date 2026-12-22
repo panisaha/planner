@@ -704,8 +704,13 @@ function renderWelcome(container) {
   choices.append(
     button(en?"Create an account":"ثبت‌نام می‌کنم","btn-primary",()=>navigateTo("register")),
     button(en?"Continue as guest":"ورود به‌عنوان مهمان", "btn-secondary",()=>{
-      createGuestIdentity();
-      navigateTo("home",{replace:true});
+      const guestButton = event.currentTarget;
+      guestButton.disabled = true;
+      createGuestIdentity().then(() => navigateTo("home",{replace:true})).catch(error => {
+        console.error("Guest identity creation failed:", error);
+        showToast("ساخت شناسه از سرور انجام نشد؛ اتصال سرور را بررسی کن.");
+        guestButton.disabled = false;
+      });
     })
   );
   panel.append(choices);
