@@ -3,7 +3,7 @@
   "id": "./",
   "name": "My Planner",
   "short_name": "Planner",
-  "description": "Your Personal Planner",
+  "description": "برنامه‌ریز شخصی برای مدیریت وظایف، اهداف و یادداشت‌ها",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -23,22 +23,10 @@
   ],
   "icons": [
     {
-      "src": "./assets/icons/app-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "./assets/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "./assets/icons/app-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/icons/app-icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

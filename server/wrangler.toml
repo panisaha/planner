@@ -1,0 +1,19 @@
+name = "my-planner-api"
+main = "eitaa-worker.js"
+compatibility_date = "2026-12-15"
+
+[[kv_namespaces]]
+binding = "NOTIFICATION_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[[durable_objects.bindings]]
+name = "IDENTITY_COUNTER"
+class_name = "IdentityCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IdentityCounter"]
+
+[vars]
+APP_ORIGIN = "https://panisaha.github.io"
+APPWRITE_DATABASE_ID = "MyPlannerDB"

@@ -1,0 +1,8 @@
+# Local development secrets and dependencies
+.dev.vars
+.env
+.env.*
+!.env.example
+node_modules/
+.wrangler/
+.DS_Store
