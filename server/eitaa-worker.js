@@ -54,8 +54,6 @@ async function handleGuestIdentity(request,env) {
   });
   if(!allocation.ok)return json({ok:false,error:"id_allocation_failed"},503);
   const allocated=await allocation.json();
-  if(allocated.existing)return json({ok:true,identity:{id:String(allocated.id),displayName:"کاربر "+allocated.id,createdAt:allocated.createdAt}});
-
   const id=String(allocated.id), createdAt=allocated.createdAt;
   const row={
     guestId:id, displayName:"کاربر "+id, authMethod:"guest", accountType:"guest",
@@ -67,7 +65,7 @@ async function handleGuestIdentity(request,env) {
     "Content-Type":"application/json","X-Appwrite-Project":"6b2272e4001ae2655709",
     "X-Appwrite-Key":env.APPWRITE_API_KEY
   },body:JSON.stringify({rowId:"guest-"+id,data:row})});
-  if(!saved.ok){
+  if(!saved.ok && saved.status!==409){
     const detail=await saved.text();
     console.error("Appwrite guest row creation failed",saved.status,detail.slice(0,500));
     return json({ok:false,error:"identity_record_creation_failed"},502);
