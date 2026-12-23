@@ -1170,6 +1170,18 @@ function openSearch(){
 
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
 function initPages(){
+  let validationNoticeQueued = false;
+  document.addEventListener("invalid", event => {
+    const invalid = event.target;
+    if (!(invalid instanceof HTMLElement)) return;
+    event.preventDefault();
+    if (validationNoticeQueued) return;
+    validationNoticeQueued = true;
+    const en = getLanguage() === "en";
+    showToast(en ? "Please complete the required fields correctly." : "لطفاً فیلدهای ضروری را کامل و درست وارد کن.", "warning");
+    invalid.focus?.();
+    queueMicrotask(() => { validationNoticeQueued = false; });
+  }, true);
   document.addEventListener("submit", event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
