@@ -1013,28 +1013,45 @@ function renderRegister(container) {
     const form=$("form","support-form");
     const name=$("input","form-control");name.placeholder=en?"Display name":"نام نمایشی";name.required=true;
     if(method==="email"){
-      const email=$("input","form-control");email.type="email";email.placeholder="name@example.com";email.required=true;
-      const password=$("input","form-control");password.type="password";password.minLength=8;password.placeholder=en?"Password (at least 8 characters)":"گذرواژه (حداقل ۸ نویسه)";password.required=true;
-      form.append(field(en?"Display name":"نام نمایشی",name),field("Email",email),field(en?"Password":"گذرواژه",password));
+      const email=$( "input","form-control");email.type="email";email.placeholder="name@example.com";email.required=true;
+      form.append(field(en?"Display name":"نام نمایشی",name),field("Email",email));
       form.addEventListener("submit",async event=>{
         event.preventDefault();clearError();
-        const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent=en?"Creating account…":"در حال ساخت حساب…";
+        const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent=en?"Sending code…":"در حال ارسال کد…";
         try{
           const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
-          const user=await account.create(userId,email.value.trim(),password.value,name.value.trim());
-          await account.createEmailPasswordSession(email.value.trim(),password.value);
-          setIdentity({id:user.$id,displayName:name.value.trim(),type:"account",authMethod:"email",createdAt:new Date().toISOString()});
-          showToast(en?"Your account was created.":"حساب کاربری ساخته شد.");
-          navigateTo("home",{replace:true});
+          await account.createEmailToken(userId,email.value.trim());
+          formArea.replaceChildren();
+          const verify=$( "form","support-form"),code=$( "input","form-control");
+          code.inputMode="numeric";code.autocomplete="one-time-code";code.placeholder=en?"Email verification code":"کد ارسال‌شده به ایمیل";code.required=true;
+          verify.append(
+            $("p","settings-hint",en?"Enter the one-time code sent to your email address.":"کد یک‌بارمصرف ارسال‌شده به ایمیلت را وارد کن."),
+            field(en?"Verification code":"کد تأیید",code),
+            submitButton(en?"Verify and continue":"تأیید و ادامه","btn-primary")
+          );
+          verify.addEventListener("submit",async ev=>{
+            ev.preventDefault();
+            const verifyButton=verify.querySelector('button[type="submit"]');verifyButton.disabled=true;
+            try{
+              await account.updateEmailSession(userId,code.value.trim());
+              if(name.value.trim()) await account.updateName(name.value.trim());
+              const user=await account.get();
+              setIdentity({id:user.$id,displayName:user.name||name.value.trim(),type:"account",authMethod:"email",createdAt:new Date().toISOString()});
+              showToast(en?"Your email was verified and your account is ready.":"ایمیل تأیید شد و حساب کاربری آماده است.");
+              navigateTo("home",{replace:true});
+            }catch(err){
+              showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(err?.message||"The code may be invalid or expired."));
+              verifyButton.disabled=false;
+            }
+          });
+          formArea.append(verify);
         }catch(err){
-          const message=err?.code===409?(en?"This email is already registered. Try signing in.":"این ایمیل قبلاً ثبت شده است؛ از ورود استفاده کن.")
-            :err?.code===400?(en?"Check the email and password requirements, then try again.":"ایمیل یا شرایط گذرواژه را بررسی کن.")
-            :err?.code===401?(en?"The email or password was not accepted.":"ایمیل یا گذرواژه پذیرفته نشد.")
-            :(en?"Account creation failed: ":"ساخت حساب ناموفق بود: ")+(err?.message||"Unknown service error");
-          showError(message);submit.disabled=false;submit.textContent=en?"Create account":"ساخت حساب";
+          showError((en?"Could not send the email code: ":"ارسال کد ایمیل ناموفق بود: ")+(err?.message||"Check the Appwrite email authentication settings."));
+          submit.disabled=false;submit.textContent=en?"Send verification code":"ارسال کد تأیید";
         }
       });
-      form.append(submitButton(en?"Create account":"ساخت حساب","btn-primary"));
+      form.append(submitButton(en?"Send verification code":"ارسال کد تأیید","btn-primary"));
+
     }else{
       const phone=$("input","form-control");phone.type="tel";phone.placeholder="+989xxxxxxxxx";phone.required=true;
       form.append(field(en?"Display name":"نام نمایشی",name),field(en?"Phone number (international format)":"شماره موبایل با کد کشور",phone));
