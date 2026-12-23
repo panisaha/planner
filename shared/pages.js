@@ -992,7 +992,7 @@ function renderRegister(container) {
   const en=getLanguage()==="en";
   const panel=card(en?"Create your account":"ساخت حساب My Planner",null,"settings-panel registration-panel");
   panel.append($("p","settings-hint",en
-    ?"Create your account with your email address.":"حساب خودت را فقط با نشانی ایمیل بساز."));
+    ?"Sign in or create an account using your email address.":"با ایمیلت وارد شو یا حساب جدید بساز."));
   const formArea=$("div","registration-form-area");
   const error=$("p","registration-error","");
   const showError=message=>{error.textContent=message;error.hidden=false;};
@@ -1012,7 +1012,7 @@ function renderRegister(container) {
     form.append(
       field(en?"Display name":"نام نمایشی",name),
       field(en?"Email address":"نشانی ایمیل",email),
-      submitButton(en?"Send verification code":"ارسال کد تأیید به ایمیل","btn-primary")
+      submitButton(en?"Continue with email":"ادامه با ایمیل","btn-primary")
     );
     form.addEventListener("submit",async event=>{
       event.preventDefault();
@@ -1022,7 +1022,8 @@ function renderRegister(container) {
       submit.textContent=en?"Sending code…":"در حال ارسال کد…";
       try{
         const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
-        await account.createEmailToken(userId,email.value.trim());
+        const emailToken=await account.createEmailToken(userId,email.value.trim());
+        const tokenId=emailToken.$id;
         formArea.replaceChildren();
         const verify=$("form","support-form");
         const code=$("input","form-control");
@@ -1042,7 +1043,7 @@ function renderRegister(container) {
           const verifyButton=verify.querySelector('button[type="submit"]');
           verifyButton.disabled=true;
           try{
-            await account.updateEmailSession(userId,code.value.trim());
+            await account.createSession(tokenId,code.value.trim());
             if(name.value.trim()) await account.updateName(name.value.trim());
             const user=await account.get();
             setIdentity({
@@ -1063,7 +1064,7 @@ function renderRegister(container) {
       }catch(err){
         showError((en?"Could not send the email code: ":"ارسال کد ایمیل ناموفق بود: ")+(err?.message||"Check the Appwrite email authentication settings."));
         submit.disabled=false;
-        submit.textContent=en?"Send verification code":"ارسال کد تأیید به ایمیل";
+        submit.textContent=en?"Continue with email":"ادامه با ایمیل";
       }
     });
     formArea.append(form);
