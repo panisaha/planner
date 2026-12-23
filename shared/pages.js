@@ -991,98 +991,85 @@ function renderWelcome(container) {
 function renderRegister(container) {
   const en=getLanguage()==="en";
   const panel=card(en?"Create your account":"ساخت حساب My Planner",null,"settings-panel registration-panel");
-  panel.append($("p","settings-hint",en?"Choose a secure sign-up method. Email and phone authentication use Appwrite.":"روش ساخت حساب را انتخاب کن. ثبت‌نام ایمیلی و تلفنی از سرویس امن Appwrite استفاده می‌کند."));
-  const methods=$("div","registration-methods");
+  panel.append($("p","settings-hint",en
+    ?"Create your account with your email address.":"حساب خودت را فقط با نشانی ایمیل بساز."));
   const formArea=$("div","registration-form-area");
   const error=$("p","registration-error","");
-  const methodNames=[["email",en?"Email":"ایمیل"],["phone",en?"Mobile number":"شماره موبایل"],["eitaa",en?"Eitaa":"ایتا"]];
   const showError=message=>{error.textContent=message;error.hidden=false;};
   const clearError=()=>{error.textContent="";error.hidden=true;};
-  function showMethod(method){
-    clearError();formArea.replaceChildren();
-    if(method==="eitaa"){
-      formArea.append($("p","settings-hint",en
-        ?"Eitaa sign-in needs server-side verification of the mini-app launch data. It is not enabled yet, so the app will not pretend that an unverified Eitaa ID is authenticated."
-        :"ورود با ایتا به تأیید امن اطلاعات برنامک در سمت سرور نیاز دارد. این بخش هنوز فعال نشده و شناسهٔ تأییدنشده را به‌عنوان حساب معتبر قبول نمی‌کنیم."));
-      return;
-    }
-    if(!isAppwriteReady){
-      showError(en?"The authentication service did not load. Check your connection and reload the app.":"سرویس ورود بارگذاری نشده است. اتصال اینترنت را بررسی و برنامه را دوباره بارگذاری کن.");
-      return;
-    }
+  if(!isAppwriteReady){
+    showError(en?"The authentication service did not load. Check your connection and reload the app.":"سرویس ورود بارگذاری نشده است. اتصال اینترنت را بررسی و برنامه را دوباره بارگذاری کن.");
+  }else{
     const form=$("form","support-form");
-    const name=$("input","form-control");name.placeholder=en?"Display name":"نام نمایشی";name.required=true;
-    if(method==="email"){
-      const email=$( "input","form-control");email.type="email";email.placeholder="name@example.com";email.required=true;
-      form.append(field(en?"Display name":"نام نمایشی",name),field("Email",email));
-      form.addEventListener("submit",async event=>{
-        event.preventDefault();clearError();
-        const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent=en?"Sending code…":"در حال ارسال کد…";
-        try{
-          const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
-          await account.createEmailToken(userId,email.value.trim());
-          formArea.replaceChildren();
-          const verify=$( "form","support-form"),code=$( "input","form-control");
-          code.inputMode="numeric";code.autocomplete="one-time-code";code.placeholder=en?"Email verification code":"کد ارسال‌شده به ایمیل";code.required=true;
-          verify.append(
-            $("p","settings-hint",en?"Enter the one-time code sent to your email address.":"کد یک‌بارمصرف ارسال‌شده به ایمیلت را وارد کن."),
-            field(en?"Verification code":"کد تأیید",code),
-            submitButton(en?"Verify and continue":"تأیید و ادامه","btn-primary")
-          );
-          verify.addEventListener("submit",async ev=>{
-            ev.preventDefault();
-            const verifyButton=verify.querySelector('button[type="submit"]');verifyButton.disabled=true;
-            try{
-              await account.updateEmailSession(userId,code.value.trim());
-              if(name.value.trim()) await account.updateName(name.value.trim());
-              const user=await account.get();
-              setIdentity({id:user.$id,displayName:user.name||name.value.trim(),type:"account",authMethod:"email",createdAt:new Date().toISOString()});
-              showToast(en?"Your email was verified and your account is ready.":"ایمیل تأیید شد و حساب کاربری آماده است.");
-              navigateTo("home",{replace:true});
-            }catch(err){
-              showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(err?.message||"The code may be invalid or expired."));
-              verifyButton.disabled=false;
-            }
-          });
-          formArea.append(verify);
-        }catch(err){
-          showError((en?"Could not send the email code: ":"ارسال کد ایمیل ناموفق بود: ")+(err?.message||"Check the Appwrite email authentication settings."));
-          submit.disabled=false;submit.textContent=en?"Send verification code":"ارسال کد تأیید";
-        }
-      });
-      form.append(submitButton(en?"Send verification code":"ارسال کد تأیید","btn-primary"));
-
-    }else{
-      const phone=$("input","form-control");phone.type="tel";phone.placeholder="+989xxxxxxxxx";phone.required=true;
-      form.append(field(en?"Display name":"نام نمایشی",name),field(en?"Phone number (international format)":"شماره موبایل با کد کشور",phone));
-      form.addEventListener("submit",async event=>{
-        event.preventDefault();clearError();
-        const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
-        try{
-          const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
-          await account.createPhoneToken(userId,phone.value.trim());
-          formArea.replaceChildren();
-          const verify=$("form","support-form"),code=$("input","form-control");code.inputMode="numeric";code.placeholder=en?"SMS verification code":"کد پیامک‌شده";code.required=true;
-          verify.append($("p","settings-hint",en?"Enter the verification code sent to your phone.":"کد ارسال‌شده به شماره‌ات را وارد کن."),field(en?"Verification code":"کد تأیید",code),submitButton(en?"Verify and continue":"تأیید و ادامه","btn-primary"));
-          verify.addEventListener("submit",async ev=>{
-            ev.preventDefault();const verifyButton=verify.querySelector('button[type="submit"]');verifyButton.disabled=true;
-            try{
-              await account.updatePhoneSession(userId,code.value.trim());
-              const user=await account.get();
-              setIdentity({id:user.$id,displayName:name.value.trim(),type:"account",authMethod:"phone",createdAt:new Date().toISOString()});
-              navigateTo("home",{replace:true});
-            }catch(err){showError((en?"Phone verification failed: ":"تأیید شماره ناموفق بود: ")+(err?.message||""));verifyButton.disabled=false;}
-          });
-          formArea.append(verify);
-        }catch(err){showError((en?"Phone sign-up is unavailable: ":"ثبت‌نام تلفنی در دسترس نیست: ")+(err?.message||"Check that phone authentication is enabled."));submit.disabled=false;}
-      });
-      form.append(submitButton(en?"Send verification code":"ارسال کد تأیید","btn-primary"));
-    }
+    const name=$("input","form-control");
+    name.placeholder=en?"Display name":"نام نمایشی";
+    name.required=true;
+    const email=$("input","form-control");
+    email.type="email";
+    email.placeholder="name@example.com";
+    email.autocomplete="email";
+    email.required=true;
+    form.append(
+      field(en?"Display name":"نام نمایشی",name),
+      field(en?"Email address":"نشانی ایمیل",email),
+      submitButton(en?"Send verification code":"ارسال کد تأیید به ایمیل","btn-primary")
+    );
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      clearError();
+      const submit=form.querySelector('button[type="submit"]');
+      submit.disabled=true;
+      submit.textContent=en?"Sending code…":"در حال ارسال کد…";
+      try{
+        const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
+        await account.createEmailToken(userId,email.value.trim());
+        formArea.replaceChildren();
+        const verify=$("form","support-form");
+        const code=$("input","form-control");
+        code.inputMode="numeric";
+        code.autocomplete="one-time-code";
+        code.placeholder=en?"Email verification code":"کد ارسال‌شده به ایمیل";
+        code.required=true;
+        verify.append(
+          $("p","settings-hint",en
+            ?"Enter the one-time code sent to your email address."
+            :"کد یک‌بارمصرف ارسال‌شده به ایمیلت را وارد کن."),
+          field(en?"Verification code":"کد تأیید ایمیل",code),
+          submitButton(en?"Verify and continue":"تأیید ایمیل و ادامه","btn-primary")
+        );
+        verify.addEventListener("submit",async ev=>{
+          ev.preventDefault();
+          const verifyButton=verify.querySelector('button[type="submit"]');
+          verifyButton.disabled=true;
+          try{
+            await account.updateEmailSession(userId,code.value.trim());
+            if(name.value.trim()) await account.updateName(name.value.trim());
+            const user=await account.get();
+            setIdentity({
+              id:user.$id,
+              displayName:user.name||name.value.trim(),
+              type:"account",
+              authMethod:"email",
+              createdAt:new Date().toISOString()
+            });
+            showToast(en?"Your email was verified and your account is ready.":"ایمیل تأیید شد و حساب کاربری آماده است.");
+            navigateTo("home",{replace:true});
+          }catch(err){
+            showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(err?.message||"The code may be invalid or expired."));
+            verifyButton.disabled=false;
+          }
+        });
+        formArea.append(verify);
+      }catch(err){
+        showError((en?"Could not send the email code: ":"ارسال کد ایمیل ناموفق بود: ")+(err?.message||"Check the Appwrite email authentication settings."));
+        submit.disabled=false;
+        submit.textContent=en?"Send verification code":"ارسال کد تأیید به ایمیل";
+      }
+    });
     formArea.append(form);
   }
-  methodNames.forEach(([method,label])=>methods.append(button(label,"registration-method",()=>showMethod(method))));
-  panel.append(methods,error,formArea,button(en?"Back":"بازگشت","btn-quiet",()=>navigateTo("welcome",{replace:true})));
-  error.hidden=true;
+  panel.append(error,formArea,button(en?"Back":"بازگشت","btn-quiet",()=>navigateTo("welcome",{replace:true})));
+  error.hidden=!error.textContent;
   container.append(pageHeading("register",""),panel);
 }
 function renderProfile(container) {
