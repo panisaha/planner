@@ -1170,6 +1170,31 @@ function openSearch(){
 
 function openEditor(page){location.hash="#/fa/"+page;setTimeout(()=>{const input=document.querySelector(".inline-form input");input?.focus();},0);}
 function initPages(){
+  document.addEventListener("keydown", event => {
+    const root = document.getElementById("modal-container");
+    const dialog = root?.querySelector(".planner-modal");
+    if (!dialog) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      root.replaceChildren();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(element => element.getClientRects().length);
+    if (!focusable.length) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }, true);
   let validationNoticeQueued = false;
   document.addEventListener("invalid", event => {
     const invalid = event.target;
