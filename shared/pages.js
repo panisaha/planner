@@ -1001,12 +1001,17 @@ function renderRegister(container) {
     showError(en?"The authentication service did not load. Check your connection and reload the app.":"سرویس ورود بارگذاری نشده است. اتصال اینترنت را بررسی و برنامه را دوباره بارگذاری کن.");
   }else{
     const form=$("form","support-form");
+    const name=$("input","form-control");
+    name.placeholder=en?"Display name":"نام نمایشی";
+    name.autocomplete="nickname";
+    name.required=true;
     const email=$("input","form-control");
     email.type="email";
     email.placeholder="name@example.com";
     email.autocomplete="email";
     email.required=true;
     form.append(
+      field(en?"Display name":"نام نمایشی",name),
       field(en?"Email address":"نشانی ایمیل",email),
       submitButton(en?"Continue with email":"ادامه با ایمیل","btn-primary")
     );
@@ -1040,10 +1045,14 @@ function renderRegister(container) {
           verifyButton.disabled=true;
           try{
             await account.createSession(tokenId,code.value.trim());
-            const user=await account.get();
+            let user=await account.get();
+            if(!user.name && name.value.trim()){
+              await account.updateName(name.value.trim());
+              user=await account.get();
+            }
             setIdentity({
               id:user.$id,
-              displayName:user.name||(user.email||email.value.trim()).split("@")[0],
+              displayName:user.name||name.value.trim(),
               type:"account",
               authMethod:"email",
               createdAt:new Date().toISOString()
