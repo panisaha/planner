@@ -270,7 +270,8 @@ function renderHomeClocks(container) {
   local.append(value);
   panel.append(local);
   container.append(panel);
-  const format = date => new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
+  const numberLocale = (getState().settings || {}).numberFormat === "en" ? "en-GB" : "fa-IR";
+  const format = date => new Intl.DateTimeFormat(numberLocale, {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   }).format(date);
   const tick = () => { value.textContent = format(new Date()); };
