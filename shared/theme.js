@@ -46,7 +46,7 @@ const ThemeManager = {
 
   toggle() {
     const base = this.currentTheme.replace(/-light$/, "");
-    const nextTheme = this.currentTheme.endsWith("-light") ? base : `${base}-light`;
+    const nextTheme = this.currentTheme === "light" ? "dark" : this.currentTheme.endsWith("-light") ? base : `${base}-light`;
 
     return this.setTheme(nextTheme);
   },
