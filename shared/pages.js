@@ -598,7 +598,7 @@ function renderCollection(container,page){
     const source=$("textarea","form-control");source.rows=7;source.maxLength=12000;source.placeholder=en?"Paste your study text here…":"متن درس یا جزوه‌ات را اینجا وارد کن…";
     const output=$("div","study-quiz-results");
     let selectedMode="normal";
-    function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");modeHint.textContent=mode==="ai"?(en?"AI will analyze your text and draft questions. Study-content access must be enabled in Settings.":"هوش مصنوعی متن را تحلیل می‌کند و سؤال می‌سازد. برای ارسال متن درس باید مجوز آن را در تنظیمات فعال کنی."):(en?"Questions are extracted locally without sending your text to AI.":"سؤال‌ها به‌صورت محلی و بدون ارسال متن به هوش مصنوعی استخراج می‌شوند.");}
+    function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");if(run)run.hidden=mode!=="normal";if(runAI)runAI.hidden=mode!=="ai";modeHint.textContent=mode==="ai"?(en?"AI will analyze your text and draft questions. Study-content access must be enabled in Settings.":"هوش مصنوعی متن را تحلیل می‌کند و سؤال می‌سازد. برای ارسال متن درس باید مجوز آن را در تنظیمات فعال کنی."):(en?"Questions are extracted locally without sending your text to AI.":"سؤال‌ها به‌صورت محلی و بدون ارسال متن به هوش مصنوعی استخراج می‌شوند.");}
     const run=button(en?"Create regular quiz":"ساخت آزمون عادی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));return;}openStudyQuiz(qs,source.value,en);});
     const runAI=button(en?"Generate with AI":"ساخت سؤال با هوش مصنوعی","btn-secondary",async()=>{
       const text=source.value.trim();if(!text){showToast(en?"Paste your study text first.":"اول متن درس را وارد کن.","warning");return;}
@@ -610,6 +610,7 @@ function renderCollection(container,page){
       catch(error){output.replaceChildren(empty((en?"Could not generate questions: ":"ساخت سؤال ناموفق بود: ")+String(error?.message||error)));}
       finally{runAI.disabled=false;runAI.textContent=en?"Generate with AI":"ساخت سؤال با هوش مصنوعی";}
     });
+    runAI.hidden=true;setMode("normal");
     quiz.id="study-quiz-maker";quiz.append(modeRow,modeHint,source,run,runAI,output);container.append(quiz);
     
   } else if(page==="goals"){
