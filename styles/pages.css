@@ -599,3 +599,9 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .life-donut-legend{display:grid;gap:8px;flex:1;min-width:160px}.life-legend-row{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary)}.life-legend-swatch{width:9px;height:9px;border-radius:50%}
 .life-dashboard-actions{display:flex;flex-wrap:wrap;gap:8px}.study-quiz-actions{display:flex;margin-top:10px}.study-quiz-results{display:grid;gap:8px;margin-top:14px}.study-quiz-question{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-secondary)}.study-quiz-question summary{cursor:pointer;font-weight:600}.study-quiz-answer{margin-top:9px;color:var(--text-secondary);white-space:pre-wrap}
 @media(max-width:520px){.life-donut-wrap{justify-content:center}.life-donut{width:125px;flex-basis:125px}.life-donut-legend{min-width:100%}}
+
+.focus-phase-label{text-align:center;color:var(--pink);font-weight:700;margin:8px 0}
+.focus-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.focus-settings-grid .form-field{min-width:0}
+.focus-break-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+@media(max-width:520px){.focus-settings-grid{grid-template-columns:1fr}}
