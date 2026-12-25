@@ -454,6 +454,47 @@ function extractRuleBasedQuestions(source,en=false){
     if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What does “"+term+"” mean?":"«"+term+"» چیست؟",def);add(en?"Complete: "+term+" means _____.":"جای خالی: «"+term+" یعنی _____»",def)}}
   }return out.slice(0,30);
 }
+function openStudyQuiz(sourceQuestions,sourceText,en=false){
+  const root=document.getElementById("modal-container");if(!root)return;
+  const answers=[...new Set(sourceQuestions.map(x=>String(x.a||"").trim()).filter(Boolean))];
+  const sourceParts=String(sourceText||"").replace(/\r/g,"").split(/[\n.!؟?؛]+/).map(x=>x.trim()).filter(x=>x.length>5);
+  const questions=sourceQuestions.filter((x,i)=>sourceQuestions.findIndex(y=>y.q===x.q)===i).map(item=>{
+    const pool=[...answers,...sourceParts].filter((value,i,array)=>value&&value!==item.a&&array.indexOf(value)===i);
+    if(pool.length<3)return null;
+    const options=[item.a,...pool.slice(0,3)].map((label,i)=>({label,correct:i===0}));
+    for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
+    return {q:item.q,options};
+  }).filter(Boolean);
+  if(!questions.length){showToast(en?"Not enough distinct answer choices were found. Add more notes.":"برای ساخت چهار گزینه، متن جزوه باید چند عبارت متفاوت داشته باشد. کمی متن بیشتر وارد کن.","warning");return;}
+  let current=0,score=0,answered=false;
+  const overlay=$("div","planner-modal-backdrop study-quiz-backdrop"),dialog=$("section","planner-modal study-quiz-dialog");
+  dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","study-quiz-title");
+  const close=()=>root.replaceChildren();
+  function paint(){
+    answered=false;dialog.replaceChildren();
+    const header=$("div","study-quiz-modal-header"),progress=$("span","study-quiz-progress",(en?"Question ":"سؤال ")+(current+1)+" / "+questions.length);
+    header.append(progress,button("×","planner-modal-close",close));
+    const title=$("h2","study-quiz-modal-title",questions[current].q);title.id="study-quiz-title";
+    const instruction=$("p","study-quiz-instruction",en?"Choose one card. All four cards will reveal their result.":"یکی از کارت‌ها را انتخاب کن؛ بعد هر چهار کارت برمی‌گردند و نتیجه مشخص می‌شود.");
+    const grid=$("div","study-quiz-card-grid"),feedback=$("div","study-quiz-feedback");
+    const next=button(current===questions.length-1?(en?"See results":"دیدن نتیجه"):(en?"Next question":"سؤال بعدی"),"btn-primary study-quiz-next",()=>{if(!answered)return;if(current<questions.length-1){current++;paint();}else paintResult();});
+    next.disabled=true;
+    questions[current].options.forEach((option,index)=>{
+      const cardButton=button("","study-quiz-flip-card",()=>{
+        if(answered)return;answered=true;if(option.correct)score++;
+        [...grid.children].forEach((node,i)=>{const data=questions[current].options[i];node.classList.add("is-flipped",data.correct?"is-correct":"is-wrong");node.querySelector(".study-quiz-card-back").textContent=data.correct?(en?"Correct answer":"پاسخ درست"):(en?"Not the correct answer":"این گزینه درست نیست");if(i===index)node.classList.add("is-selected");});
+        feedback.className="study-quiz-feedback "+(option.correct?"is-correct":"is-wrong");
+        feedback.textContent=option.correct?(en?"Well done! You chose the correct answer.":"آفرین! گزینه‌ی درستی رو انتخاب کردی."):(en?"Not quite. The correct card is highlighted.":"این گزینه درست نبود؛ کارت پاسخ درست مشخص شده.");next.disabled=false;
+      });
+      const front=$("span","study-quiz-card-front"),back=$("span","study-quiz-card-back");
+      front.append($("small","study-quiz-card-label",(en?"OPTION ":"گزینه‌ی ")+String(index+1)),$("strong","",option.label));back.textContent=en?"Reveal":"بعد از انتخاب مشخص می‌شود";
+      cardButton.append(front,back);cardButton.setAttribute("aria-label",(en?"Option ":"گزینه‌ی ")+(index+1));grid.append(cardButton);
+    });
+    dialog.append(header,title,instruction,grid,feedback,next);
+  }
+  function paintResult(){dialog.replaceChildren();const result=$("div","study-quiz-final");result.append($("div","study-quiz-result-icon","✓"),$("h2","",en?"Quiz completed":"آزمون تمام شد"),$("p","",en?("Your score: "+score+" out of "+questions.length):("امتیازت: "+score+" از "+questions.length)));const actions=$("div","planner-modal-actions");actions.append(button(en?"Try again":"دوباره آزمون بده","btn-primary",()=>{current=0;score=0;paint();}),button(en?"Close":"بستن","btn-secondary",close));result.append(actions);dialog.append(result);}
+  paint();overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)close();});root.replaceChildren(overlay);
+}
 function renderCollection(container,page){
   const en=getLanguage()==="en",state=getState(),collection=COLLECTIONS[page]||"notes";
   let items=(state[collection]||[]).slice().sort((a,b)=>(b.date||b.createdAt||"").localeCompare(a.date||a.createdAt||""));
@@ -515,7 +556,7 @@ function renderCollection(container,page){
     const quiz=card(en?"Experimental quiz maker":"آزمون‌ساز آزمایشی",null,"study-quiz-notice");
     quiz.append($("p","settings-hint",en?"Notice: Not connected to AI. Questions are extracted by simple text rules and may be inaccurate; please review them.":"توجه: این آزمون‌ساز به هوش مصنوعی متصل نیست؛ سؤال‌ها با قواعد ساده از متن استخراج می‌شوند و ممکن است دقیق نباشند. لطفاً آن‌ها را بررسی کن."));
     const source=$("textarea","form-control");source.rows=7;source.placeholder=en?"Paste your notes here…":"متن جزوه‌ات را اینجا وارد کن…";
-    const run=button(en?"Extract questions":"استخراج سؤال‌ها","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en),out=$("div","study-quiz-results");if(!qs.length)out.append(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));qs.forEach((x,i)=>{const d=$("details","study-quiz-question");d.append($("summary","",(i+1)+". "+x.q),$("p","study-quiz-answer",x.a));out.append(d)});quiz.querySelector(".study-quiz-results")?.remove();quiz.append(out)});
+    const run=button(en?"Start interactive quiz":"شروع آزمون چهارگزینه‌ای","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){const out=quiz.querySelector(".study-quiz-results")||$("div","study-quiz-results");out.replaceChildren(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));if(!out.isConnected)quiz.append(out);return;}openStudyQuiz(qs,source.value,en);});
     const qa=$("div","study-quiz-actions");qa.append(run);quiz.id="study-quiz-maker";quiz.append(source,qa);container.append(quiz);
     
   } else if(page==="goals"){
