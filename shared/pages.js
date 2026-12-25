@@ -1322,102 +1322,99 @@ async function checkDailyAIReview(){
     window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
   }catch(error){console.warn("Daily AI review was not generated:",error);}
 }
+const AI_CHAT_STORAGE_KEY="my-planner-ai-conversations-v1";
+const AI_ASSISTANTS=[
+  {id:"friendly",fa:"گفت‌وگوی دوستانه",en:"Friendly chat",instruction:"Act as a friendly, respectful everyday conversation assistant. Be warm, clear, and age-appropriate."},
+  {id:"planning",fa:"برنامه‌ریزی",en:"Planning",instruction:"Act as a practical planning assistant. Suggest realistic priorities and lighter plans on busy days. Never change schedules or tasks; ask for approval."},
+  {id:"study",fa:"کمک‌درسی و مطالعه",en:"Study help",instruction:"Act as a patient study tutor. Explain concepts step by step, ask learning questions, and do not invent facts."},
+  {id:"writer",fa:"نویسنده",en:"Writer",instruction:"Act as a writing assistant. Help draft, edit, summarize, and adjust tone while preserving the user's intent."},
+  {id:"analyst",fa:"تحلیلگر",en:"Analyst",instruction:"Act as a careful progress analyst. Use only provided data, explain uncertainty, and never judge the user's worth."}
+];
+function readAIConversations(){
+  try{const value=JSON.parse(localStorage.getItem(AI_CHAT_STORAGE_KEY)||"{}");return value&&typeof value==="object"?value:{};}catch{return {};}
+}
+function saveAIConversations(value){try{localStorage.setItem(AI_CHAT_STORAGE_KEY,JSON.stringify(value));return true;}catch{return false;}}
 function renderAIPlanner(container){
-  const en=getLanguage()==="en",state=getState();
-  const contextPage=sessionStorage.getItem("my-planner-ai-context")||"home";
-  const collection=COLLECTIONS[contextPage]||"tasks";
-  const items=state[collection]||[];
-  const pending=(state.tasks||[]).filter(task=>task.status!=="completed");
-  const completed=(state.tasks||[]).filter(task=>task.status==="completed");
-  const contextNames=PAGE_TITLES_EN[contextPage]||contextPage;
-  const endpoint="https://my-planner-ai.panisahajizadeh.workers.dev/api/chat";
-  const history=[];
-  container.append(pageHeading("ai-planner",en?"Your My Planner AI assistant.":"دستیار هوشمند My Planner"));
-  const status=card(en?"Workers AI connection":"اتصال Workers AI",null,"insight-card");
-  status.append($("p","insight-copy",en?"AI replies use your signed-in account. Planner information is shared only when the matching section permission is enabled in Settings.":"پاسخ‌های AI با حساب واردشده دریافت می‌شوند. اطلاعات برنامه فقط وقتی ارسال می‌شود که مجوز همان بخش را در تنظیمات فعال کرده باشی."));
-  const identity=getIdentity();
-  const signedIn=identity?.type==="account"&&Boolean(account);
-  if(!signedIn){
-    status.append($("p","settings-hint",en?"Sign in with your email account to use the AI assistant. Guest sessions are not sent to the AI service.":"برای استفاده از دستیار هوشمند، ابتدا با حساب ایمیلی وارد شو. نشست مهمان به سرویس AI فرستاده نمی‌شود."));
-    status.append(button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-primary",()=>navigateTo("register")));
-    container.append(status);
-    return;
-  }
-  const sectionAccess=buildSectionAIContext(contextPage,state);
-  const contextAllowed=Boolean(state.settings?.aiEnabled&&sectionAccess.key&&state.settings[sectionAccess.key]);
-  const contextSummary=()=>{
-    const tasks=state.tasks||[];
-    const focus=state.focusSessions||[];
-    const study=state.studySessions||[];
-    const minutes=focus.reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    const studyMinutes=study.reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    return {
-      selectedSection:contextNames,
-      selectedSectionSavedItems:items.length,
-      openTasks:pending.length,
-      completedTasks:completed.length,
-      totalTasks:tasks.length,
-      recordedFocusMinutes:minutes,
-      recordedStudyMinutes:studyMinutes,
-      activeGoals:(state.goals||[]).filter(x=>x.status!=="completed").length,
-      completedGoals:(state.goals||[]).filter(x=>x.status==="completed").length
-    };
-  };
+  const en=getLanguage()==="en",state=getState(),endpoint="https://my-planner-ai.panisahajizadeh.workers.dev/api/chat";
+  container.append(pageHeading("ai-planner",en?"Your My Planner AI assistants":"دستیارهای هوشمند My Planner"));
+  const status=card(en?"AI connection":"اتصال هوش مصنوعی",null,"insight-card");
+  status.append($("p","insight-copy",en?"Use the five independent assistants below. Conversation history is stored only in this browser. Section access is managed in Settings.":"از پنج دستیار مستقل زیر استفاده کن. تاریخچه گفت‌وگوها فقط در همین مرورگر ذخیره می‌شود و مجوز دسترسی به بخش‌ها از تنظیمات کنترل می‌شود."));
+  const identity=getIdentity(),signedIn=identity?.type==="account"&&Boolean(account);
+  if(!signedIn){status.append($("p","settings-hint",en?"Sign in with your email account to use AI.":"برای استفاده از هوش مصنوعی ابتدا با حساب ایمیلی وارد شو."),button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-primary",()=>navigateTo("register")));container.append(status);return;}
+  if(!state.settings?.aiEnabled){status.append($("p","settings-hint",en?"Enable AI assistant features in Settings to continue.":"برای استفاده از دستیارها، قابلیت دستیار هوشمند را در تنظیمات فعال کن."),button(en?"Open Settings":"رفتن به تنظیمات","btn-secondary",()=>navigateTo("settings")));container.append(status);return;}
+  const stored=readAIConversations();
+  AI_ASSISTANTS.forEach(item=>{if(!Array.isArray(stored[item.id]))stored[item.id]=[];});
+  let activeMode="friendly",currentId=null,showHistory=false;
+  const modeBar=$("div","ai-assistant-modebar");
+  const historyPanel=card(en?"Previous conversations":"گفت‌وگوهای قبلی",null,"ai-history-panel");
   const chat=card(en?"Conversation":"گفت‌وگو",null,"settings-panel");
-  const transcript=$("div","ai-chat-transcript");
-  transcript.setAttribute("aria-live","polite");
-  const addMessage=(role,content)=>{
-    const row=$("div",role==="user"?"ai-message ai-message-user":"ai-message ai-message-assistant");
-    row.style.cssText="padding:12px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:95%;"+(role==="user"?"margin-inline-start:auto;background:var(--accent-soft,rgba(100,130,220,.16));":"margin-inline-end:auto;background:var(--surface-2,rgba(128,128,128,.10));");
-    row.textContent=content;
-    transcript.append(row);
-    transcript.scrollTop=transcript.scrollHeight;
-  };
-  addMessage("assistant",en?"Hello! I can help you plan, study, break tasks into steps, and review your progress. I will only receive planner summaries when you explicitly allow it.":"سلام! می‌توانم برای برنامه‌ریزی، مطالعه، خردکردن کارها و مرور پیشرفت کمکت کنم. خلاصهٔ اطلاعات برنامه فقط وقتی ارسال می‌شود که خودت اجازه بدهی.");
-  const form=$("form","inline-form");
-  const prompt=$("textarea","form-control");
-  prompt.rows=3;
-  prompt.maxLength=3000;
-  prompt.placeholder=en?"Write your question…":"سؤالت را اینجا بنویس…";
-  prompt.required=true;
+  const chatTitle=$("h3","ai-chat-title");
+  const transcript=$("div","ai-chat-transcript");transcript.setAttribute("aria-live","polite");
+  const form=$("form","inline-form"),prompt=$("textarea","form-control");prompt.rows=3;prompt.maxLength=3000;prompt.placeholder=en?"Write your message…":"پیامت را بنویس…";prompt.required=true;
   const send=submitButton(en?"Send":"ارسال","btn-primary");
-  const note=$("p","settings-hint",en?"AI can make mistakes. Planner context is controlled in Settings and is sent only with the matching permission.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. دسترسی به اطلاعات برنامه از تنظیمات کنترل می‌شود و فقط با مجوز همان بخش ارسال خواهد شد.");
+  const note=$("p","settings-hint",en?"AI may make mistakes. Your chats stay on this device and are not synced to other devices.":"پاسخ‌های AI ممکن است اشتباه باشند. گفت‌وگوها فقط روی همین دستگاه ذخیره می‌شوند و بین دستگاه‌ها همگام‌سازی نمی‌شوند.");
   form.append(field(en?"Your message":"پیامت",prompt),send);
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const message=prompt.value.trim();
-    if(!message)return;
-    prompt.value="";
-    addMessage("user",message);
-    history.push({role:"user",content:message});
-    if(history.length>10)history.splice(0,2);
-    send.disabled=true;
-    send.textContent=en?"Thinking…":"در حال پاسخ‌گویی…";
-    try{
-      const token=await account.createJWT();
-      if(!token?.jwt)throw new Error("Could not create a secure account token.");
-      const payload={messages:history,includeContext:contextAllowed,context:contextAllowed?sectionAccess.context:null,language:en?"en":"fa"};
-      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify(payload)});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
-      const answer=String(result.reply||"").trim();
-      if(!answer)throw new Error(en?"The AI returned an empty response.":"پاسخ دریافتی خالی بود.");
-      history.push({role:"assistant",content:answer});
-      addMessage("assistant",answer);
-    }catch(error){
-      history.pop();
-      addMessage("assistant",(en?"Connection error: ":"خطا در اتصال: ")+String(error?.message||error));
-    }finally{
-      send.disabled=false;
-      send.textContent=en?"Send":"ارسال";
-      prompt.focus();
-    }
+  const newButton=button(en?"New conversation":"گفت‌وگوی جدید","btn-secondary",()=>createConversation());
+  const historyButton=button(en?"Previous conversations":"گفت‌وگوهای قبلی","btn-secondary",()=>{showHistory=!showHistory;renderHistory();});
+  const toolbar=$("div","ai-assistant-toolbar");toolbar.append(newButton,historyButton);
+  function currentAssistant(){return AI_ASSISTANTS.find(x=>x.id===activeMode)||AI_ASSISTANTS[0];}
+  function currentConversation(){return stored[activeMode].find(x=>x.id===currentId)||null;}
+  function persist(){saveAIConversations(stored);}
+  function createConversation(){
+    const conversation={id:crypto.randomUUID(),title:en?"New conversation":"گفت‌وگوی جدید",messages:[],updatedAt:new Date().toISOString()};
+    stored[activeMode].unshift(conversation);currentId=conversation.id;persist();renderChat();renderHistory();
+  }
+  function ensureConversation(){if(!currentConversation())createConversation();}
+  function renderHistory(){
+    historyPanel.replaceChildren($("h3","",en?"Previous conversations":"گفت‌وگوهای قبلی"));
+    historyPanel.hidden=!showHistory;
+    const entries=stored[activeMode];
+    if(!entries.length){historyPanel.append(empty(en?"No conversations yet.":"هنوز گفت‌وگویی ثبت نشده است."));return;}
+    entries.forEach(conversation=>{
+      const row=$("div","ai-history-row"),open=button(conversation.title|| (en?"Untitled":"بدون عنوان"),"btn-secondary",()=>{currentId=conversation.id;showHistory=false;renderChat();renderHistory();});
+      const rename=iconButton("pencil",en?"Rename":"تغییر نام",()=>{const next=window.prompt(en?"Conversation name":"نام گفت‌وگو",conversation.title||"");if(next&&next.trim()){conversation.title=next.trim().slice(0,70);persist();renderHistory();renderChat();}});
+      const remove=iconButton("trash-2",en?"Delete":"حذف",()=>{if(!window.confirm(en?"Delete this conversation?":"این گفت‌وگو حذف شود؟"))return;stored[activeMode]=stored[activeMode].filter(x=>x.id!==conversation.id);if(currentId===conversation.id)currentId=null;persist();if(!currentConversation())createConversation();renderHistory();});
+      row.append(open,rename,remove);historyPanel.append(row);
+    });
+  }
+  function renderChat(){
+    ensureConversation();const conversation=currentConversation();chatTitle.textContent=conversation.title;transcript.replaceChildren();
+    if(!conversation.messages.length){const welcome=en?"Hello! Choose a task and I’ll help you with it.":"سلام! موضوعت را بگو تا در همین زمینه کمکت کنم.";const bubble=$("div","ai-message ai-message-assistant",welcome);transcript.append(bubble);}
+    conversation.messages.forEach(message=>{const bubble=$("div",message.role==="user"?"ai-message ai-message-user":"ai-message ai-message-assistant",message.content);bubble.style.whiteSpace="pre-wrap";transcript.append(bubble);});
+    transcript.scrollTop=transcript.scrollHeight;
+  }
+  function selectMode(mode){
+    activeMode=mode;currentId=stored[mode][0]?.id||null;
+    modeBar.querySelectorAll("button").forEach(buttonNode=>buttonNode.classList.toggle("is-active",buttonNode.dataset.mode===mode));
+    renderChat();renderHistory();
+  }
+  AI_ASSISTANTS.forEach(assistant=>{
+    const control=button(en?assistant.en:assistant.fa,"btn-secondary",()=>selectMode(assistant.id));
+    control.dataset.mode=assistant.id;modeBar.append(control);
   });
-  chat.append(transcript,form,note);
-  const summary=card(en?"Current section":"بخش انتخاب‌شده",null,"settings-panel");
-  summary.append($("p","settings-hint",en?contextNames+": "+items.length+" saved items. "+pending.length+" open tasks.":"بخش "+contextNames+" شامل "+items.length+" مورد ثبت‌شده و "+pending.length+" وظیفهٔ باز است."));
-  summary.append(button(en?"Back to this section":"بازگشت به همین بخش","btn-secondary",()=>navigateTo(contextPage)));
-  container.append(status,chat,summary);
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();const message=prompt.value.trim();if(!message)return;
+    ensureConversation();const conversation=currentConversation();prompt.value="";
+    const assistant=currentAssistant(),userMessage={role:"user",content:assistant.instruction+"\n\n"+message};
+    conversation.messages.push(userMessage);if(conversation.messages.length>10)conversation.messages.splice(0,2);
+    conversation.updatedAt=new Date().toISOString();persist();renderChat();
+    send.disabled=true;send.textContent=en?"Thinking…":"در حال پاسخ‌گویی…";
+    try{
+      const section={planning:"tasks",study:"study",analyst:"statistics",writer:"notes"}[activeMode];
+      const access=section?buildSectionAIContext(section,getState()):{key:null,context:null};
+      const latest=getState().settings||{},includeContext=Boolean(access.key&&latest[access.key]);
+      const token=await account.createJWT();if(!token?.jwt)throw new Error("Could not create a secure account token.");
+      const messages=conversation.messages.slice(-10).map(item=>({role:item.role,content:item.content}));
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify({messages,includeContext,context:includeContext?access.context:null,language:en?"en":"fa"})});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
+      const answer=String(result.reply||"").trim();if(!answer)throw new Error(en?"The AI returned an empty response.":"پاسخ هوش مصنوعی خالی بود.");
+      conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=new Date().toISOString();persist();renderChat();renderHistory();
+    }catch(error){conversation.messages.pop();persist();renderChat();const bubble=$("div","ai-message ai-message-assistant",(en?"Connection error: ":"خطا در اتصال: ")+String(error?.message||error));bubble.style.whiteSpace="pre-wrap";transcript.append(bubble);}
+    finally{send.disabled=false;send.textContent=en?"Send":"ارسال";prompt.focus();}
+  });
+  chat.append(chatTitle,transcript,form,note);
+  container.append(status,modeBar,toolbar,historyPanel,chat);
+  selectMode(activeMode);
 }
 function renderStatistics(container){
   const en=getLanguage()==="en",state=getState(),today=new Date();
