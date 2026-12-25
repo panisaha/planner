@@ -77,11 +77,9 @@ const SearchManager = {
       if (!Array.isArray(items)) continue;
 
       for (const item of items) {
-        const searchableText = this.normalize(
-          this.getSearchableText(item)
-        );
-
-        if (!searchableText.includes(term)) continue;
+        const searchableText = this.normalize(this.getSearchableText(item));
+        const terms = term.split(/\\s+/).filter(Boolean);
+        if (!terms.every(part => searchableText.includes(part))) continue;
 
         results.push({
           id: item.id,
