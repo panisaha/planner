@@ -1342,27 +1342,14 @@ function renderSupport(container){
   const panel=card("ارسال پیام",null,"editor-card"),form=$("form","support-form");
   const type=$("select","form-control");
   [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
-  const contactMethod=$("select","form-control");
-  [["","روش دریافت پاسخ را انتخاب کن"],["eitaa","پاسخ در ایتا"],["email","پاسخ از طریق ایمیل"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;contactMethod.append(o);});
-  contactMethod.required=true;contactMethod.name="reply_method";
-  const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا";eitaa.name="eitaa_id";eitaa.required=false;eitaa.disabled=true;
-  const email=$("input","form-control");email.type="email";email.placeholder="آدرس ایمیل";email.name="email";email.required=false;email.disabled=true;
-  const eitaaField=field("شناسه ایتا",eitaa),emailField=field("ایمیل",email);
-  eitaaField.hidden=true;emailField.hidden=true;
-  const updateContactFields=()=>{
-    const useEitaa=contactMethod.value==="eitaa",useEmail=contactMethod.value==="email";
-    eitaaField.hidden=!useEitaa;emailField.hidden=!useEmail;
-    eitaa.disabled=!useEitaa;eitaa.required=useEitaa;
-    email.disabled=!useEmail;email.required=useEmail;
-  };
-  contactMethod.addEventListener("change",updateContactFields);
+  const email=$("input","form-control");email.type="email";email.placeholder="آدرس ایمیل";email.name="email";email.required=true;
+  const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری)";eitaa.name="eitaa_id";eitaa.required=false;
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
   type.name="request_type";
-  message.name="message";
   const subject=$("input","");subject.type="hidden";subject.name="_subject";subject.value="My Planner Support Request";
   const honeypot=$("input","");honeypot.type="text";honeypot.name="_gotcha";honeypot.tabIndex=-1;honeypot.autocomplete="off";honeypot.setAttribute("aria-hidden","true");honeypot.style.display="none";
   const submit=submitButton("ثبت درخواست","btn-primary");
-  form.append(subject,honeypot,field("نوع درخواست",type),field("روش پاسخ‌گویی",contactMethod),eitaaField,emailField,field("متن پیام",message),submit);
+  form.append(subject,honeypot,field("نوع درخواست",type),field("ایمیل (اجباری)",email),field("شناسه ایتا (اختیاری)",eitaa),field("متن پیام",message),submit);
   form.addEventListener("submit",async e=>{
     e.preventDefault();
     if(!form.reportValidity())return;
@@ -1378,7 +1365,6 @@ function renderSupport(container){
         throw new Error(detail||"ارسال درخواست انجام نشد؛ دوباره تلاش کن.");
       }
       form.reset();
-      updateContactFields();
       showToast("درخواستت با موفقیت برای پشتیبانی ارسال شد.","success");
     }catch(error){
       showToast(error?.message||"ارتباط با سرویس ارسال پیام برقرار نشد؛ دوباره تلاش کن.","error");
