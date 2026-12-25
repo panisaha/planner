@@ -1274,7 +1274,9 @@ function buildSectionAIContext(page,state){
   return {key,context};
 }
 function createSectionAISuggestion(page){
-  const en=getLanguage()==="en",panel=card(en?"AI suggestion for this section":"پیشنهاد هوشمند این تب",null,"ai-context-card ai-inline-suggestion");
+  const en=getLanguage()==="en",settings=getState().settings||{};
+  if(settings.showAIInTabs===false)return null;
+  const panel=card(en?"AI suggestion for this section":"پیشنهاد هوشمند این تب",null,"ai-context-card ai-inline-suggestion");
   const copy=$("p","settings-hint",en?"Ask the assistant for one practical suggestion based on this section.":"از دستیار بخواه یک پیشنهاد کاربردی متناسب با این بخش ارائه کند.");
   const result=$("p","ai-suggestion-result");
   const action=button(en?"Get a suggestion":"دریافت پیشنهاد","btn-secondary",async()=>{
