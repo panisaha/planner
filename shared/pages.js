@@ -954,7 +954,7 @@ function renderFocus(container){
   focusSelect.addEventListener("change",()=>{updateSettings({focusDuration:Number(focusSelect.value)});if(phase==="focus"&&!timer){remaining=selectedDuration("focus")*60;paint()}});
   shortSelect.addEventListener("change",()=>updateSettings({shortBreakDuration:Number(shortSelect.value)}));
   longSelect.addEventListener("change",()=>updateSettings({longBreakDuration:Number(longSelect.value)}));
-  controls.append(start,reset);panel.append(phaseLabel,display,settingsGrid,controls,breakControls,$("p","muted-copy",en?"Completed focus sessions: ":"جلسه‌های تمرکز تکمیل‌شده: ")+document.createTextNode(String(savedSessions)));
+  controls.append(start,reset);const sessionInfo=$("p","muted-copy",(en?"Completed focus sessions: ":"جلسه‌های تمرکز تکمیل‌شده: ")+savedSessions);panel.append(phaseLabel,display,settingsGrid,controls,breakControls,sessionInfo);
   container.append(panel);paint();
 }
 
