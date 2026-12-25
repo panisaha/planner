@@ -599,11 +599,9 @@ function renderCollection(container,page){
       if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI question generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
       runAI.disabled=true;runAI.textContent=en?"Generating…":"در حال طراحی سؤال‌ها…";output.replaceChildren();
       try{
-        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 varied questions from the study text. Return ONLY a valid JSON array, no markdown, with objects containing string keys q and a. Example: [{\\"q\\":\\"Question?\\",\\"a\\":\\"Answer\\"}]. Answers must be supported by the text.\\n\\n":"از متن درس ۸ سؤال متنوع طراحی کن. فقط یک آرایه JSON معتبر و بدون توضیح اضافه برگردان؛ هر عضو دقیقاً دو کلید رشته‌ای q و a داشته باشد. نمونه: [{\\"q\\":\\"سؤال؟\\",\\"a\\":\\"پاسخ\\"}]. پاسخ‌ها باید مستقیماً از متن پشتیبانی شوند.\\n\\n")+text.slice(0,2600)}],en);
-        let parsed=null;try{const cleaned=answer.replace(/^\\s*```(?:json)?/i,"").replace(/```\\s*$/,"").trim();const first=cleaned.indexOf("[");const last=cleaned.lastIndexOf("]");if(first>=0&&last>first)parsed=JSON.parse(cleaned.slice(first,last+1));}catch{}
-        const questions=Array.isArray(parsed)?parsed.filter(item=>item&&typeof item.q==="string"&&typeof item.a==="string").slice(0,8):[];
-        if(!questions.length)throw new Error(en?"The AI response could not be formatted as quiz questions. Try again.":"پاسخ AI به قالب سؤال و جواب تبدیل نشد؛ دوباره امتحان کن.");
-        openStudyQuiz(questions,text,en);
+        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 varied questions from this study text. Return a numbered list. Include a short answer after each question. Use only facts from the text.\n\n":"از متن درس ۸ سؤال متنوع طراحی کن. خروجی را به‌صورت فهرست شماره‌دار بنویس و پس از هر سؤال پاسخ کوتاهی بده. فقط از اطلاعات همین متن استفاده کن.\n\n")+text.slice(0,2600)}],en);
+        const result=card(en?"AI-generated questions":"سؤال‌های طراحی‌شده با هوش مصنوعی",null,"study-quiz-results");
+        result.append($("p","record-description",answer));output.replaceChildren(result);
       }
       catch(error){output.replaceChildren(empty((en?"Could not generate questions: ":"ساخت سؤال ناموفق بود: ")+String(error?.message||error)));}
       finally{runAI.disabled=false;runAI.textContent=en?"Generate with AI":"ساخت سؤال با هوش مصنوعی";}
