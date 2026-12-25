@@ -1290,6 +1290,37 @@ function createSectionAISuggestion(page){
   });
   panel.append(copy,action,result);return panel;
 }
+const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
+function getStoredDailyReview(){
+  try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===new Date().toISOString().slice(0,10)?item:null;}catch{return null;}
+}
+function renderDailyReviewCard(){
+  const item=getStoredDailyReview();if(!item)return null;
+  const en=getLanguage()==="en",panel=card(en?"Your daily AI review":"ارزیابی روزانه هوشمند",null,"ai-daily-review-card");
+  panel.append($("p","ai-suggestion-result",item.text||""));
+  panel.append(button(en?"Dismiss":"بستن","btn-quiet",()=>{try{localStorage.removeItem(DAILY_AI_REVIEW_KEY);}catch{}renderPage(activePage);}));
+  return panel;
+}
+async function checkDailyAIReview(){
+  const settings=getState().settings||{},now=new Date(),date=now.toISOString().slice(0,10),time=settings.dailyReviewTime||"20:00";
+  if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!settings.aiPermissionStatistics)return;
+  if(now.toTimeString().slice(0,5)<time)return;
+  let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
+  if(previous?.date===date||getIdentity()?.type!=="account"||!account)return;
+  try{
+    const state=getState(),tasks=state.tasks||[],goals=state.goals||[],habits=state.habits||[];
+    const focusMinutes=(state.focusSessions||[]).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+    const studyMinutes=(state.studySessions||[]).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+    const metrics={date,taskCount:tasks.length,completedTasks:tasks.filter(x=>x.status==="completed").length,openTasks:tasks.filter(x=>x.status!=="completed").length,activeGoals:goals.filter(x=>x.status!=="completed").length,habitCount:habits.length,focusMinutes,studyMinutes,selfRating:settings.dailySelfScore??null};
+    const text=await requestPlannerAI([{role:"user",content:"ارزیابی روزانه‌ای کوتاه، مهربانانه و واقع‌بینانه بر اساس این آمار ارائه کن. از قضاوت درباره ارزش شخصی پرهیز کن، موفقیت‌های کوچک را ببین، اگر داده کافی نیست صادقانه بگو، و فقط یک پیشنهاد عملی برای فردا بده. هیچ وظیفه یا هدفی را تغییر نده. داده‌ها: "+JSON.stringify(metrics)}],false);
+    const review={date,text,createdAt:new Date().toISOString()};
+    localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
+    if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+      try{new Notification("ارزیابی روزانه My Planner",{body:text.slice(0,150),tag:"my-planner-daily-review"});}catch{}
+    }
+    window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
+  }catch(error){console.warn("Daily AI review was not generated:",error);}
+}
 function renderAIPlanner(container){
   const en=getLanguage()==="en",state=getState();
   const contextPage=sessionStorage.getItem("my-planner-ai-context")||"home";
@@ -1684,6 +1715,8 @@ function renderPage(page="home"){
     const suggestion=createSectionAISuggestion(page);
     if(suggestion)container.append(suggestion);
   }
+  const dailyReviewCard=renderDailyReviewCard();
+  if(dailyReviewCard)container.append(dailyReviewCard);
   enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
@@ -1771,6 +1804,12 @@ function initPages(){
   window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));
   window.addEventListener("planner:searchopen",openSearch);
+  window.addEventListener("planner:dailyreviewready",()=>renderPage(activePage));
+  if(!window.__myPlannerDailyReviewTimer){
+    window.__myPlannerDailyReviewTimer=setInterval(checkDailyAIReview,60000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkDailyAIReview();});
+  }
   renderPage("home");
+  checkDailyAIReview();
 }
 export { initPages, renderPage };
