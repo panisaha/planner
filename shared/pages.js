@@ -98,9 +98,9 @@ Object.assign(EN_TEXT, {
 "گفت‌وگوی دوستانه":"Friendly chat","برنامه‌ریزی":"Planning","کمک‌درسی و مطالعه":"Study help","نویسنده":"Writer","تحلیلگر":"Analyst",
 "گفت‌وگوهای قبلی":"Previous conversations","گفت‌وگوی جدید":"New conversation","گفت‌وگو":"Conversation","اتصال هوش مصنوعی":"AI connection",
 "پیامت را بنوی…":"Write your message…","پیامت":"Your message","هنوز گفت‌وگویی ثبت نشده است.":"No conversations yet.",
-"آزمون از متن درس":"Quiz from your study text","سؤال‌سازی عادی":"Regular questions","سؤال‌سازی با هوش مصنوعی":"AI question generation",
+"آزمون از متن درس":"Quiz from your study text","سؤال‌سازی عادی":"Regular questions","فلش‌کارت‌سازی با هوش مصنوعی":"AI flashcard generation",
 "در حالت عادی سؤال‌ها با قواعد معمولی از متن استخراج می‌شوند؛ در حالت AI، متن تحلیل می‌شود و سؤال‌های متنوع‌تری طراحی می‌شوند.":"Regular mode extracts questions locally. AI mode analyzes the text and creates more varied questions.",
-"متن درس یا جزوه‌ات را اینجا وارد کن…":"Paste your study text here…","ساخت آزمون عادی":"Create regular quiz","ساخت سؤال با هوش مصنوعی":"Generate with AI",
+"متن درس یا جزوه‌ات را اینجا وارد کن…":"Paste your study text here…","ساخت آزمون عادی":"Create regular quiz","ساخت فلش‌کارت با هوش مصنوعی":"Generate flashcards with AI",
 "پیشنهاد هوشمند این تب":"AI suggestion for this section","دریافت پیشنهاد":"Get a suggestion","در حال بررسی…":"Thinking…",
 "ارزیابی روزانه هوشمند":"Daily AI review","بستن":"Dismiss"
 });
@@ -646,7 +646,7 @@ function renderCollection(container,page){
     const quiz=card(en?"Quiz from your study text":"آزمون از متن درس",null,"study-quiz-notice");
     const modeRow=$("div","study-quiz-actions");
     const normalMode=button(en?"Regular questions":"سؤال‌سازی عادی","btn-primary",()=>setMode("normal"));
-    const aiMode=button(en?"AI question generation":"سؤال‌سازی با هوش مصنوعی","btn-secondary",()=>setMode("ai"));
+    const aiMode=button(en?"AI flashcard generation":"فلش‌کارت‌سازی با هوش مصنوعی","btn-secondary",()=>setMode("ai"));
     modeRow.append(normalMode,aiMode);
     const modeHint=$("p","settings-hint",en?"Regular mode extracts direct questions from the text. AI mode analyzes the text and creates varied questions.":"در حالت عادی سؤال‌ها با قواعد معمولی از متن استخراج می‌شوند؛ در حالت AI، متن تحلیل می‌شود و سؤال‌های متنوع‌تری طراحی می‌شوند.");
     const source=$("textarea","form-control");source.rows=7;source.maxLength=12000;source.placeholder=en?"Paste your study text here…":"متن درس یا جزوه‌ات را اینجا وارد کن…";
@@ -654,11 +654,11 @@ function renderCollection(container,page){
     let selectedMode="normal";
     function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");if(run)run.hidden=mode!=="normal";if(runAI)runAI.hidden=mode!=="ai";modeHint.textContent=mode==="ai"?(en?"AI will analyze your text and draft questions. Study-content access must be enabled in Settings.":"هوش مصنوعی متن را تحلیل می‌کند و سؤال می‌سازد. برای ارسال متن درس باید مجوز آن را در تنظیمات فعال کنی."):(en?"Questions are extracted locally without sending your text to AI.":"سؤال‌ها به‌صورت محلی و بدون ارسال متن به هوش مصنوعی استخراج می‌شوند.");}
     const run=button(en?"Create regular quiz":"ساخت آزمون عادی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));return;}openStudyQuiz(qs,source.value,en);});
-    const runAI=button(en?"Generate with AI":"ساخت سؤال با هوش مصنوعی","btn-secondary",async()=>{
+    const runAI=button(en?"Generate flashcards with AI":"ساخت فلش‌کارت با هوش مصنوعی","btn-secondary",async()=>{
       const text=source.value.trim();if(!text){showToast(en?"Paste your study text first.":"اول متن درس را وارد کن.","warning");return;}
       const settings=getState().settings||{};
       if(!settings.aiEnabled||!settings.aiPermissionStudy){showToast(en?"Enable the AI assistant and Study access in Settings first.":"ابتدا دستیار هوشمند و مجوز دسترسی به مطالعه را در تنظیمات فعال کن.","warning");navigateTo("settings");return;}
-      if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI question generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
+      if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI flashcard generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
       runAI.disabled=true;runAI.textContent=en?"Generating…":"در حال طراحی سؤال‌ها…";output.replaceChildren();
       try{
         const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 to 12 study flashcards from this text. Return only a JSON array of objects with keys q and a. q is a concise question; a is its concise correct answer. Use only facts from the text.\\n\\n":"از متن درس ۸ تا ۱۲ فلش‌کارت بساز. فقط یک آرایه JSON از شیءهایی با کلیدهای q و a برگردان. q پرسش کوتاه و a پاسخ دقیق آن باشد. فقط از اطلاعات متن استفاده کن.\\n\\n")+text.slice(0,2600)}],en);
@@ -668,8 +668,8 @@ function renderCollection(container,page){
         if(!flashcards.length)throw new Error(en?"No usable flashcards were created.":"فلش‌کارت قابل استفاده‌ای ساخته نشد.");
         output.replaceChildren();openStudyFlashcards(flashcards,en);
       }
-      catch(error){output.replaceChildren(empty((en?"Could not generate questions: ":"ساخت سؤال ناموفق بود: ")+String(error?.message||error)));}
-      finally{runAI.disabled=false;runAI.textContent=en?"Generate with AI":"ساخت سؤال با هوش مصنوعی";}
+      catch(error){output.replaceChildren(empty((en?"Could not generate flashcards: ":"ساخت فلش‌کارت ناموفق بود: ")+String(error?.message||error)));}
+      finally{runAI.disabled=false;runAI.textContent=en?"Generate flashcards with AI":"ساخت فلش‌کارت با هوش مصنوعی";}
     });
     runAI.hidden=true;setMode("normal");
     quiz.id="study-quiz-maker";quiz.append(modeRow,modeHint,source,run,runAI,output);container.append(quiz);
