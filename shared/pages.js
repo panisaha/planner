@@ -1344,8 +1344,36 @@ function renderSupport(container){
   [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا";eitaa.required=true;
   const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
-  form.append(field("نوع درخواست",type),field("شناسه ایتا",eitaa),field("متن پیام",message),submitButton("ثبت درخواست","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();addItem("supportRequests",{title:"درخواست پشتیبانی: "+type.value,content:message.value.trim()+"\nشناسه ایتا: "+eitaa.value.trim(),date:todayISO()});form.reset();showToast("درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.","warning");});
+  type.name="request_type";
+  eitaa.name="eitaa_id";eitaa.required=false;
+  message.name="message";
+  const subject=$("input","");subject.type="hidden";subject.name="_subject";subject.value="My Planner Support Request";
+  const honeypot=$("input","");honeypot.type="text";honeypot.name="_gotcha";honeypot.tabIndex=-1;honeypot.autocomplete="off";honeypot.setAttribute("aria-hidden","true");honeypot.style.display="none";
+  const submit=submitButton("ثبت درخواست","btn-primary");
+  form.append(subject,honeypot,field("نوع درخواست",type),field("شناسه ایتا (اختیاری)",eitaa),field("متن پیام",message),submit);
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!form.reportValidity())return;
+    submit.disabled=true;
+    const originalLabel=submit.textContent;
+    submit.textContent="در حال ارسال...";
+    try{
+      const response=await fetch("https://formspree.io/f/xeakvglo",{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=Array.isArray(result.errors)?result.errors.map(item=>item.message).filter(Boolean).join("، "):"";
+        if(response.status===429)throw new Error("تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.");
+        throw new Error(detail||"ارسال درخواست انجام نشد؛ دوباره تلاش کن.");
+      }
+      form.reset();
+      showToast("درخواستت با موفقیت برای پشتیبانی ارسال شد.","success");
+    }catch(error){
+      showToast(error?.message||"ارتباط با سرویس ارسال پیام برقرار نشد؛ دوباره تلاش کن.","error");
+    }finally{
+      submit.disabled=false;
+      submit.textContent=originalLabel;
+    }
+  });
   panel.append(form);container.append(panel);
 }
 
