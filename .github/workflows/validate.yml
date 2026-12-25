@@ -1,7 +1,7 @@
 name: Validate project
 on:
   push:
-    branches: ["main", "feature/core-app-bootstrap", "feature/my-planner-next-version"]
+    branches: ["main", "feature/core-app-bootstrap", "feature/my-planner-next-version", "preview"]
   pull_request:
     branches: ["main"]
   workflow_dispatch:
