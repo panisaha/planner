@@ -38,15 +38,9 @@ async function setLanguage(language, save = true) {
   document.documentElement.lang = config.code;
   document.documentElement.dir = config.direction;
   document.documentElement.dataset.language = config.code;
-  let activeFont=config.font;
-  if(language==="fa"){
-    try{
-      const saved=JSON.parse(localStorage.getItem("my-planner-data")||"{}");
-      if(saved.settings?.fontFamily==="vazirmatn")activeFont="Vazirmatn";
-      else if(saved.settings?.fontFamily==="bnazanin")activeFont="B Nazanin";
-    }catch{}
-  }
-  document.documentElement.style.setProperty("--app-font", language==="en"?"Inter, sans-serif":`"${activeFont}", sans-serif`);
+  let fontStack=language==="en"?'Inter, Arial, sans-serif':'"Vazirmatn", Tahoma, sans-serif';
+  try{const saved=JSON.parse(localStorage.getItem("my-planner-data")||"{}").settings||{},family=language==="en"?(saved.fontFamilyEn||"inter"):(saved.fontFamilyFa||saved.fontFamily||"vazirmatn"),stacks={vazirmatn:'"Vazirmatn", Tahoma, sans-serif',bnazanin:'"B Nazanin", "Times New Roman", serif',khodkar:'"Far.Khodkar", "Comic Sans MS", cursive',georgia:'Georgia, "Times New Roman", serif',inter:'Inter, Arial, sans-serif',"dancing-script":'"Dancing Script", cursive'};fontStack=stacks[family]||fontStack}catch{}
+  document.documentElement.style.setProperty("--app-font",fontStack);document.documentElement.style.fontFamily="var(--app-font)";if(document.body)document.body.style.fontFamily="var(--app-font)";
   if (save) localStorage.setItem("planner-language", language);
   document.dispatchEvent(new CustomEvent("planner:languagechange", {
     detail: { language, direction: config.direction }
