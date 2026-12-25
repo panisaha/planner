@@ -481,8 +481,8 @@ function extractRuleBasedQuestions(source,en=false){
   for(const line of lines){let m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
     if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,220})$/);
     if(!m)m=line.match(/^(.{2,65}?)\s+(?:means|is defined as|refers to)\s+(.{3,220})$/i);
-    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What does “"+term+"” mean?":"«"+term+"» چیست؟",def);add(en?"Complete: "+term+" means _____.":"جای خالی: «"+term+" یعنی _____»",def)}}
-  }return out.slice(0,30);
+    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What is the meaning of “"+term+"”?":"«"+term+"» چیست و چه مفهومی دارد؟",def)}}
+  }return out.slice(0,40);
 }
 
 function openStudyFlashcards(sourceCards,en=false){
@@ -643,25 +643,25 @@ function renderCollection(container,page){
   } else if(page==="study"){
     const total=items.reduce((n,x)=>n+(Number(x.minutes)||0),0);
     summary.append(statCard(en?"Study records":"جلسه‌های مطالعه",items.length,en?"Saved sessions":"ثبت‌شده"),statCard(en?"Study minutes":"دقایق مطالعه",total,en?"Total recorded":"مجموع زمان ثبت‌شده"));
-    const quiz=card(en?"Quiz from your study text":"آزمون از متن درس",null,"study-quiz-notice");
+    const quiz=card(en?"Flashcards from your study text":"فلش‌کارت از متن درس",null,"study-quiz-notice");
     const modeRow=$("div","study-quiz-actions");
-    const normalMode=button(en?"Regular questions":"سؤال‌سازی عادی","btn-primary",()=>setMode("normal"));
+    const normalMode=button(en?"Local flashcards":"فلش‌کارت‌سازی محلی","btn-primary",()=>setMode("normal"));
     const aiMode=button(en?"AI flashcard generation":"فلش‌کارت‌سازی با هوش مصنوعی","btn-secondary",()=>setMode("ai"));
     modeRow.append(normalMode,aiMode);
-    const modeHint=$("p","settings-hint",en?"Regular mode extracts direct questions from the text. AI mode analyzes the text and creates varied questions.":"در حالت عادی سؤال‌ها با قواعد معمولی از متن استخراج می‌شوند؛ در حالت AI، متن تحلیل می‌شود و سؤال‌های متنوع‌تری طراحی می‌شوند.");
+    const modeHint=$("p","settings-hint",en?"Local mode makes cards from clear facts in the text without sending it anywhere. AI mode creates a larger, more varied set of study flashcards.":"حالت محلی از نکته‌های روشن متن فلش‌کارت می‌سازد و چیزی ارسال نمی‌کند؛ حالت هوش مصنوعی مجموعه‌ای بزرگ‌تر و متنوع‌تر از فلش‌کارت‌ها می‌سازد.");
     const source=$("textarea","form-control");source.rows=7;source.maxLength=12000;source.placeholder=en?"Paste your study text here…":"متن درس یا جزوه‌ات را اینجا وارد کن…";
     const output=$("div","study-quiz-results");
     let selectedMode="normal";
-    function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");if(run)run.hidden=mode!=="normal";if(runAI)runAI.hidden=mode!=="ai";modeHint.textContent=mode==="ai"?(en?"AI will analyze your text and draft questions. Study-content access must be enabled in Settings.":"هوش مصنوعی متن را تحلیل می‌کند و سؤال می‌سازد. برای ارسال متن درس باید مجوز آن را در تنظیمات فعال کنی."):(en?"Questions are extracted locally without sending your text to AI.":"سؤال‌ها به‌صورت محلی و بدون ارسال متن به هوش مصنوعی استخراج می‌شوند.");}
-    const run=button(en?"Create regular quiz":"ساخت آزمون عادی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));return;}openStudyQuiz(qs,source.value,en);});
+    function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");if(run)run.hidden=mode!=="normal";if(runAI)runAI.hidden=mode!=="ai";modeHint.textContent=mode==="ai"?(en?"AI creates 20 distinct flashcards from your text. Study-content access must be enabled in Settings.":"هوش مصنوعی تا ۲۰ فلش‌کارت با نکته‌های مستقل از متن می‌سازد. برای ارسال متن درس باید مجوز مطالعه را در تنظیمات فعال کنی."):(en?"Local flashcards are created on this device only.":"فلش‌کارت‌های محلی فقط روی همین دستگاه ساخته می‌شوند و متن جایی ارسال نمی‌شود.");}
+    const run=button(en?"Create local flashcards":"ساخت فلش‌کارت محلی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear facts or definitions were found. Add a little more structured text.":"نکته یا تعریف روشنی پیدا نشد؛ کمی متن منظم‌تر یا توضیح‌دارتر وارد کن."));return;}openStudyFlashcards(qs,en);});
     const runAI=button(en?"Generate flashcards with AI":"ساخت فلش‌کارت با هوش مصنوعی","btn-secondary",async()=>{
       const text=source.value.trim();if(!text){showToast(en?"Paste your study text first.":"اول متن درس را وارد کن.","warning");return;}
       const settings=getState().settings||{};
       if(!settings.aiEnabled||!settings.aiPermissionStudy){showToast(en?"Enable the AI assistant and Study access in Settings first.":"ابتدا دستیار هوشمند و مجوز دسترسی به مطالعه را در تنظیمات فعال کن.","warning");navigateTo("settings");return;}
       if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI flashcard generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
-      runAI.disabled=true;runAI.textContent=en?"Generating…":"در حال طراحی سؤال‌ها…";output.replaceChildren();
+      runAI.disabled=true;runAI.textContent=en?"Creating flashcards…":"در حال ساخت فلش‌کارت‌ها…";output.replaceChildren();
       try{
-        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 to 12 study flashcards from this text. Return only a JSON array of objects with keys q and a. q is a concise question; a is its concise correct answer. Use only facts from the text.\\n\\n":"از متن درس ۸ تا ۱۲ فلش‌کارت بساز. فقط یک آرایه JSON از شیءهایی با کلیدهای q و a برگردان. q پرسش کوتاه و a پاسخ دقیق آن باشد. فقط از اطلاعات متن استفاده کن.\\n\\n")+text.slice(0,2600)}],en);
+        const answer=await requestPlannerAI([{role:"user",content:(en?"Create exactly 20 useful study flashcards from the source text below. Return ONLY a valid JSON array of objects with keys q and a. Each card must test a DIFFERENT fact, relationship, process, purpose, cause, comparison, or application. Vary question styles naturally. Do not create fill-in-the-blank questions, sentence-completion prompts, duplicate questions, paraphrases of the same fact, or exam/quiz instructions. Questions must be self-contained; answers concise and accurate. Use only the source text. If the text supports fewer than 20 genuinely distinct facts, create fewer rather than repeating.\\n\\n":"از متن زیر حداکثر ۲۰ فلش‌کارت آموزشیِ مفید بساز و فقط یک آرایه JSON معتبر از شیءهای دارای کلید q و a برگردان. هر کارت باید یک نکته مستقل را بسنجد؛ مثل مفهوم، ویژگی، کاربرد، علت، نتیجه، مراحل، نقش یا مقایسه. نوع پرسش‌ها را متنوع کن. سؤال جای‌خالی، کامل‌کردن جمله، سؤال تکراری، بازنویسی همان نکته با عبارت دیگر یا دستورهای آزمونی نساز. سؤال باید مستقل و روشن و پاسخ کوتاه و دقیق باشد. فقط از متن منبع استفاده کن. اگر متن کمتر از ۲۰ نکته مستقل دارد، به‌جای تکرار سؤال، تعداد کمتری بساز.\\n\\n")+text.slice(0,2600)}],en);
         let parsed;
         try{const clean=answer.trim();const start=clean.indexOf("[");const end=clean.lastIndexOf("]");if(start<0||end<=start)throw new Error("missing JSON array");parsed=JSON.parse(clean.slice(start,end+1));}catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
         const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>x.q&&x.a).slice(0,20):[];
