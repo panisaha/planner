@@ -543,3 +543,29 @@ html[dir="ltr"] .modal-backdrop .modal,
 html[dir="ltr"] .planner-modal-backdrop .planner-modal {
   text-align: left;
 }
+
+
+/* Finance workspace */
+.finance-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0}
+.finance-budget-panel,.finance-category-panel,.finance-entry-panel,.finance-table-panel{margin-top:16px}
+.finance-budget-form,.finance-entry-form,.finance-category-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end}
+.finance-budget-status,.finance-category-usage{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.finance-progress-item{min-width:0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-secondary)}
+.finance-progress-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.finance-progress-heading small,.finance-muted{color:var(--text-muted,var(--text-secondary))}
+.finance-progress-track{height:9px;overflow:hidden;border-radius:99px;background:var(--border)}
+.finance-progress-fill{display:block;height:100%;border-radius:inherit;background:var(--primary);transition:width .25s ease}
+.finance-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+.finance-table{width:100%;min-width:680px;border-collapse:collapse;text-align:start}
+.finance-table th,.finance-table td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.finance-table th{background:var(--surface-secondary);font-weight:700;white-space:nowrap}
+.finance-table tbody tr:last-child td{border-bottom:0}
+.finance-table td:last-child{white-space:nowrap}
+.finance-table td .btn{margin-inline-end:6px}
+.finance-entry-form .form-field,.finance-budget-form .form-field,.finance-category-form .form-field{min-width:0}
+@media(max-width:600px){
+ .finance-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .finance-overview-grid .stat-card{padding:12px}
+ .finance-budget-status,.finance-category-usage{grid-template-columns:1fr}
+ .finance-budget-form,.finance-entry-form,.finance-category-form{grid-template-columns:1fr}
+}
