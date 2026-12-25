@@ -1334,7 +1334,7 @@ function renderAIPlanner(container){
   const history=[];
   container.append(pageHeading("ai-planner",en?"Your My Planner AI assistant.":"دستیار هوشمند My Planner"));
   const status=card(en?"Workers AI connection":"اتصال Workers AI",null,"insight-card");
-  status.append($("p","insight-copy",en?"Connected through your signed-in My Planner account. Your planner data is not shared unless you turn on context sharing below.":"دستیار از طریق حساب واردشدهٔ My Planner به Workers AI متصل می‌شود. اطلاعات برنامه فقط در صورت فعال‌کردن اجازهٔ زیر ارسال می‌شود."));
+  status.append($("p","insight-copy",en?"AI replies use your signed-in account. Planner information is shared only when the matching section permission is enabled in Settings.":"پاسخ‌های AI با حساب واردشده دریافت می‌شوند. اطلاعات برنامه فقط وقتی ارسال می‌شود که مجوز همان بخش را در تنظیمات فعال کرده باشی."));
   const identity=getIdentity();
   const signedIn=identity?.type==="account"&&Boolean(account);
   if(!signedIn){
@@ -1343,10 +1343,8 @@ function renderAIPlanner(container){
     container.append(status);
     return;
   }
-  const consent=$("input","form-control");
-  consent.type="checkbox";
-  consent.checked=false;
-  const consentLabel=field(en?"Include a small summary of this section (optional)":"اجازه می‌دهم خلاصه‌ای محدود از این بخش ارسال شود (اختیاری)",consent);
+  const sectionAccess=buildSectionAIContext(contextPage,state);
+  const contextAllowed=Boolean(state.settings?.aiEnabled&&sectionAccess.key&&state.settings[sectionAccess.key]);
   const contextSummary=()=>{
     const tasks=state.tasks||[];
     const focus=state.focusSessions||[];
@@ -1383,7 +1381,7 @@ function renderAIPlanner(container){
   prompt.placeholder=en?"Write your question…":"سؤالت را اینجا بنویس…";
   prompt.required=true;
   const send=submitButton(en?"Send":"ارسال","btn-primary");
-  const note=$("p","settings-hint",en?"AI responses can be inaccurate. Check important information. Your conversation is kept in this page only and is not saved to your planner.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند؛ اطلاعات مهم را بررسی کن. گفت‌وگو فقط در همین صفحه نگه داشته می‌شود و در برنامه ذخیره نمی‌شود.");
+  const note=$("p","settings-hint",en?"AI can make mistakes. Planner context is controlled in Settings and is sent only with the matching permission.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. دسترسی به اطلاعات برنامه از تنظیمات کنترل می‌شود و فقط با مجوز همان بخش ارسال خواهد شد.");
   form.append(field(en?"Your message":"پیامت",prompt),send);
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -1398,7 +1396,7 @@ function renderAIPlanner(container){
     try{
       const token=await account.createJWT();
       if(!token?.jwt)throw new Error("Could not create a secure account token.");
-      const payload={messages:history,includeContext:consent.checked,context:consent.checked?contextSummary():null,language:en?"en":"fa"};
+      const payload={messages:history,includeContext:contextAllowed,context:contextAllowed?sectionAccess.context:null,language:en?"en":"fa"};
       const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify(payload)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
@@ -1415,7 +1413,7 @@ function renderAIPlanner(container){
       prompt.focus();
     }
   });
-  chat.append(transcript,consentLabel,form,note);
+  chat.append(transcript,form,note);
   const summary=card(en?"Current section":"بخش انتخاب‌شده",null,"settings-panel");
   summary.append($("p","settings-hint",en?contextNames+": "+items.length+" saved items. "+pending.length+" open tasks.":"بخش "+contextNames+" شامل "+items.length+" مورد ثبت‌شده و "+pending.length+" وظیفهٔ باز است."));
   summary.append(button(en?"Back to this section":"بازگشت به همین بخش","btn-secondary",()=>navigateTo(contextPage)));
