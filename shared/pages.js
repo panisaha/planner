@@ -1174,7 +1174,7 @@ function renderSettings(container){
   const time=customTimeInput(settings.dailyReviewTime||"20:00",text.reminderTime);time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
   const permissionStatus=()=>typeof Notification==="undefined"?text.permissionDenied:Notification.permission==="granted"?text.permissionGranted:Notification.permission==="denied"?text.permissionDenied:text.permissionDefault;
   notifications.append(field(text.reminderTime,time),$("p","settings-hint",text.permission+": "+permissionStatus()));
-  if(typeof Notification!=="undefined"&&Notification.permission!=="granted"){
+  if(typeof Notification!=="undefined"&&Notification.permission==="default"){
     notifications.append(button(en?"Request browser permission":"درخواست مجوز اعلان مرورگر","btn-secondary",async()=>{
       const result=await Notification.requestPermission();showToast(result==="granted"?text.permissionGranted:text.permissionDenied);renderPage("settings");
     }));
@@ -1291,18 +1291,19 @@ function createSectionAISuggestion(page){
   panel.append(copy,action,result);return panel;
 }
 const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
+function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function getStoredDailyReview(){
-  try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===new Date().toISOString().slice(0,10)?item:null;}catch{return null;}
+  try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===localDayKey()&&!item.dismissed?item:null;}catch{return null;}
 }
 function renderDailyReviewCard(){
   const item=getStoredDailyReview();if(!item)return null;
   const en=getLanguage()==="en",panel=card(en?"Your daily AI review":"ارزیابی روزانه هوشمند",null,"ai-daily-review-card");
   panel.append($("p","ai-suggestion-result",item.text||""));
-  panel.append(button(en?"Dismiss":"بستن","btn-quiet",()=>{try{localStorage.removeItem(DAILY_AI_REVIEW_KEY);}catch{}renderPage(activePage);}));
+  panel.append(button(en?"Dismiss":"بستن","btn-quiet",()=>{try{const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify({...saved,dismissed:true}));}catch{}renderPage(activePage);}));
   return panel;
 }
 async function checkDailyAIReview(){
-  const settings=getState().settings||{},now=new Date(),date=now.toISOString().slice(0,10),time=settings.dailyReviewTime||"20:00";
+  const settings=getState().settings||{},now=new Date(),date=localDayKey(now),time=settings.dailyReviewTime||"20:00";
   if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!settings.aiPermissionStatistics)return;
   if(now.toTimeString().slice(0,5)<time)return;
   let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
