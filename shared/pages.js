@@ -515,7 +515,8 @@ function renderCollection(container,page){
     quiz.append($("p","settings-hint",en?"Notice: Not connected to AI. Questions are extracted by simple text rules and may be inaccurate; please review them.":"توجه: این آزمون‌ساز به هوش مصنوعی متصل نیست؛ سؤال‌ها با قواعد ساده از متن استخراج می‌شوند و ممکن است دقیق نباشند. لطفاً آن‌ها را بررسی کن."));
     const source=$("textarea","form-control");source.rows=7;source.placeholder=en?"Paste your notes here…":"متن جزوه‌ات را اینجا وارد کن…";
     const run=button(en?"Extract questions":"استخراج سؤال‌ها","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en),out=$("div","study-quiz-results");if(!qs.length)out.append(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));qs.forEach((x,i)=>{const d=$("details","study-quiz-question");d.append($("summary","",(i+1)+". "+x.q),$("p","study-quiz-answer",x.a));out.append(d)});quiz.querySelector(".study-quiz-results")?.remove();quiz.append(out)});
-    const qa=$("div","study-quiz-actions");qa.append(run);quiz.append(source,qa);container.append(quiz);
+    const qa=$("div","study-quiz-actions");qa.append(run);quiz.id="study-quiz-maker";quiz.append(source,qa);container.append(quiz);
+    const jump=button(en?"Open experimental quiz maker":"رفتن به آزمون‌ساز آزمایشی","btn-secondary",()=>{quiz.scrollIntoView({behavior:"smooth",block:"start"});source.focus();});summary.append(jump);
   } else if(page==="goals"){
     summary.append(statCard(en?"Active goals":"هدف‌های فعال",items.filter(x=>x.status==="active").length,en?"In progress":"در حال انجام"),statCard(en?"Completed goals":"هدف‌های تکمیل‌شده",items.filter(x=>x.status==="completed").length,en?"Achieved":"محقق‌شده"));
   }
@@ -928,7 +929,8 @@ function renderFocus(container){
   container.append(pageHeading("focus",en?"Choose a focus session, then take a proper break.":"مدت تمرکزت را انتخاب کن و بعدش استراحت داشته باش."));
   const panel=card(en?"Focus & break timer":"تایمر تمرکز و استراحت",null,"focus-panel");
   const display=$("strong","timer-display","25:00"),phaseLabel=$("p","focus-phase-label",en?"Focus session":"زمان تمرکز");
-  const options=(values,current)=>{const select=$("select","form-control");values.forEach(value=>{const opt=$("option","",value+" "+(en?"min":"دقیقه"));opt.value=String(value);select.append(opt)});select.value=String(current);return select};
+  const showNumber=value=>settings.numberFormat==="en"?String(value):String(value).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+  const options=(values,current)=>{const select=$("select","form-control");values.forEach(value=>{const opt=$("option","",showNumber(value)+" "+(en?"min":"دقیقه"));opt.value=String(value);select.append(opt)});select.value=String(current);return select};
   const focusSelect=options([25,30,45,50],Number(settings.focusDuration)||25),shortSelect=options([5,10],Number(settings.shortBreakDuration)||5),longSelect=options([15,20],Number(settings.longBreakDuration)||15);
   const settingsGrid=$("div","focus-settings-grid");
   settingsGrid.append(field(en?"Focus length":"مدت تمرکز",focusSelect),field(en?"Short break":"استراحت کوتاه",shortSelect),field(en?"Long break":"استراحت بلند",longSelect));
@@ -936,7 +938,7 @@ function renderFocus(container){
   const breakControls=$("div","focus-break-controls"),shortBtn=button(en?"Start short break":"شروع استراحت کوتاه","btn-secondary",()=>beginPhase("short")),longBtn=button(en?"Start long break":"شروع استراحت بلند","btn-secondary",()=>beginPhase("long"));
   breakControls.append(shortBtn,longBtn);
   let phase="focus",remaining=(Number(settings.focusDuration)||25)*60,timer=null;
-  const format=()=>String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+  const format=()=>{const raw=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");return settings.numberFormat==="en"?raw:raw.replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);};
   function paint(){display.textContent=format();phaseLabel.textContent=phase==="focus"?(en?"Focus session":"زمان تمرکز"):phase==="short"?(en?"Short break":"استراحت کوتاه"):(en?"Long break":"استراحت بلند");}
   function selectedDuration(kind){return kind==="focus"?Number(focusSelect.value):kind==="short"?Number(shortSelect.value):Number(longSelect.value)}
   function stopTimer(){if(timer){clearInterval(timer);timer=null}}
@@ -963,7 +965,7 @@ function renderFocus(container){
 
 function applySelectedTypography(settings,language=getLanguage()){
   const family=language==="en"?(settings.fontFamilyEn||"inter"):(settings.fontFamilyFa||settings.fontFamily||"vazirmatn");
-  const stacks={vazirmatn:'"Vazirmatn", Tahoma, sans-serif',bnazanin:'"B Nazanin", "Times New Roman", serif',khodkar:'"Far.Khodkar", "Comic Sans MS", cursive',georgia:'Georgia, "Times New Roman", serif',inter:'Inter, Arial, sans-serif',"dancing-script":'"Dancing Script", cursive'};
+  const stacks={vazirmatn:'"Vazirmatn", Tahoma, sans-serif',notonaskh:'"Noto Naskh Arabic", Tahoma, serif',georgia:'Georgia, "Times New Roman", serif',inter:'Inter, Arial, sans-serif',"dancing-script":'"Dancing Script", cursive'};
   const stack=stacks[family]||stacks[language==="en"?"inter":"vazirmatn"];
   document.documentElement.style.setProperty("--app-font",stack);document.documentElement.style.fontFamily="var(--app-font)";document.body.style.fontFamily="var(--app-font)";
 }
@@ -971,7 +973,7 @@ function renderSettings(container){
   const en=getLanguage()==="en",settings=getState().settings||{};
   const text=en?{
     appearance:"Appearance & colors",appearanceHint:"Choose a complete visual atmosphere.",
-    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"B Nazanin and Khodkari require their actual font files; otherwise a generic fallback is used.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",khodkar:"Khodkari",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
+    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"Vazirmatn and Noto Naskh Arabic load as web fonts. B Nazanin and Khodkari require properly licensed font files supplied separately.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",noto:"Noto Naskh Arabic",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
     language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",saturday:"Saturday",sunday:"Sunday",
     ai:"AI planner",aiHint:"Choose what the assistant may use and how it should behave. The live AI service is not connected yet.",aiEnabled:"Enable AI assistant features",aiContext:"Allow contextual use of planner information",aiDaily:"Daily planning suggestions",aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",allTabs:"Show contextual AI entry points in all sections",aiStyle:"Assistant response style",balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant interface",
     notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",
@@ -979,7 +981,7 @@ function renderSettings(container){
     eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",enableEitaa:"Enable Eitaa messages",account:"Connected account: ",saved:"Setting saved.",cancel:"Cancel",deleteTitle:"Delete all local data?",deleteCopy:"This cannot be undone. Export a backup first if needed.",deleteAll:"Delete everything",restore:"Import backup",backupInvalid:"This backup file is not valid.",backupDone:"Backup restored.",connected:"Permission saved. Server delivery is not configured yet.",permissionError:"Messaging permission was not granted."
   }:{
     appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای کامل ظاهری برنامه را انتخاب کن.",
-    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"برای نمایش واقعی بی‌نازنین و خودکاری باید فایل فونت آن‌ها در برنامه نصب شده باشد؛ در غیر این صورت فونت جایگزین نمایش داده می‌شود.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",khodkar:"خودکاری",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
+    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"وزیرمتن و نوتو نسخ عربی به‌صورت فونت وب بارگذاری می‌شوند. بی‌نازنین و خودکاری فقط با فایل فونت دارای مجوز قابل افزودن هستند.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",noto:"نوتو نسخ عربی",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
     language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",saturday:"شنبه",sunday:"یکشنبه",
     ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار به چه اطلاعاتی دسترسی داشته باشد و چگونه پاسخ بدهد. سرویس زنده هوش مصنوعی هنوز متصل نشده است.",aiEnabled:"فعال بودن قابلیت‌های دستیار هوشمند",aiContext:"اجازه استفاده زمینه‌ای از اطلاعات برنامه",aiDaily:"پیشنهاد برنامه روزانه",aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",allTabs:"نمایش ورودی دستیار در همه بخش‌ها",aiStyle:"سبک پاسخ‌گویی دستیار",balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی رابط دستیار",
     notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",
@@ -1036,7 +1038,7 @@ function renderSettings(container){
     document.documentElement.style.fontSize=draft.fontSize+"px";
   };
   size.addEventListener("input",()=>{draft.fontSize=Number(size.value);sizeLabel.textContent=size.value+"px";preview();});
-  const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["bnazanin",text.nazanin],["khodkar",text.khodkar]];
+  const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["notonaskh",text.noto]];
   const fontKey=en?"fontFamilyEn":"fontFamilyFa";
   const fontChoice=openChoice(text.font,en?draft.fontFamilyEn:draft.fontFamilyFa,fontOptions,value=>{draft[fontKey]=value;preview();},false);
   const densityChoice=openChoice(text.density,draft.layoutDensity,[["comfortable",text.comfortable],["compact",text.compact]],value=>{draft.layoutDensity=value;preview();},false);
