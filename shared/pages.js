@@ -1341,7 +1341,7 @@ function renderSupport(container){
   container.append(pageHeading("support","پیشنهادها و گزارش خطاهایت را برای بررسی ثبت کن."));
   const panel=card("ارسال پیام",null,"editor-card"),form=$("form","support-form");
   const type=$("select","form-control");
-  [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
+  [["پیام","پیام"],["گزارش خطا","گزارش خطا"],["پیشنهاد ویژگی","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
   const email=$("input","form-control");email.type="email";email.placeholder="آدرس ایمیل";email.name="email";email.required=true;
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری)";eitaa.name="eitaa_id";eitaa.required=false;
   const message=$("textarea","form-control");message.name="message";message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
