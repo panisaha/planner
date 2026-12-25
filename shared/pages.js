@@ -502,7 +502,7 @@ function renderCollection(container,page){
 
 function openCustomDatePicker(input,label){
   const en=getLanguage()==="en",settings=getState().settings||{},isPersian=(settings.calendar||"persian")==="persian";
-  const root=document.getElementById("modal-container");if(!root)return;
+  const root=document.getElementById("modal-container");if(!root)return;const previousModal=root.firstChild;const restoreModal=()=>{root.replaceChildren();if(previousModal)root.append(previousModal);};
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const parts=d=>{
     const p=new Intl.DateTimeFormat(isPersian?"en-US-u-ca-persian":"en-US-u-ca-gregory",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(d);
@@ -541,19 +541,19 @@ function openCustomDatePicker(input,label){
       const d=new Date(start);d.setDate(start.getDate()+i);
       const p=parts(d),same=p.year===m.year&&p.month===m.month,key=iso(d);
       const b=button(new Intl.NumberFormat(en?"en-US":"fa-IR").format(p.day),"planner-picker-day"+(!same?" outside":"")+(key===selected?" selected":""),()=>{
-        selected=key;input.value=key;input.dispatchEvent(new Event("change",{bubbles:true}));root.replaceChildren();
+        selected=key;input.value=key;input.dispatchEvent(new Event("change",{bubbles:true}));restoreModal();
       });
       b.setAttribute("aria-pressed",String(key===selected));grid.append(b);
     }
   }
-  paint();overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+  paint();overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restoreModal();});root.replaceChildren(overlay);
 }
 function customDateInput(value,label){
   const input=$("input","form-control planner-custom-picker");input.type="text";input.readOnly=true;input.value=value||"";input.placeholder=label;
   input.setAttribute("aria-haspopup","dialog");input.addEventListener("click",()=>openCustomDatePicker(input,label));return input;
 }
 function openCustomTimePicker(input,label){
-  const root=document.getElementById("modal-container");if(!root)return;
+  const root=document.getElementById("modal-container");if(!root)return;const previousModal=root.firstChild;const restoreModal=()=>{root.replaceChildren();if(previousModal)root.append(previousModal);};
   const en=getLanguage()==="en",parts=(input.value||"20:00").split(":");
   let hour=Number(parts[0])||0,minute=Number(parts[1])||0;
   const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-time-picker");
@@ -569,9 +569,9 @@ function openCustomTimePicker(input,label){
     for(let h=0;h<24;h++){const b=button(String(h).padStart(2,"0"),"planner-time-option"+(h===hour?" selected":""),()=>{hour=h;paint();});b.setAttribute("aria-pressed",String(h===hour));hourGrid.append(b);}
     for(let m=0;m<60;m++){const b=button(String(m).padStart(2,"0"),"planner-time-option"+(m===minute?" selected":""),()=>{minute=m;paint();});b.setAttribute("aria-pressed",String(m===minute));minuteGrid.append(b);}
   }
-  actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>root.replaceChildren()),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.dispatchEvent(new Event("change",{bubbles:true}));root.replaceChildren();}));
+  actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>root.replaceChildren()),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.dispatchEvent(new Event("change",{bubbles:true}));restoreModal();}));
   dialog.append(heading,preview,hourTitle,hourGrid,minuteTitle,minuteGrid,actions);paint();
-  overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+  overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restoreModal();});root.replaceChildren(overlay);
 }
 function customTimeInput(value,label){
   const input=$("input","form-control planner-custom-picker");input.type="text";input.readOnly=true;input.value=value||"";input.placeholder=label;
@@ -745,6 +745,127 @@ function renderCalendar(container){
   }
   paint();if(window.lucide?.createIcons)window.lucide.createIcons();
 }
+
+function renderFinance(container){
+  const en=getLanguage()==="en",state=getState(),settings=state.settings||{};
+  const items=(state.transactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||"").localeCompare(a.createdAt||""));
+  const now=new Date(),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  const monthItems=items.filter(item=>(item.date||"").slice(0,7)===monthKey);
+  const currency=settings.financeCurrency||"EUR";
+  const money=value=>new Intl.NumberFormat(en?"en-US":"fa-IR",{style:"currency",currency,maximumFractionDigits:0}).format(Number(value)||0);
+  const sum=(rows,type)=>rows.filter(item=>item.type===type).reduce((total,item)=>total+(Number(item.amount)||0),0);
+  const income=sum(monthItems,"income"),expenses=sum(monthItems,"expense"),savings=sum(monthItems,"saving");
+  const budget=Number(settings.financeMonthlyBudget)||0,target=Number(settings.financeSavingsGoal)||0;
+  const remaining=budget-expenses,available=income-expenses-savings;
+  const categories=[
+    ["food",en?"Food":"خوراک"],["transport",en?"Transport":"رفت‌وآمد"],["housing",en?"Housing & bills":"خانه و قبض‌ها"],
+    ["education",en?"Education":"آموزش"],["health",en?"Health":"سلامت"],["shopping",en?"Shopping":"خرید"],
+    ["entertainment",en?"Entertainment":"تفریح"],["other",en?"Other":"سایر"]
+  ];
+  const categoryLabel=key=>categories.find(x=>x[0]===key)?.[1]||key||"—";
+  container.append(pageHeading("finance",en?"Plan income, spending, and savings in one place.":"درآمد، هزینه‌ها و پس‌اندازت را یک‌جا مدیریت کن."));
+  const overview=$( "div","finance-overview-grid");
+  overview.append(
+    statCard(en?"Income this month":"درآمد این ماه",money(income),en?"All recorded income":"مجموع درآمدهای ثبت‌شده"),
+    statCard(en?"Expenses this month":"هزینه‌های این ماه",money(expenses),en?"Spending recorded":"مجموع هزینه‌های ثبت‌شده"),
+    statCard(en?"Saved this month":"پس‌انداز این ماه",money(savings),en?"Money set aside":"مبلغ کنارگذاشته‌شده"),
+    statCard(en?"Available balance":"مانده قابل‌استفاده",money(available),en?"Income minus expenses and savings":"درآمد منهای هزینه و پس‌انداز")
+  );
+  container.append(overview);
+  const budgetPanel=card(en?"Monthly budget & goals":"بودجه و هدف‌های ماهانه",null,"editor-card finance-budget-panel");
+  const budgetForm=$("form","inline-form finance-budget-form");
+  const monthlyBudget=$("input","form-control");monthlyBudget.type="number";monthlyBudget.min="0";monthlyBudget.step="1";monthlyBudget.value=budget||"";monthlyBudget.placeholder=en?"Monthly spending limit":"سقف هزینه ماهانه";
+  const savingsGoal=$("input","form-control");savingsGoal.type="number";savingsGoal.min="0";savingsGoal.step="1";savingsGoal.value=target||"";savingsGoal.placeholder=en?"Monthly savings target":"هدف پس‌انداز ماهانه";
+  const currencySelect=$("select","form-control");
+  [["EUR","Euro (€)"],["IRR",en?"Iranian rial":"ریال"],["USD","US dollar ($)"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;currencySelect.append(o);});
+  currencySelect.value=currency;
+  budgetForm.append(field(en?"Monthly budget":"بودجه ماهانه",monthlyBudget),field(en?"Savings target":"هدف پس‌انداز",savingsGoal),field(en?"Currency":"واحد پول",currencySelect),submitButton(en?"Save budget":"ذخیره بودجه","btn-primary"));
+  budgetForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    updateSettings({financeMonthlyBudget:Math.max(0,Number(monthlyBudget.value)||0),financeSavingsGoal:Math.max(0,Number(savingsGoal.value)||0),financeCurrency:currencySelect.value});
+    showToast(en?"Budget settings saved":"تنظیمات بودجه ذخیره شد");renderPage("finance");
+  });
+  budgetPanel.append(budgetForm);
+  const budgetStats=$("div","finance-budget-status");
+  const expensePct=budget>0?Math.min(100,Math.round(expenses/budget*100)):0;
+  const savingsPct=target>0?Math.min(100,Math.round(savings/target*100)):0;
+  const progress=(label,pct,detail)=>{const wrap=$("div","finance-progress-item"),top=$("div","finance-progress-heading"),track=$("div","finance-progress-track"),bar=$("span","finance-progress-fill");top.append($("strong","",label),$("small","",pct+"%"));bar.style.width=pct+"%";track.append(bar);wrap.append(top,track,$("small","finance-muted",detail));return wrap;};
+  budgetStats.append(
+    progress(en?"Spending budget used":"از بودجه هزینه‌شده",expensePct,budget>0?money(Math.max(0,budget-expenses))+(en?" left":" باقی‌مانده"):(en?"Set a monthly budget to track this":"برای پیگیری، بودجه ماهانه تعیین کن")),
+    progress(en?"Savings target reached":"میزان تحقق هدف پس‌انداز",savingsPct,target>0?money(Math.max(0,target-savings))+(en?" to go":" تا هدف"):(en?"Set a savings target":"هدف پس‌انداز ماهانه تعیین کن"))
+  );
+  budgetPanel.append(budgetStats);
+  container.append(budgetPanel);
+  const categoryPanel=card(en?"Category budgets":"بودجه‌بندی دسته‌ای",null,"finance-category-panel");
+  const categoryForm=$("form","inline-form finance-category-form"),categoryInputs={};
+  categories.forEach(([key,label])=>{
+    const input=$("input","form-control");input.type="number";input.min="0";input.step="1";input.placeholder=en?"Monthly limit":"سقف ماهانه";
+    input.value=Number(settings.financeCategoryBudgets?.[key])||"";
+    categoryInputs[key]=input;
+    categoryForm.append(field(label,input));
+  });
+  categoryForm.append(submitButton(en?"Save category limits":"ذخیره سقف دسته‌ها","btn-secondary"));
+  categoryForm.addEventListener("submit",event=>{
+    event.preventDefault();const next={};for(const [key,input] of Object.entries(categoryInputs))next[key]=Math.max(0,Number(input.value)||0);
+    updateSettings({financeCategoryBudgets:next});showToast(en?"Category budgets saved":"بودجه دسته‌ها ذخیره شد");renderPage("finance");
+  });
+  categoryPanel.append(categoryForm);
+  const categoryUsage=$("div","finance-category-usage");
+  categories.forEach(([key,label])=>{
+    const limit=Number(settings.financeCategoryBudgets?.[key])||0;
+    const spent=sum(monthItems.filter(item=>item.category===key),"expense");
+    if(!limit&&!spent)return;
+    const pct=limit>0?Math.min(100,Math.round(spent/limit*100)):0;
+    categoryUsage.append(progress(label,pct,limit>0?money(spent)+" / "+money(limit):(money(spent)+(en?" spent":" هزینه"))));
+  });
+  if(categoryUsage.childElementCount)categoryPanel.append(categoryUsage);
+  container.append(categoryPanel);
+  const entryPanel=card(en?"Add a transaction":"ثبت تراکنش جدید",null,"editor-card finance-entry-panel");
+  const form=$("form","inline-form finance-entry-form");
+  const type=$("select","form-control");
+  [[ "expense",en?"Expense":"هزینه"],["income",en?"Income":"درآمد"],["saving",en?"Saving":"پس‌انداز"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
+  const amount=$("input","form-control");amount.type="number";amount.min="0.01";amount.step="0.01";amount.required=true;amount.placeholder=en?"Amount":"مبلغ";
+  const category=$("select","form-control");
+  categories.forEach(([v,l])=>{const o=$("option","",l);o.value=v;category.append(o);});
+  const date=customDateInput(todayISO(),en?"Choose date":"انتخاب تاریخ");
+  const repeat=$("select","form-control");
+  [[ "none",en?"No repeat":"بدون تکرار"],["weekly",en?"Weekly":"هفتگی"],["monthly",en?"Monthly":"ماهانه"],["yearly",en?"Yearly":"سالانه"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;repeat.append(o);});
+  const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Description or note (optional)":"شرح یا توضیحات (اختیاری)";
+  const submit=submitButton(en?"Add transaction":"ثبت تراکنش","btn-primary");
+  const cancel=button(en?"Cancel edit":"لغو ویرایش","btn-quiet",()=>{editingId=null;form.reset();date.value=todayISO();submit.textContent=en?"Add transaction":"ثبت تراکنش";cancel.hidden=true;});
+  cancel.hidden=true;
+  let editingId=null;
+  form.append(field(en?"Type":"نوع تراکنش",type),field(en?"Amount":"مبلغ",amount),field(en?"Category":"دسته‌بندی",category),field(en?"Date":"تاریخ",date),field(en?"Repeat":"تکرار",repeat),field(en?"Notes":"توضیحات",note),submit,cancel);
+  form.addEventListener("submit",event=>{
+    event.preventDefault();const value=Number(amount.value);
+    if(!Number.isFinite(value)||value<=0||!date.value)return;
+    const record={type:type.value,amount:value,category:category.value,date:date.value,repeat:repeat.value,content:note.value.trim()};
+    if(editingId)updateItem("transactions",editingId,record);else addItem("transactions",record);
+    showToast(en?"Transaction saved":"تراکنش ذخیره شد");renderPage("finance");
+  });
+  entryPanel.append(form);container.append(entryPanel);
+  const tablePanel=card((en?"Transactions · ":"تراکنش‌ها · ")+items.length,null,"finance-table-panel");
+  if(!items.length)tablePanel.append(empty(en?"No transactions yet. Add income, expenses, or savings above.":"هنوز تراکنشی ثبت نشده؛ از فرم بالا درآمد، هزینه یا پس‌انداز را اضافه کن."));
+  else{
+    const wrap=$("div","finance-table-wrap"),table=document.createElement("table");table.className="finance-table";
+    const thead=document.createElement("thead"),headRow=document.createElement("tr");
+    (en?["Date","Type","Category","Amount","Description","Actions"]:["تاریخ","نوع","دسته‌بندی","مبلغ","توضیحات","عملیات"]).forEach(label=>{const th=document.createElement("th");th.textContent=label;headRow.append(th);});
+    thead.append(headRow);const tbody=document.createElement("tbody");
+    items.forEach(item=>{
+      const tr=document.createElement("tr");
+      const cells=[faDate(item.date),item.type==="income"?(en?"Income":"درآمد"):item.type==="saving"?(en?"Saving":"پس‌انداز"):(en?"Expense":"هزینه"),categoryLabel(item.category),money(item.amount),item.content||"—"];
+      cells.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
+      const actions=document.createElement("td"),edit=button(en?"Edit":"ویرایش","btn-quiet",()=>{
+        editingId=item.id;type.value=item.type||"expense";amount.value=item.amount||"";category.value=item.category||"other";date.value=item.date||todayISO();repeat.value=item.repeat||"none";note.value=item.content||"";
+        submit.textContent=en?"Save changes":"ذخیره تغییرات";cancel.hidden=false;entryPanel.scrollIntoView({behavior:"smooth",block:"start"});amount.focus();
+      }),remove=iconButton("trash-2",en?"Delete":"حذف",()=>{deleteItem("transactions",item.id);renderPage("finance");});
+      actions.append(edit,remove);tr.append(actions);tbody.append(tr);
+    });
+    table.append(thead,tbody);wrap.append(table);tablePanel.append(wrap);
+  }
+  container.append(tablePanel);
+}
+
 function renderFocus(container){
   container.append(pageHeading("focus","یک بازه‌ی کوتاه انتخاب کن و با تمرکز پیش برو."));
   const panel=card("تایمر تمرکز",null,"focus-panel");
@@ -1146,6 +1267,7 @@ function renderPage(page="home"){
   else if(page==="home")renderHome(container);
   else if(page==="tasks")renderTasks(container);\n  else if(page==="reminders")renderReminders(container);
   else if(page==="calendar")renderCalendar(container);
+  else if(page==="finance")renderFinance(container);
   else if(page==="focus")renderFocus(container);
   else if(page==="settings")renderSettings(container);
   else if(page==="support")renderSupport(container);
