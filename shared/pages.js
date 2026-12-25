@@ -260,80 +260,103 @@ function statCard(label,value,detail) {
 }
 
 let homeClockTimer = null;
-let onlineClockOffsetMs = null;
-let onlineClockSyncedAt = 0;
-let onlineClockPerfSyncedAt = 0;
-let onlineClockLastAttemptAt = 0;
-let onlineClockRequest = null;
 
 function renderHomeClocks(container) {
   if (homeClockTimer) clearInterval(homeClockTimer);
   const en = getLanguage() === "en";
-  const panel = card(en ? "Clocks" : "ساعت‌ها", null, "home-clocks");
+  const panel = card(en ? "Local time" : "ساعت محلی", null, "home-clocks");
   const local = $("div", "clock-item");
-  const online = $("div", "clock-item");
   local.append($("span", "clock-label", en ? "Device local time" : "ساعت محلی دستگاه"));
-  const localValue = $("strong", "clock-value", "--:--:--");
-  local.append(localValue);
-  online.append($("span", "clock-label", en ? "Internet-synced time" : "ساعت آنلاین"));
-  const onlineValue = $("strong", "clock-value", "--:--:--");
-  const onlineStatus = $("small", "clock-status", en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…");
-  online.append(onlineValue, onlineStatus);
-  panel.append(local, online);
+  const value = $("strong", "clock-value", "--:--:--");
+  local.append(value);
+  panel.append(local);
   container.append(panel);
-
   const format = date => new Intl.DateTimeFormat(en ? "en-GB" : "fa-IR", {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
   }).format(date);
-  const tick = () => {
-    localValue.textContent = format(new Date());
-    if (onlineClockOffsetMs !== null) {
-      const elapsed = Math.max(0, performance.now() - onlineClockPerfSyncedAt);
-      onlineValue.textContent = format(new Date(Date.now() + onlineClockOffsetMs + elapsed));
-      onlineStatus.textContent = en ? "Synchronized from an internet time source" : "همگام‌شده با مرجع زمان اینترنت";
-    } else {
-      onlineValue.textContent = "--:--:--";
-    }
-  };
+  const tick = () => { value.textContent = format(new Date()); };
   tick();
-  const syncOnlineClock = () => {
-    if (onlineClockRequest) return;
-    const retryDelay = onlineClockOffsetMs === null ? 30 * 1000 : 15 * 60 * 1000;
-    if (Date.now() - onlineClockLastAttemptAt < retryDelay) return;
-    onlineClockLastAttemptAt = Date.now();
-    onlineStatus.textContent = en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…";
-    onlineClockRequest = (async () => {
-      const sources = [
-        { url: "https://timeapi.io/api/Time/current/zone?timeZone=Etc/UTC", parse: d => Date.parse(d.dateTime || d.date || "") },
-        { url: "https://worldtimeapi.org/api/timezone/Etc/UTC", parse: d => Number(d.unixtime) * 1000 }
-      ];
-      let failed = true;
-      for (const source of sources) {
-        const started = performance.now(), controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6500);
-        try {
-          const response = await fetch(source.url,{cache:"no-store",headers:{"Accept":"application/json"},signal:controller.signal});
-          if(!response.ok) throw new Error("Time source unavailable");
-          const data=await response.json(),received=performance.now(),epoch=source.parse(data);
-          if(!Number.isFinite(epoch)||epoch<1000000000000) throw new Error("Invalid time response");
-          onlineClockOffsetMs=epoch-Date.now()+(received-started)/2;
-          onlineClockSyncedAt=Date.now();onlineClockPerfSyncedAt=received;
-          onlineStatus.textContent=en?"Synchronized with an internet time server":"با سرور زمان اینترنت همگام شد";
-          tick();failed=false;break;
-        } catch {} finally { clearTimeout(timeout); }
-      }
-      if(failed){
-        if(onlineClockOffsetMs===null)onlineValue.textContent="--:--:--";
-        onlineStatus.textContent=en?"Could not reach an internet time server. Device time remains separate.":"اتصال به سرورهای زمان برقرار نشد؛ ساعت محلی جداگانه نمایش داده می‌شود.";
-      }
-      onlineClockRequest=null;
-    })();
+  homeClockTimer = setInterval(tick, 1000);
+}
+
+
+function openRecordEditor(collection, item, pageToRefresh = activePage) {
+  const root = document.getElementById("modal-container");
+  if (!root || !item) return;
+  const en = getLanguage() === "en";
+  const excluded = new Set(["id", "createdAt", "updatedAt", "movedAt", "originalCollection"]);
+  const labels = {
+    title: en ? "Title" : "عنوان", name: en ? "Name" : "نام",
+    content: en ? "Notes / content" : "یادداشت / محتوا",
+    description: en ? "Description" : "توضیحات",
+    date: en ? "Date" : "تاریخ", time: en ? "Time" : "ساعت",
+    dueDate: en ? "Due date" : "موعد", status: en ? "Status" : "وضعیت",
+    repeat: en ? "Repeat" : "تکرار", amount: en ? "Amount" : "مبلغ",
+    category: en ? "Category" : "دسته‌بندی", priority: en ? "Priority" : "اولویت",
+    subject: en ? "Subject" : "درس", topic: en ? "Topic" : "موضوع",
+    author: en ? "Author" : "نویسنده", genre: en ? "Genre" : "ژانر",
+    target: en ? "Target" : "هدف", nextStep: en ? "Next step" : "قدم بعدی",
+    highlight: en ? "Highlight" : "نکته مهم", gratitude: en ? "Gratitude" : "قدردانی",
+    influence: en ? "Influence" : "عامل اثرگذار", dayMood: en ? "Mood" : "حال روز",
+    progress: en ? "Progress" : "پیشرفت", minutes: en ? "Minutes" : "دقایق",
+    energy: en ? "Energy" : "انرژی", moodLevel: en ? "Mood level" : "سطح حال",
+    rating: en ? "Rating" : "امتیاز", platform: en ? "Platform" : "پلتفرم",
+    totalPages: en ? "Total pages" : "تعداد صفحات", currentPage: en ? "Current page" : "صفحه فعلی",
+    deadline: en ? "Deadline" : "مهلت", mediaType: en ? "Media type" : "نوع محتوا",
+    difficulty: en ? "Difficulty" : "سختی"
   };
-  syncOnlineClock();
-  homeClockTimer = setInterval(() => {
-    tick();
-    syncOnlineClock();
-  }, 1000);
+  const overlay = $("div", "planner-modal-backdrop record-editor-backdrop");
+  const dialog = $("section", "planner-modal record-editor-dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  const heading = $("div", "planner-modal-heading");
+  heading.append($("strong", "", en ? "Edit entry" : "ویرایش مورد"), button("×", "planner-modal-close", () => root.replaceChildren()));
+  const form = $("form", "record-editor-form");
+  const controls = {};
+  Object.entries(item).forEach(([key, value]) => {
+    if (excluded.has(key) || value === null || value === undefined || typeof value === "object" && !Array.isArray(value)) return;
+    if (typeof value === "boolean") {
+      const input = $("input", "form-control"); input.type = "checkbox"; input.checked = value;
+      controls[key] = input;
+      const wrap = $("label", "form-field record-editor-check");
+      wrap.append(input, $("span", "field-label", labels[key] || key));
+      form.append(wrap);
+      return;
+    }
+    let input;
+    if (Array.isArray(value)) {
+      input = $("textarea", "form-control"); input.rows = 3; input.value = value.join("\n");
+    } else if (["content", "description", "note", "details", "text", "body", "highlight", "gratitude", "influence", "nextStep"].includes(key)) {
+      input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
+    } else {
+      input = $("input", "form-control");
+      input.type = /date|deadline|dueDate/i.test(key) ? "date" : /^time$/i.test(key) ? "time" : typeof value === "number" ? "number" : "text";
+      input.value = String(value);
+    }
+    controls[key] = input;
+    form.append(field(labels[key] || key, input));
+  });
+  form.append(submitButton(en ? "Save changes" : "ذخیره تغییرات", "btn-primary"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const updates = {};
+    Object.entries(controls).forEach(([key, input]) => {
+      if (input.type === "checkbox") updates[key] = input.checked;
+      else if (Array.isArray(item[key])) updates[key] = input.value.split("\n").map(x => x.trim()).filter(Boolean);
+      else if (typeof item[key] === "number") updates[key] = input.value === "" ? 0 : Number(input.value);
+      else updates[key] = input.value;
+    });
+    if (updateItem(collection, item.id, updates)) {
+      root.replaceChildren();
+      showToast(en ? "Changes saved" : "تغییرات ذخیره شد");
+      renderPage(pageToRefresh);
+    } else showToast(en ? "Could not update this entry" : "ویرایش این مورد انجام نشد", "warning");
+  });
+  dialog.append(heading, form);
+  overlay.append(dialog);
+  overlay.addEventListener("click", event => { if (event.target === overlay) root.replaceChildren(); });
+  root.replaceChildren(overlay);
+  form.querySelector("input,textarea,select")?.focus();
 }
 
 function renderHome(container) {
@@ -381,7 +404,7 @@ function taskRow(task) {
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
-  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
+  actions.append(iconButton("pencil", "ویرایش",()=>openRecordEditor("tasks",task,"tasks")));\n  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
   actions.append(iconButton("trash-2", "حذف",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
   row.append(check,body,actions);
   if(task.status==="completed") row.classList.add("is-complete");
@@ -438,7 +461,7 @@ function renderReminders(container){
     if(item.content)body.append($("p","record-description",item.content));
     const dateText=item.date?faDate(item.date):"—";
     body.append($("small","record-date",dateText+" · "+(item.time||"—")+" · "+(repeatLabels[item.repeat||"none"])));
-    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("reminders",item.id);renderPage("reminders");}));
+    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("reminders",item,"reminders")));\n    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("reminders",item.id);renderPage("reminders");}));
     actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("reminders",item.id);renderPage("reminders");}));
     row.append(body,actions);return row;
   });
@@ -587,7 +610,7 @@ function renderCollection(container,page){
       if(item.content)body.append($("p","record-description",item.content));
       if(page==="goals"&&Number.isFinite(Number(item.progress))){const track=$("div","finance-progress-track"),bar=$("span","finance-progress-fill");bar.style.width=Math.max(0,Math.min(100,Number(item.progress)))+"%";track.append(bar);body.append(track);}
       const actions=$("div","record-actions");
-      actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
+      actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor(collection,item,page)));\n      actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
       actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
       row.append(body,actions);records.append(row);
     });
@@ -743,7 +766,7 @@ function renderHabitGarden(container){
     });
     checkin.disabled=doneToday;
     const actions=$("div","garden-actions");
-    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
+    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("habits",habit,"habit-garden")),iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
     article.append(terrarium,meta,checkin,actions);grid.append(article);
   });
   container.append(grid);
@@ -822,7 +845,7 @@ function renderCalendar(container){
     matching.forEach(event=>{
       const row=$("div","calendar-event-row");
       row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title||""));
-      row.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      row.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("events",event,"calendar")),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
       selectedPanel.append(row);
     });
   }
@@ -1496,6 +1519,7 @@ function openSearch(){
       const route=({events:"calendar",journalEntries:"journal",dailyReviews:"journal",moodEntries:"mood",studySubjects:"study",studySessions:"study",transactions:"finance",books:"bookshelf",supportRequests:"support",habits:"habit-garden",focusSessions:"focus"})[result.collection]||result.collection;
       closeSearch();
       navigateTo(route);
+      setTimeout(() => openRecordEditor(result.collection, result.item, route), 80);
     });
   }
   input.addEventListener("input",runSearch);
