@@ -93,6 +93,17 @@ const EN_TEXT = {
 ,"خانه":"Home","تقویم":"Calendar","وظایف":"Tasks","دفتر روزانه":"Journal","تمرکز":"Focus","مطالعه":"Study","مدیریت مالی":"Finance","آمار":"Statistics","برنامه‌ریز هوشمند":"AI Planner","یادآورها":"Reminders","باغ عادت‌ها":"Habit Garden","حال و انرژی":"Mood & Energy","کتابخانه":"Bookshelf","فهرست تماشا":"Watchlist","یادداشت‌ها":"Notes","داشبورد زندگی":"Life Dashboard","تنظیمات":"Settings","پشتیبانی":"Support","بایگانی":"Archive","زباله‌دان":"Trash","پروفایل":"Profile","ثبت‌نام":"Sign up","جستجو":"Search","اعلان‌ها":"Notifications","سطل زباله":"Trash","عنوان ":"Title ","مهمان":"Guest","پروفایل من":"My profile","شناسهٔ کاربری: ":"User ID: ","ساخت حساب کاربری":"Create account","بازگشت":"Back","غرور و تعصب":"Pride and Prejudice","جین آستن":"Jane Austen","رمان کلاسیک":"Classic novel","آن در گرین گیبلز":"Anne of Green Gables","ال. ام. مونتگمری":"L. M. Montgomery","داستان":"Fiction","هابیت":"The Hobbit","جی. آر. آر. تالکین":"J. R. R. Tolkien","فانتزی":"Fantasy","شازده کوچولو":"The Little Prince","آنتوان دو سنت‌اگزوپری":"Antoine de Saint-Exupéry","درون و بیرون":"Inside Out","انیمیشن":"Animation","فیلم":"Film","میان‌ستاره‌ای":"Interstellar","علمی‌تخیلی":"Science fiction","سیاره زمین":"Planet Earth","مستند طبیعت":"Nature documentary","مستند":"Documentary","شهر اشباح":"Spirited Away","چند کتاب برای شروع":"A few books to get started","پیشنهادهایی برای فهرست تماشا":"Watchlist ideas","موارد من · ":"My items · ","تقویم شمسی تو؛ رویدادها دقیقاً روی روز خودشان.":"Your Jalali calendar, with every event in its place.","امروز":"Today","ماه قبل":"Previous month","ماه بعد":"Next month","ی":"Sat","د":"Sun","س":"Mon","چ":"Tue","پ":"Wed","ج":"Thu","ش":"Fri","، ":" · "," رویداد":" events","افزودن رویداد":"Add event","برای این روز رویدادی ثبت نشده است.":"No events for this day.","رویداد جدید":"New event","حال‌وهوای کامل ظاهری برنامه را انتخاب کن.":"Choose a complete visual atmosphere.","زبان رابط برنامه":"Interface language","قالب نمایش اعداد":"Number format","اعداد فارسی":"Persian digits","اعداد انگلیسی":"Western digits","شروع هفته":"Week starts on","شنبه":"Saturday","یکشنبه":"Sunday","دستیار هوشمند":"AI assistant","مشخص کن دستیار برنامه‌ریزی چطور از اطلاعات برنامه استفاده کند.":"Choose how the planning assistant may use your planner information.","فعال بودن دستیار هوشمند":"Enable AI assistant","اجازه استفاده از اطلاعات همه بخش‌ها":"Allow use of information from all sections","پیشنهاد برنامه روزانه":"Daily planning suggestions","تقسیم کارهای بزرگ به قدم‌های کوچک":"Break large tasks into smaller steps","ارزیابی و امتیازدهی روزانه":"Daily review and scoring","سبک پاسخ‌گویی دستیار":"Assistant response style","متعادل":"Balanced","صمیمی":"Friendly","خلاصه":"Concise","با جزئیات":"Detailed","نمایش دستیار در همه بخش‌ها":"Show AI entry points in all sections","اندازه نوشته":"Text size","فونت فارسی":"Persian font","فشردگی چیدمان":"Layout density","راحت":"Comfortable","فشرده":"Compact","بی نازنین":"B Nazanin","وزیرمتن":"Vazirmatn","امتیاز روزانه من از ۲۰":"My daily score out of 20","ارزیابی دستیار هوشمند":"Rate the assistant","اعلان‌ها و یادآورها":"Notifications and reminders","فعال بودن اعلان‌ها":"Enable notifications","یادآوری موعد وظایف":"Task due reminders","یادآوری رویدادها":"Event reminders","یادآوری عادت‌ها":"Habit reminders","یادآوری ارزیابی روزانه":"Daily review reminder","ساعت ارزیابی روزانه":"Daily review time","حریم خصوصی و داده‌ها":"Privacy and data","اطلاعات فعلی برنامه در حافظه محلی همین مرورگر ذخیره می‌شود.":"Planner data is currently stored locally in this browser.","دریافت نسخه پشتیبان":"Export backup","پاک‌کردن اطلاعات محلی برنامه":"Clear local planner data","حساب و پروفایل":"Account and profile","نام نمایشی و شناسه حساب خود را مدیریت کن.":"Manage your display name and account ID.","اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.":"Eitaa connection is available in the Eitaa mini app.","مجوز پیام‌رسانی داده نشد.":"Messaging permission was not granted.","مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.":"Permission saved; server delivery is not configured yet.","تنظیم ذخیره شد.":"Setting saved.","مرکز کامل مدیریت و شخصی‌سازی مای پلنر.":"Your complete My Planner control center.","فونت و چیدمان":"Typography and layout","زبان، تقویم و نمایش":"Language, calendar, and display","مفید بود":"Helpful","مفید نبود":"Not helpful","همه اطلاعات محلی پاک شود؟":"Delete all local data?","این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر.":"This cannot be undone. Export a backup first if needed.","انصراف":"Cancel","پاک‌کردن همه":"Delete everything","نمایش پروفایل":"View profile","روند فعالیت وظایف · ۷ روز اخیر":"Task activity · last 7 days","وضعیت وظایف":"Task status","نمودارها و روند پیشرفتت را یک‌جا ببین.":"See your charts and progress in one place.","فضای شخصی تو برای برنامه‌ریزی، رشد و پیشرفت.":"Your personal space to plan, grow, and make progress.","ثبت‌نام می‌کنم":"Create an account","ورود به‌عنوان مهمان":"Continue as guest","ساخت حساب My Planner":"Create your My Planner account","روش ساخت حساب را انتخاب کن. ثبت‌نام ایمیلی و تلفنی از سرویس امن Appwrite استفاده می‌کند.":"Choose a sign-up method. Email and phone authentication use Appwrite.","ایمیل":"Email","شماره موبایل":"Mobile number","ایتا":"Eitaa","نام نمایشی":"Display name","گذرواژه":"Password","گذرواژه (حداقل ۸ نویسه)":"Password (at least 8 characters)","در حال ساخت حساب…":"Creating account…","حساب کاربری ساخته شد.":"Account created.","این ایمیل قبلاً ثبت شده است؛ از ورود استفاده کن.":"This email is already registered. Try signing in.","ایمیل یا شرایط گذرواژه را بررسی کن.":"Check the email and password requirements.","ایمیل یا گذرواژه پذیرفته نشد.":"The email or password was not accepted.","ساخت حساب ناموفق بود: ":"Account creation failed: ","ساخت حساب":"Create account","شماره موبایل با کد کشور":"Phone number with country code","کد پیامک‌شده":"SMS code","کد ارسال‌شده به شماره‌ات را وارد کن.":"Enter the code sent to your phone.","کد تأیید":"Verification code","تأیید و ادامه":"Verify and continue","تأیید شماره ناموفق بود: ":"Phone verification failed: ","ثبت‌نام تلفنی در دسترس نیست: ":"Phone sign-up is unavailable: ","ارسال کد تأیید":"Send verification code","شروع دوباره":"Restart","حساب مهمان؛ اطلاعات فعلاً روی همین دستگاه ذخیره می‌شود.":"Guest account; data is currently stored on this device.","دستیار هوشمند این بخش":"AI assistant for this section","این بخش را همراه با زمینه‌اش به دستیار هوشمند بفرست.":"Send this section as context to the AI assistant.","گفت‌وگو درباره این بخش":"Discuss this section"
 
 };
+Object.assign(EN_TEXT, {
+"دستیارهای هوشمند My Planner":"My Planner AI assistants",
+"گفت‌وگوی دوستانه":"Friendly chat","برنامه‌ریزی":"Planning","کمک‌درسی و مطالعه":"Study help","نویسنده":"Writer","تحلیلگر":"Analyst",
+"گفت‌وگوهای قبلی":"Previous conversations","گفت‌وگوی جدید":"New conversation","گفت‌وگو":"Conversation","اتصال هوش مصنوعی":"AI connection",
+"پیامت را بنوی…":"Write your message…","پیامت":"Your message","هنوز گفت‌وگویی ثبت نشده است.":"No conversations yet.",
+"آزمون از متن درس":"Quiz from your study text","سؤال‌سازی عادی":"Regular questions","سؤال‌سازی با هوش مصنوعی":"AI question generation",
+"در حالت عادی سؤال‌ها با قواعد معمولی از متن استخراج می‌شوند؛ در حالت AI، متن تحلیل می‌شود و سؤال‌های متنوع‌تری طراحی می‌شوند.":"Regular mode extracts questions locally. AI mode analyzes the text and creates more varied questions.",
+"متن درس یا جزوه‌ات را اینجا وارد کن…":"Paste your study text here…","ساخت آزمون عادی":"Create regular quiz","ساخت سؤال با هوش مصنوعی":"Generate with AI",
+"پیشنهاد هوشمند این تب":"AI suggestion for this section","دریافت پیشنهاد":"Get a suggestion","در حال بررسی…":"Thinking…",
+"ارزیابی روزانه هوشمند":"Daily AI review","بستن":"Dismiss"
+});
 Object.assign(EN_TEXT, {"خانه":"Home","تقویم":"Calendar","وظایف":"Tasks","دفتر روزانه":"Journal","تمرکز":"Focus","مطالعه":"Study","مدیریت مالی":"Finance","آمار":"Statistics","برنامه‌ریز هوشمند":"AI Planner","یادآورها":"Reminders","باغ عادت‌ها":"Habit Garden","حال و انرژی":"Mood & Energy","کتابخانه":"Bookshelf","فهرست تماشا":"Watchlist","یادداشت‌ها":"Notes","داشبورد زندگی":"Life Dashboard","تنظیمات":"Settings","پشتیبانی":"Support","بایگانی":"Archive","زباله‌دان":"Trash","پروفایل":"Profile","ثبت‌نام":"Sign up","جستجو":"Search","اعلان‌ها":"Notifications","سطل زباله":"Trash","عنوان ":"Title ","موعد: ":"Due: ","مهمان":"Guest","پروفایل من":"My profile","شناسهٔ کاربری: ":"User ID: ","ساخت حساب کاربری":"Create account","بازگشت":"Back","غرور و تعصب":"Pride and Prejudice","جین آستن":"Jane Austen","رمان کلاسیک":"Classic novel","آن در گرین گیبلز":"Anne of Green Gables","ال. ام. مونتگمری":"L. M. Montgomery","داستان":"Fiction","هابیت":"The Hobbit","جی. آر. آر. تالکین":"J. R. R. Tolkien","فانتزی":"Fantasy","شازده کوچولو":"The Little Prince","آنتوان دو سنت‌اگزوپری":"Antoine de Saint-Exupéry","درون و بیرون":"Inside Out","انیمیشن":"Animation","فیلم":"Movie","میان‌ستاره‌ای":"Interstellar","علمی‌تخیلی":"Science fiction","سیاره زمین":"Planet Earth","مستند طبیعت":"Nature documentary","مستند":"Documentary","شهر اشباح":"Spirited Away","چند کتاب برای شروع":"A few books to get started","پیشنهادهایی برای فهرست تماشا":"Ideas for your watchlist","موارد من · ":"My items · ","تقویم شمسی تو؛ رویدادها دقیقاً روی روز خودشان.":"Your Jalali calendar, with every event on its day.","امروز":"Today","ماه قبل":"Previous month","ماه بعد":"Next month","ی":"Sun","د":"Mon","س":"Tue","چ":"Wed","پ":"Thu","ج":"Fri","ش":"Sat","، ":" · "," رویداد":" events","افزودن رویداد":"Add event","برای این روز رویدادی ثبت نشده است.":"No events for this day.","رویداد جدید":"New event","رویدادها":"Events","حال‌وهوای کامل ظاهری برنامه را انتخاب کن.":"Choose a complete visual style.","زبان رابط برنامه":"Interface language","قالب نمایش اعداد":"Number format","اعداد فارسی":"Persian digits","اعداد انگلیسی":"Western digits","شروع هفته":"Week starts on","شنبه":"Saturday","یکشنبه":"Sunday","دستیار هوشمند":"AI assistant","مشخص کن دستیار برنامه‌ریزی چطور از اطلاعات برنامه استفاده کند.":"Control how the planning assistant uses your planner data.","فعال بودن دستیار هوشمند":"Enable AI assistant","اجازه استفاده از اطلاعات همه بخش‌ها":"Allow access to information from all sections","پیشنهاد برنامه روزانه":"Daily planning suggestions","تقسیم کارهای بزرگ به قدم‌های کوچک":"Break large tasks into smaller steps","ارزیابی و امتیازدهی روزانه":"Daily review and scoring","سبک پاسخ‌گویی دستیار":"Assistant response style","متعادل":"Balanced","صمیمی":"Friendly","خلاصه":"Concise","با جزئیات":"Detailed","نمایش دستیار در همه بخش‌ها":"Show AI entry points in every section","اندازه نوشته":"Text size","فونت فارسی":"Persian font","فشردگی چیدمان":"Layout density","راحت":"Comfortable","فشرده":"Compact","بی نازنین":"B Nazanin","وزیرمتن":"Vazirmatn","امتیاز روزانه من از ۲۰":"My daily score out of 20","ارزیابی دستیار هوشمند":"Rate the assistant","اعلان‌ها و یادآورها":"Notifications & reminders","فعال بودن اعلان‌ها":"Enable notifications","یادآوری موعد وظایف":"Task due reminders","یادآوری رویدادها":"Event reminders","یادآوری عادت‌ها":"Habit reminders","یادآوری ارزیابی روزانه":"Daily review reminder","ساعت ارزیابی روزانه":"Daily review time","حریم خصوصی و داده‌ها":"Privacy & data","اطلاعات فعلی برنامه در حافظه محلی همین مرورگر ذخیره می‌شود.":"Your current planner data is stored locally in this browser.","دریافت نسخه پشتیبان":"Export backup","پاک‌کردن اطلاعات محلی برنامه":"Clear local planner data","حساب و پروفایل":"Account & profile","نام نمایشی و شناسه حساب خود را مدیریت کن.":"Manage your display name and account identity.","اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.":"Eitaa connection is available inside the Eitaa mini app.","مجوز پیام‌رسانی داده نشد.":"Messaging permission was not granted.","مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.":"Permission saved; server delivery is not configured yet.","تنظیم ذخیره شد.":"Setting saved.","مرکز کامل مدیریت و شخصی‌سازی مای پلنر.":"Your complete planner control center.","فونت و چیدمان":"Typography & layout","زبان، تقویم و نمایش":"Language, calendar & display","مفید بود":"Helpful","مفید نبود":"Not helpful","همه اطلاعات محلی پاک شود؟":"Delete all local data?","این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر.":"This cannot be undone. Export a backup first if needed.","انصراف":"Cancel","پاک‌کردن همه":"Delete everything","نمایش پروفایل":"View profile","روند فعالیت وظایف · ۷ روز اخیر":"Task activity · last 7 days","وضعیت وظایف":"Task status"," انجام‌شده · ":" completed · "," باقی‌مانده":" remaining","نمودارها و روند پیشرفتت را یک‌جا ببین.":"See your charts and progress in one place.","فضای شخصی تو برای برنامه‌ریزی، رشد و پیشرفت.":"Your personal space to plan, grow, and make progress.","ثبت‌نام می‌کنم":"Create account","ورود به‌عنوان مهمان":"Continue as guest","ساخت حساب My Planner":"Create your My Planner account","روش ساخت حساب را انتخاب کن. ثبت‌نام ایمیلی و تلفنی از سرویس امن Appwrite استفاده می‌کند.":"Choose a sign-up method. Email and phone authentication use Appwrite.","ایمیل":"Email","شماره موبایل":"Mobile number","ایتا":"Eitaa","ورود با ایتا به تأیید امن اطلاعات برنامک در سمت سرور نیاز دارد. این بخش هنوز فعال نشده و شناسهٔ تأییدنشده را به‌عنوان حساب معتبر قبول نمی‌کنیم.":"Eitaa sign-in requires secure server-side verification of mini-app data. This is not enabled yet.","سرویس ورود بارگذاری نشده است. اتصال اینترنت را بررسی و برنامه را دوباره بارگذاری کن.":"Authentication did not load. Check your connection and reload the app.","نام نمایشی":"Display name","گذرواژه (حداقل ۸ نویسه)":"Password (at least 8 characters)","گذرواژه":"Password","در حال ساخت حساب…":"Creating account…","حساب کاربری ساخته شد.":"Your account was created.","این ایمیل قبلاً ثبت شده است؛ از ورود استفاده کن.":"This email is already registered. Try signing in.","ایمیل یا شرایط گذرواژه را بررسی کن.":"Check the email and password requirements.","ایمیل یا گذرواژه پذیرفته نشد.":"The email or password was not accepted.","ساخت حساب ناموفق بود: ":"Account creation failed: ","ساخت حساب":"Create account","شماره موبایل با کد کشور":"Phone number with country code","کد پیامک‌شده":"SMS verification code","کد ارسال‌شده به شماره‌ات را وارد کن.":"Enter the verification code sent to your phone.","کد تأیید":"Verification code","تأیید و ادامه":"Verify and continue","تأیید شماره ناموفق بود: ":"Phone verification failed: ","ثبت‌نام تلفنی در دسترس نیست: ":"Phone sign-up is unavailable: ","ارسال کد تأیید":"Send verification code"});
 
 function localizeRenderedPage(root) {
@@ -1322,102 +1333,99 @@ async function checkDailyAIReview(){
     window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
   }catch(error){console.warn("Daily AI review was not generated:",error);}
 }
+const AI_CHAT_STORAGE_KEY="my-planner-ai-conversations-v1";
+const AI_ASSISTANTS=[
+  {id:"friendly",fa:"گفت‌وگوی دوستانه",en:"Friendly chat",instruction:"Act as a friendly, respectful everyday conversation assistant. Be warm, clear, and age-appropriate."},
+  {id:"planning",fa:"برنامه‌ریزی",en:"Planning",instruction:"Act as a practical planning assistant. Suggest realistic priorities and lighter plans on busy days. Never change schedules or tasks; ask for approval."},
+  {id:"study",fa:"کمک‌درسی و مطالعه",en:"Study help",instruction:"Act as a patient study tutor. Explain concepts step by step, ask learning questions, and do not invent facts."},
+  {id:"writer",fa:"نویسنده",en:"Writer",instruction:"Act as a writing assistant. Help draft, edit, summarize, and adjust tone while preserving the user's intent."},
+  {id:"analyst",fa:"تحلیلگر",en:"Analyst",instruction:"Act as a careful progress analyst. Use only provided data, explain uncertainty, and never judge the user's worth."}
+];
+function readAIConversations(){
+  try{const value=JSON.parse(localStorage.getItem(AI_CHAT_STORAGE_KEY)||"{}");return value&&typeof value==="object"?value:{};}catch{return {};}
+}
+function saveAIConversations(value){try{localStorage.setItem(AI_CHAT_STORAGE_KEY,JSON.stringify(value));return true;}catch{return false;}}
 function renderAIPlanner(container){
-  const en=getLanguage()==="en",state=getState();
-  const contextPage=sessionStorage.getItem("my-planner-ai-context")||"home";
-  const collection=COLLECTIONS[contextPage]||"tasks";
-  const items=state[collection]||[];
-  const pending=(state.tasks||[]).filter(task=>task.status!=="completed");
-  const completed=(state.tasks||[]).filter(task=>task.status==="completed");
-  const contextNames=PAGE_TITLES_EN[contextPage]||contextPage;
-  const endpoint="https://my-planner-ai.panisahajizadeh.workers.dev/api/chat";
-  const history=[];
-  container.append(pageHeading("ai-planner",en?"Your My Planner AI assistant.":"دستیار هوشمند My Planner"));
-  const status=card(en?"Workers AI connection":"اتصال Workers AI",null,"insight-card");
-  status.append($("p","insight-copy",en?"AI replies use your signed-in account. Planner information is shared only when the matching section permission is enabled in Settings.":"پاسخ‌های AI با حساب واردشده دریافت می‌شوند. اطلاعات برنامه فقط وقتی ارسال می‌شود که مجوز همان بخش را در تنظیمات فعال کرده باشی."));
-  const identity=getIdentity();
-  const signedIn=identity?.type==="account"&&Boolean(account);
-  if(!signedIn){
-    status.append($("p","settings-hint",en?"Sign in with your email account to use the AI assistant. Guest sessions are not sent to the AI service.":"برای استفاده از دستیار هوشمند، ابتدا با حساب ایمیلی وارد شو. نشست مهمان به سرویس AI فرستاده نمی‌شود."));
-    status.append(button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-primary",()=>navigateTo("register")));
-    container.append(status);
-    return;
-  }
-  const sectionAccess=buildSectionAIContext(contextPage,state);
-  const contextAllowed=Boolean(state.settings?.aiEnabled&&sectionAccess.key&&state.settings[sectionAccess.key]);
-  const contextSummary=()=>{
-    const tasks=state.tasks||[];
-    const focus=state.focusSessions||[];
-    const study=state.studySessions||[];
-    const minutes=focus.reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    const studyMinutes=study.reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    return {
-      selectedSection:contextNames,
-      selectedSectionSavedItems:items.length,
-      openTasks:pending.length,
-      completedTasks:completed.length,
-      totalTasks:tasks.length,
-      recordedFocusMinutes:minutes,
-      recordedStudyMinutes:studyMinutes,
-      activeGoals:(state.goals||[]).filter(x=>x.status!=="completed").length,
-      completedGoals:(state.goals||[]).filter(x=>x.status==="completed").length
-    };
-  };
+  const en=getLanguage()==="en",state=getState(),endpoint="https://my-planner-ai.panisahajizadeh.workers.dev/api/chat";
+  container.append(pageHeading("ai-planner",en?"Your My Planner AI assistants":"دستیارهای هوشمند My Planner"));
+  const status=card(en?"AI connection":"اتصال هوش مصنوعی",null,"insight-card");
+  status.append($("p","insight-copy",en?"Use the five independent assistants below. Conversation history is stored only in this browser. Section access is managed in Settings.":"از پنج دستیار مستقل زیر استفاده کن. تاریخچه گفت‌وگوها فقط در همین مرورگر ذخیره می‌شود و مجوز دسترسی به بخش‌ها از تنظیمات کنترل می‌شود."));
+  const identity=getIdentity(),signedIn=identity?.type==="account"&&Boolean(account);
+  if(!signedIn){status.append($("p","settings-hint",en?"Sign in with your email account to use AI.":"برای استفاده از هوش مصنوعی ابتدا با حساب ایمیلی وارد شو."),button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-primary",()=>navigateTo("register")));container.append(status);return;}
+  if(!state.settings?.aiEnabled){status.append($("p","settings-hint",en?"Enable AI assistant features in Settings to continue.":"برای استفاده از دستیارها، قابلیت دستیار هوشمند را در تنظیمات فعال کن."),button(en?"Open Settings":"رفتن به تنظیمات","btn-secondary",()=>navigateTo("settings")));container.append(status);return;}
+  const stored=readAIConversations();
+  AI_ASSISTANTS.forEach(item=>{if(!Array.isArray(stored[item.id]))stored[item.id]=[];});
+  let activeMode="friendly",currentId=null,showHistory=false;
+  const modeBar=$("div","ai-assistant-modebar");
+  const historyPanel=card(en?"Previous conversations":"گفت‌وگوهای قبلی",null,"ai-history-panel");
   const chat=card(en?"Conversation":"گفت‌وگو",null,"settings-panel");
-  const transcript=$("div","ai-chat-transcript");
-  transcript.setAttribute("aria-live","polite");
-  const addMessage=(role,content)=>{
-    const row=$("div",role==="user"?"ai-message ai-message-user":"ai-message ai-message-assistant");
-    row.style.cssText="padding:12px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:95%;"+(role==="user"?"margin-inline-start:auto;background:var(--accent-soft,rgba(100,130,220,.16));":"margin-inline-end:auto;background:var(--surface-2,rgba(128,128,128,.10));");
-    row.textContent=content;
-    transcript.append(row);
-    transcript.scrollTop=transcript.scrollHeight;
-  };
-  addMessage("assistant",en?"Hello! I can help you plan, study, break tasks into steps, and review your progress. I will only receive planner summaries when you explicitly allow it.":"سلام! می‌توانم برای برنامه‌ریزی، مطالعه، خردکردن کارها و مرور پیشرفت کمکت کنم. خلاصهٔ اطلاعات برنامه فقط وقتی ارسال می‌شود که خودت اجازه بدهی.");
-  const form=$("form","inline-form");
-  const prompt=$("textarea","form-control");
-  prompt.rows=3;
-  prompt.maxLength=3000;
-  prompt.placeholder=en?"Write your question…":"سؤالت را اینجا بنویس…";
-  prompt.required=true;
+  const chatTitle=$("h3","ai-chat-title");
+  const transcript=$("div","ai-chat-transcript");transcript.setAttribute("aria-live","polite");
+  const form=$("form","inline-form"),prompt=$("textarea","form-control");prompt.rows=3;prompt.maxLength=3000;prompt.placeholder=en?"Write your message…":"پیامت را بنویس…";prompt.required=true;
   const send=submitButton(en?"Send":"ارسال","btn-primary");
-  const note=$("p","settings-hint",en?"AI can make mistakes. Planner context is controlled in Settings and is sent only with the matching permission.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. دسترسی به اطلاعات برنامه از تنظیمات کنترل می‌شود و فقط با مجوز همان بخش ارسال خواهد شد.");
+  const note=$("p","settings-hint",en?"AI may make mistakes. Your chats stay on this device and are not synced to other devices.":"پاسخ‌های AI ممکن است اشتباه باشند. گفت‌وگوها فقط روی همین دستگاه ذخیره می‌شوند و بین دستگاه‌ها همگام‌سازی نمی‌شوند.");
   form.append(field(en?"Your message":"پیامت",prompt),send);
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const message=prompt.value.trim();
-    if(!message)return;
-    prompt.value="";
-    addMessage("user",message);
-    history.push({role:"user",content:message});
-    if(history.length>10)history.splice(0,2);
-    send.disabled=true;
-    send.textContent=en?"Thinking…":"در حال پاسخ‌گویی…";
-    try{
-      const token=await account.createJWT();
-      if(!token?.jwt)throw new Error("Could not create a secure account token.");
-      const payload={messages:history,includeContext:contextAllowed,context:contextAllowed?sectionAccess.context:null,language:en?"en":"fa"};
-      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify(payload)});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
-      const answer=String(result.reply||"").trim();
-      if(!answer)throw new Error(en?"The AI returned an empty response.":"پاسخ دریافتی خالی بود.");
-      history.push({role:"assistant",content:answer});
-      addMessage("assistant",answer);
-    }catch(error){
-      history.pop();
-      addMessage("assistant",(en?"Connection error: ":"خطا در اتصال: ")+String(error?.message||error));
-    }finally{
-      send.disabled=false;
-      send.textContent=en?"Send":"ارسال";
-      prompt.focus();
-    }
+  const newButton=button(en?"New conversation":"گفت‌وگوی جدید","btn-secondary",()=>createConversation());
+  const historyButton=button(en?"Previous conversations":"گفت‌وگوهای قبلی","btn-secondary",()=>{showHistory=!showHistory;renderHistory();});
+  const toolbar=$("div","ai-assistant-toolbar");toolbar.append(newButton,historyButton);
+  function currentAssistant(){return AI_ASSISTANTS.find(x=>x.id===activeMode)||AI_ASSISTANTS[0];}
+  function currentConversation(){return stored[activeMode].find(x=>x.id===currentId)||null;}
+  function persist(){saveAIConversations(stored);}
+  function createConversation(){
+    const conversation={id:crypto.randomUUID(),title:en?"New conversation":"گفت‌وگوی جدید",messages:[],updatedAt:new Date().toISOString()};
+    stored[activeMode].unshift(conversation);currentId=conversation.id;persist();renderChat();renderHistory();
+  }
+  function ensureConversation(){if(!currentConversation())createConversation();}
+  function renderHistory(){
+    historyPanel.replaceChildren($("h3","",en?"Previous conversations":"گفت‌وگوهای قبلی"));
+    historyPanel.hidden=!showHistory;
+    const entries=stored[activeMode];
+    if(!entries.length){historyPanel.append(empty(en?"No conversations yet.":"هنوز گفت‌وگویی ثبت نشده است."));return;}
+    entries.forEach(conversation=>{
+      const row=$("div","ai-history-row"),open=button(conversation.title|| (en?"Untitled":"بدون عنوان"),"btn-secondary",()=>{currentId=conversation.id;showHistory=false;renderChat();renderHistory();});
+      const rename=iconButton("pencil",en?"Rename":"تغییر نام",()=>{const next=window.prompt(en?"Conversation name":"نام گفت‌وگو",conversation.title||"");if(next&&next.trim()){conversation.title=next.trim().slice(0,70);persist();renderHistory();renderChat();}});
+      const remove=iconButton("trash-2",en?"Delete":"حذف",()=>{if(!window.confirm(en?"Delete this conversation?":"این گفت‌وگو حذف شود؟"))return;stored[activeMode]=stored[activeMode].filter(x=>x.id!==conversation.id);if(currentId===conversation.id)currentId=null;persist();if(!currentConversation())createConversation();renderHistory();});
+      row.append(open,rename,remove);historyPanel.append(row);
+    });
+  }
+  function renderChat(){
+    ensureConversation();const conversation=currentConversation();chatTitle.textContent=conversation.title;transcript.replaceChildren();
+    if(!conversation.messages.length){const welcome=en?"Hello! Choose a task and I’ll help you with it.":"سلام! موضوعت را بگو تا در همین زمینه کمکت کنم.";const bubble=$("div","ai-message ai-message-assistant",welcome);transcript.append(bubble);}
+    conversation.messages.forEach(message=>{const bubble=$("div",message.role==="user"?"ai-message ai-message-user":"ai-message ai-message-assistant",message.content);bubble.style.whiteSpace="pre-wrap";transcript.append(bubble);});
+    transcript.scrollTop=transcript.scrollHeight;
+  }
+  function selectMode(mode){
+    activeMode=mode;currentId=stored[mode][0]?.id||null;
+    modeBar.querySelectorAll("button").forEach(buttonNode=>buttonNode.classList.toggle("is-active",buttonNode.dataset.mode===mode));
+    renderChat();renderHistory();
+  }
+  AI_ASSISTANTS.forEach(assistant=>{
+    const control=button(en?assistant.en:assistant.fa,"btn-secondary",()=>selectMode(assistant.id));
+    control.dataset.mode=assistant.id;modeBar.append(control);
   });
-  chat.append(transcript,form,note);
-  const summary=card(en?"Current section":"بخش انتخاب‌شده",null,"settings-panel");
-  summary.append($("p","settings-hint",en?contextNames+": "+items.length+" saved items. "+pending.length+" open tasks.":"بخش "+contextNames+" شامل "+items.length+" مورد ثبت‌شده و "+pending.length+" وظیفهٔ باز است."));
-  summary.append(button(en?"Back to this section":"بازگشت به همین بخش","btn-secondary",()=>navigateTo(contextPage)));
-  container.append(status,chat,summary);
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();const message=prompt.value.trim();if(!message)return;
+    ensureConversation();const conversation=currentConversation();prompt.value="";
+    const assistant=currentAssistant(),userMessage={role:"user",content:assistant.instruction+"\n\n"+message};
+    conversation.messages.push(userMessage);if(conversation.messages.length>10)conversation.messages.splice(0,2);
+    conversation.updatedAt=new Date().toISOString();persist();renderChat();
+    send.disabled=true;send.textContent=en?"Thinking…":"در حال پاسخ‌گویی…";
+    try{
+      const section={planning:"tasks",study:"study",analyst:"statistics",writer:"notes"}[activeMode];
+      const access=section?buildSectionAIContext(section,getState()):{key:null,context:null};
+      const latest=getState().settings||{},includeContext=Boolean(access.key&&latest[access.key]);
+      const token=await account.createJWT();if(!token?.jwt)throw new Error("Could not create a secure account token.");
+      const messages=conversation.messages.slice(-10).map(item=>({role:item.role,content:item.content}));
+      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify({messages,includeContext,context:includeContext?access.context:null,language:en?"en":"fa"})});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
+      const answer=String(result.reply||"").trim();if(!answer)throw new Error(en?"The AI returned an empty response.":"پاسخ هوش مصنوعی خالی بود.");
+      conversation.messages.push({role:"assistant",content:answer});conversation.updatedAt=new Date().toISOString();persist();renderChat();renderHistory();
+    }catch(error){conversation.messages.pop();persist();renderChat();const bubble=$("div","ai-message ai-message-assistant",(en?"Connection error: ":"خطا در اتصال: ")+String(error?.message||error));bubble.style.whiteSpace="pre-wrap";transcript.append(bubble);}
+    finally{send.disabled=false;send.textContent=en?"Send":"ارسال";prompt.focus();}
+  });
+  chat.append(chatTitle,transcript,form,note);
+  container.append(status,modeBar,toolbar,historyPanel,chat);
+  selectMode(activeMode);
 }
 function renderStatistics(container){
   const en=getLanguage()==="en",state=getState(),today=new Date();
