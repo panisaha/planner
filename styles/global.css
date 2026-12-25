@@ -1,10 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@100..900&display=swap');
 
 /* =====================================
    MY PLANNER — GLOBAL STYLES
    ===================================== */
 
 :root {
-  font-family: "Vazirmatn", "Tahoma", sans-serif;
+  font-family: var(--app-font, "B Nazanin"), "Vazirmatn", Tahoma, sans-serif;
 
   color-scheme: dark;
 
@@ -17,7 +18,8 @@
   --primary-hover: #650d2b;
 
   --cream: #f3e9dc;
-  --pink: #d9aabd;
+  --pink: #c98fa8;
+  --accent-purple: #76506f;
 
   --text-primary: #f3e9dc;
   --text-secondary: #b9aeb1;
@@ -70,7 +72,7 @@ body {
   color: var(--text-primary);
 
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--app-font-size, 15px);
   line-height: 1.7;
 
   overflow-x: hidden;
@@ -332,3 +334,12 @@ ol {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+@font-face{font-family:"B Nazanin";src:url("../assets/fonts/BNazanin.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+
+/* Selected typography applies in both interface languages. */
+html[lang="en"],html[lang="en"] body,html[lang="fa"],html[lang="fa"] body{font-family:var(--app-font,"Vazirmatn",Tahoma,sans-serif)}
+html{font-family:var(--app-font,"Vazirmatn",Tahoma,sans-serif);font-size:var(--app-font-size,15px)}
+body,#app,#page-container,#app-header,#main-navigation{font-family:var(--app-font,"Vazirmatn",Tahoma,sans-serif);font-size:var(--app-font-size,15px)}
+button,input,textarea,select{font-family:inherit}

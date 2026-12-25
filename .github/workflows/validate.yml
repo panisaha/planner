@@ -1,0 +1,26 @@
+name: Validate project
+on:
+  push:
+    branches: ["main", "feature/core-app-bootstrap", "feature/my-planner-next-version", "preview"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+jobs:
+  syntax-and-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done < <(find shared server -name '*.js' -print0)
+          node --check sw.js
+      - name: Validate JSON files
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; for (const f of ['manifest.json','locales/fa.json','locales/en.json']) JSON.parse(fs.readFileSync(f,'utf8'));"

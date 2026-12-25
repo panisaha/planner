@@ -10,19 +10,28 @@ const SEARCHABLE_COLLECTIONS = [
   "events",
   "goals",
   "journalEntries",
+  "dailyReviews",
+  "moodEntries",
   "habits",
+  "focusSessions",
   "studySubjects",
+  "studySessions",
   "transactions",
   "reminders",
   "books",
   "watchlist",
-  "notes"
+  "notes",
+  "supportRequests"
 ];
 
 const SearchManager = {
   normalize(value) {
     return String(value ?? "")
       .toLocaleLowerCase()
+      .normalize("NFD")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[يى]/g, "ی")
+      .replace(/ك/g, "ک")
       .normalize("NFC")
       .trim();
   },
@@ -33,11 +42,19 @@ const SearchManager = {
       item.name,
       item.description,
       item.content,
+      item.text,
+      item.body,
+      item.note,
+      item.details,
+      item.subtitle,
       item.category,
       item.author,
-      item.subject
+      item.subject,
+      item.subjectName,
+      item.taskName,
+      Array.isArray(item.tags) ? item.tags.join(" ") : item.tags
     ]
-      .filter(Boolean)
+      .filter(value => value !== undefined && value !== null && value !== "")
       .join(" ");
   },
 
@@ -60,17 +77,15 @@ const SearchManager = {
       if (!Array.isArray(items)) continue;
 
       for (const item of items) {
-        const searchableText = this.normalize(
-          this.getSearchableText(item)
-        );
-
-        if (!searchableText.includes(term)) continue;
+        const searchableText = this.normalize(this.getSearchableText(item));
+        const terms = term.split(/\\s+/).filter(Boolean);
+        if (!terms.every(part => searchableText.includes(part))) continue;
 
         results.push({
           id: item.id,
           collection,
-          title: item.title || item.name || "",
-          description: item.description || "",
+          title: item.title || item.name || item.subject || item.topic || item.category || (item.date ? String(item.date) : "") || (item.content || item.text || "").slice(0, 72) || "بدون عنوان",
+          description: item.description || item.content || item.text || item.note || item.subject || item.category || "",
           item
         });
 
