@@ -1120,7 +1120,7 @@ function renderSettings(container){
   size.addEventListener("input",()=>{draft.fontSize=Number(size.value);sizeLabel.textContent=size.value+"px";preview();});
   const fontOptions=en?[["georgia",text.georgia],["inter",text.inter],["dancing-script",text.dancing]]:[["vazirmatn",text.vazir],["notonaskh",text.noto]];
   const fontKey=en?"fontFamilyEn":"fontFamilyFa";
-  const fontChoice=openChoice(text.font,en?draft.fontFamilyEn:draft.fontFamilyFa,fontOptions,value=>{draft[fontKey]=value;preview();},false);
+  const fontChoice=openChoice(text.font,en?draft.fontFamilyEn:draft.fontFamilyFa,fontOptions,value=>{draft[fontKey]=value;const patch={[fontKey]:value};if(!en)patch.fontFamily=value;const saved=updateSettings(patch);applySelectedTypography(saved,en?"en":"fa");preview();showToast(text.saved);},false);
   const densityChoice=openChoice(text.density,draft.layoutDensity,[["comfortable",text.comfortable],["compact",text.compact]],value=>{draft.layoutDensity=value;preview();},false);
   display.append(field(text.fontSize,size),sizeLabel,fontChoice,$("p","settings-hint",text.fontAvailability),densityChoice,
     button(text.apply,"btn-primary",()=>{
