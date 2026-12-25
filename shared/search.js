@@ -84,8 +84,8 @@ const SearchManager = {
         results.push({
           id: item.id,
           collection,
-          title: item.title || item.name || "",
-          description: item.description || "",
+          title: item.title || item.name || item.subject || item.topic || item.category || (item.date ? String(item.date) : "") || (item.content || item.text || "").slice(0, 72) || "بدون عنوان",
+          description: item.description || item.content || item.text || item.note || item.subject || item.category || "",
           item
         });
 
