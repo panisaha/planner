@@ -607,3 +607,33 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 @media(max-width:520px){.focus-settings-grid{grid-template-columns:1fr}}
 
 .finance-howto{border-inline-start:3px solid var(--pink)}
+
+ 
+/* Interactive four-card study quiz */
+.study-quiz-backdrop{z-index:1200;padding:16px}
+.study-quiz-dialog{width:min(760px,100%);max-height:min(90dvh,900px);overflow:auto;padding:clamp(18px,4vw,30px);display:flex;flex-direction:column;gap:18px}
+.study-quiz-modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.study-quiz-progress{font-size:12px;color:var(--text-secondary)}
+.study-quiz-modal-title{margin:4px 0 0;color:var(--text-primary);font-size:clamp(20px,4vw,27px);line-height:1.8}
+.study-quiz-instruction{margin:0;color:var(--text-secondary);font-size:13px}
+.study-quiz-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.study-quiz-flip-card{position:relative;min-height:145px;padding:0;border:1px solid var(--border);border-radius:18px;background:var(--surface-secondary);color:var(--text-primary);cursor:pointer;perspective:900px;overflow:hidden;transition:border-color .2s,transform .2s,background .2s}
+.study-quiz-flip-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+.study-quiz-card-front,.study-quiz-card-back{min-height:145px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-wrap:anywhere;transition:transform .35s,opacity .25s}
+.study-quiz-card-label{color:var(--pink);font-size:11px;font-weight:700}
+.study-quiz-card-front strong{font-size:15px;line-height:1.8}
+.study-quiz-card-back{display:none;font-weight:800;font-size:16px}
+.study-quiz-flip-card.is-flipped .study-quiz-card-front{display:none}
+.study-quiz-flip-card.is-flipped .study-quiz-card-back{display:flex}
+.study-quiz-flip-card.is-correct{border:2px solid #269b69;background:color-mix(in srgb,#269b69 14%,var(--surface))}
+.study-quiz-flip-card.is-wrong{opacity:.82}
+.study-quiz-flip-card.is-selected{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.study-quiz-feedback{min-height:24px;padding:10px 12px;border-radius:12px;background:var(--surface-secondary);color:var(--text-secondary);font-size:13px}
+.study-quiz-feedback:empty{display:none}
+.study-quiz-feedback.is-correct{color:#269b69}
+.study-quiz-feedback.is-wrong{color:var(--danger)}
+.study-quiz-next{align-self:flex-end;min-width:145px}
+.study-quiz-next:disabled{opacity:.45;cursor:not-allowed}
+.study-quiz-final{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px 8px}
+.study-quiz-result-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--pink);font-size:32px}
+@media(max-width:520px){.study-quiz-dialog{padding:16px;gap:14px}.study-quiz-card-grid{gap:9px}.study-quiz-flip-card,.study-quiz-card-front,.study-quiz-card-back{min-height:132px}.study-quiz-card-front,.study-quiz-card-back{padding:10px}.study-quiz-card-front strong{font-size:13px}}
