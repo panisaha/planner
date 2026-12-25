@@ -404,7 +404,8 @@ function taskRow(task) {
   const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
-  actions.append(iconButton("pencil", "ویرایش",()=>openRecordEditor("tasks",task,"tasks")));\n  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
+  actions.append(iconButton("pencil", "ویرایش",()=>openRecordEditor("tasks",task,"tasks")));
+  actions.append(iconButton("archive", "بایگانی",()=>{archiveItem("tasks",task.id);renderPage(activePage);showToast("وظیفه بایگانی شد");}));
   actions.append(iconButton("trash-2", "حذف",()=>{moveToTrash("tasks",task.id);renderPage(activePage);showToast("وظیفه به زباله‌دان منتقل شد");}));
   row.append(check,body,actions);
   if(task.status==="completed") row.classList.add("is-complete");
@@ -461,7 +462,8 @@ function renderReminders(container){
     if(item.content)body.append($("p","record-description",item.content));
     const dateText=item.date?faDate(item.date):"—";
     body.append($("small","record-date",dateText+" · "+(item.time||"—")+" · "+(repeatLabels[item.repeat||"none"])));
-    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("reminders",item,"reminders")));\n    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("reminders",item.id);renderPage("reminders");}));
+    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("reminders",item,"reminders")));
+    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("reminders",item.id);renderPage("reminders");}));
     actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("reminders",item.id);renderPage("reminders");}));
     row.append(body,actions);return row;
   });
@@ -610,7 +612,8 @@ function renderCollection(container,page){
       if(item.content)body.append($("p","record-description",item.content));
       if(page==="goals"&&Number.isFinite(Number(item.progress))){const track=$("div","finance-progress-track"),bar=$("span","finance-progress-fill");bar.style.width=Math.max(0,Math.min(100,Number(item.progress)))+"%";track.append(bar);body.append(track);}
       const actions=$("div","record-actions");
-      actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor(collection,item,page)));\n      actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
+      actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor(collection,item,page)));
+      actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
       actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
       row.append(body,actions);records.append(row);
     });
