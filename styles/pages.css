@@ -569,3 +569,26 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
  .finance-budget-status,.finance-category-usage{grid-template-columns:1fr}
  .finance-budget-form,.finance-entry-form,.finance-category-form{grid-template-columns:1fr}
 }
+
+
+/* Distinct section workspaces */
+.section-specific-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.section-specific-form .form-field{min-width:0}
+.section-specific-form .form-field:has(textarea){grid-column:1/-1}
+.section-specific-form textarea{min-height:92px;resize:vertical}
+.section-specific-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.section-specific-filters{margin:14px 0}
+.section-specific-filters input{width:100%;max-width:100%}
+.section-specific-records{display:grid;gap:10px}
+.section-specific-record{align-items:flex-start}
+.section-specific-record-body{min-width:0;flex:1}
+.section-specific-record-body .record-date{display:block;margin:6px 0}
+.section-specific-record-body .record-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.section-specific-record-body .finance-progress-track{margin-top:9px;max-width:420px}
+.study-quiz-notice{border-inline-start:3px solid var(--primary)}
+@media(max-width:600px){
+ .section-specific-form{grid-template-columns:1fr}
+ .section-specific-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .section-specific-form .form-field:has(textarea){grid-column:auto}
+ .section-specific-record{gap:8px}
+}
