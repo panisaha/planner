@@ -769,7 +769,8 @@ function renderFinance(container){
     statCard(en?"Income this month":"درآمد این ماه",money(income),en?"All recorded income":"مجموع درآمدهای ثبت‌شده"),
     statCard(en?"Expenses this month":"هزینه‌های این ماه",money(expenses),en?"Spending recorded":"مجموع هزینه‌های ثبت‌شده"),
     statCard(en?"Saved this month":"پس‌انداز این ماه",money(savings),en?"Money set aside":"مبلغ کنارگذاشته‌شده"),
-    statCard(en?"Available balance":"مانده قابل‌استفاده",money(available),en?"Income minus expenses and savings":"درآمد منهای هزینه و پس‌انداز")
+    statCard(en?"Available balance":"مانده قابل‌استفاده",money(available),en?"Income minus expenses and savings":"درآمد منهای هزینه و پس‌انداز"),
+    statCard(en?"Budget remaining":"مانده بودجه",money(remaining),remaining<0?(en?"Over budget":"بیشتر از بودجه"):(en?"Monthly budget left":"باقی‌مانده از بودجه ماهانه"))
   );
   container.append(overview);
   const budgetPanel=card(en?"Monthly budget & goals":"بودجه و هدف‌های ماهانه",null,"editor-card finance-budget-panel");
@@ -849,14 +850,14 @@ function renderFinance(container){
   else{
     const wrap=$("div","finance-table-wrap"),table=document.createElement("table");table.className="finance-table";
     const thead=document.createElement("thead"),headRow=document.createElement("tr");
-    (en?["Date","Type","Category","Amount","Description","Actions"]:["تاریخ","نوع","دسته‌بندی","مبلغ","توضیحات","عملیات"]).forEach(label=>{const th=document.createElement("th");th.textContent=label;headRow.append(th);});
+    (en?["Date","Type","Category","Amount","Repeat","Description","Actions"]:["تاریخ","نوع","دسته‌بندی","مبلغ","تکرار","توضیحات","عملیات"]).forEach(label=>{const th=document.createElement("th");th.textContent=label;headRow.append(th);});
     thead.append(headRow);const tbody=document.createElement("tbody");
     items.forEach(item=>{
       const tr=document.createElement("tr");
-      const cells=[faDate(item.date),item.type==="income"?(en?"Income":"درآمد"):item.type==="saving"?(en?"Saving":"پس‌انداز"):(en?"Expense":"هزینه"),categoryLabel(item.category),money(item.amount),item.content||"—"];
+      const cells=[faDate(item.date),item.type==="income"?(en?"Income":"درآمد"):item.type==="saving"?(en?"Saving":"پس‌انداز"):(en?"Expense":"هزینه"),categoryLabel(item.category),money(item.amount),({weekly:en?"Weekly":"هفتگی",monthly:en?"Monthly":"ماهانه",yearly:en?"Yearly":"سالانه"})[item.repeat]||(en?"No repeat":"بدون تکرار"),item.content||"—"];
       cells.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
       const actions=document.createElement("td"),edit=button(en?"Edit":"ویرایش","btn-quiet",()=>{
-        editingId=item.id;type.value=item.type||"expense";amount.value=item.amount||"";category.value=item.category||"other";date.value=item.date||todayISO();repeat.value=item.repeat||"none";note.value=item.content||"";
+        editingId=item.id;type.value=item.type||"expense";amount.value=item.amount||"";category.value=item.category||"other";date.value=item.date||todayISO();repeat.value=item.repeat||"none";note.value=item.content||"";[type,category,repeat].forEach(select=>select.dispatchEvent(new Event("change",{bubbles:true})));
         submit.textContent=en?"Save changes":"ذخیره تغییرات";cancel.hidden=false;entryPanel.scrollIntoView({behavior:"smooth",block:"start"});amount.focus();
       }),remove=iconButton("trash-2",en?"Delete":"حذف",()=>{deleteItem("transactions",item.id);renderPage("finance");});
       actions.append(edit,remove);tr.append(actions);tbody.append(tr);
