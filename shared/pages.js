@@ -445,58 +445,98 @@ function renderReminders(container){
 }
 
 function renderCollection(container,page){
-  const collection=COLLECTIONS[page]||"notes";
-  let items=getState()[collection]||[];
-  const label=PAGE_TITLES[page]||page;
-  const en=getLanguage()==="en";
-  container.append(pageHeading(page,en?"Add information here and keep it on this device.":"اطلاعاتت را اینجا ثبت و در همین دستگاه نگه‌داری کن."));
-  const panel=card(en?"Add new item":"افزودن مورد جدید",null,"editor-card");
-  const form=$("form","inline-form");
-  const title=$("input","form-control");title.placeholder=en?(page==="notes"?"Note title":"Title "+(PAGE_TITLES_EN[page]||label)):(page==="notes"?"عنوان یادداشت":"عنوان "+label);title.required=true;title.maxLength=140;
-  const details=$("textarea","form-control");details.placeholder=en?"Details (optional)":"توضیحات (اختیاری)";details.rows=2;
-  form.append(field(en?"Title":"عنوان",title),field(en?"Details":"توضیحات",details),submitButton(en?"Save":"ذخیره","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem(collection,{title:title.value.trim(),content:details.value.trim(),status:"active",date:todayISO()});showToast(en?"Saved":"ذخیره شد");renderPage(page);});
-  panel.append(form);container.append(panel);
-  const starterSets={
-    bookshelf:[
-      ["غرور و تعصب","جین آستن","رمان کلاسیک"],
-      ["آن در گرین گیبلز","ال. ام. مونتگمری","داستان"],
-      ["هابیت","جی. آر. آر. تالکین","فانتزی"],
-      ["شازده کوچولو","آنتوان دو سنت‌اگزوپری","داستان"]
-    ],
-    watchlist:[
-      ["درون و بیرون","انیمیشن","فیلم"],
-      ["میان‌ستاره‌ای","علمی‌تخیلی","فیلم"],
-      ["سیاره زمین","مستند طبیعت","مستند"],
-      ["شهر اشباح","انیمیشن","فیلم"]
-    ]
+  const en=getLanguage()==="en",state=getState(),collection=COLLECTIONS[page]||"notes";
+  let items=(state[collection]||[]).slice().sort((a,b)=>(b.date||b.createdAt||"").localeCompare(a.date||a.createdAt||""));
+  const configs={
+    bookshelf:{title:en?"My bookshelf":"کتابخانه من",intro:en?"Track what you read, what you want to read, and your notes for each book.":"کتاب‌هایت را با نویسنده، ژانر و وضعیت مطالعه مدیریت کن.",fields:[
+      ["author",en?"Author":"نویسنده","text"],["genre",en?"Genre":"ژانر","text"],["status",en?"Reading status":"وضعیت مطالعه","select",[["planned",en?"Want to read":"برای مطالعه"],["reading",en?"Currently reading":"در حال مطالعه"],["completed",en?"Finished":"خوانده‌شده"]]],["rating",en?"Your rating (1–5)":"امتیاز تو (۱ تا ۵)","number"],["totalPages",en?"Total pages":"تعداد کل صفحات","number"],["currentPage",en?"Current page":"صفحه فعلی","number"],["content",en?"Your notes":"یادداشت تو","textarea"]]},
+    watchlist:{title:en?"Watchlist":"فهرست تماشا",intro:en?"Keep films, series, and documentaries organized by status and genre.":"فیلم‌ها، سریال‌ها و مستندها را با ژانر و وضعیت تماشا مرتب کن.",fields:[
+      ["mediaType",en?"Type":"نوع","select",[["movie",en?"Movie":"فیلم"],["series",en?"Series":"سریال"],["documentary",en?"Documentary":"مستند"],["anime",en?"Animation / anime":"انیمیشن / انیمه"]]],["genre",en?"Genre":"ژانر","text"],["status",en?"Watch status":"وضعیت تماشا","select",[["planned",en?"To watch":"برای تماشا"],["watching",en?"Watching":"در حال تماشا"],["completed",en?"Watched":"تماشا‌شده"]]],["rating",en?"Your rating (1–5)":"امتیاز تو (۱ تا ۵)","number"],["platform",en?"Platform":"پلتفرم","text"],["content",en?"Review / notes":"نظر و یادداشت","textarea"]]},
+    goals:{title:en?"My goals":"هدف‌های من",intro:en?"Turn a goal into a measurable result with a deadline and progress.":"برای هر هدف نتیجه قابل‌اندازه‌گیری، مهلت و میزان پیشرفت تعیین کن.",fields:[
+      ["category",en?"Area":"حوزه","select",[["personal",en?"Personal":"شخصی"],["education",en?"Education":"تحصیل"],["health",en?"Wellbeing":"سلامت"],["creative",en?"Creative":"هنری"],["other",en?"Other":"سایر"]]],["target",en?"What does success look like?":"نتیجه نهایی چیست؟","text"],["deadline",en?"Deadline":"مهلت","date"],["progress",en?"Progress (%)":"پیشرفت (درصد)","number"],["nextStep",en?"Next small step":"قدم بعدی","text"],["status",en?"Status":"وضعیت","select",[["active",en?"In progress":"در حال انجام"],["paused",en?"Paused":"متوقف"],["completed",en?"Completed":"تکمیل‌شده"]]],["content",en?"Why this matters / notes":"دلیل و یادداشت‌ها","textarea"]]},
+    journal:{title:en?"Daily journal":"دفتر روزانه",intro:en?"Write a dated entry and capture the moments, thoughts, and highlights of your day.":"هر روز یک ورودی تاریخ‌دار با اتفاق‌ها، فکرها و نکته‌های مهمت ثبت کن.",fields:[
+      ["date",en?"Entry date":"تاریخ نوشته","date"],["dayMood",en?"How was your day?":"حال امروزت چطور بود؟","select",[["great",en?"Great":"عالی"],["good",en?"Good":"خوب"],["okay",en?"Okay":"معمولی"],["hard",en?"Difficult":"سخت"]]],["highlight",en?"Today's highlight":"اتفاق خوب امروز","text"],["gratitude",en?"One thing I'm grateful for":"یک چیز که بابتش قدردانم","text"],["content",en?"Journal entry":"متن دفتر روزانه","textarea"]]},
+    mood:{title:en?"Mood & energy check-in":"ثبت حال و انرژی",intro:en?"Notice patterns by recording your mood, energy, and what may have influenced them.":"با ثبت حال، انرژی و عوامل اثرگذار، الگوهای روزانه‌ات را بهتر بشناس.",fields:[
+      ["date",en?"Date":"تاریخ","date"],["moodLevel",en?"Mood (1–5)":"حال (۱ تا ۵)","select",[["1","1 · "+(en?"Low":"پایین")],["2","2"],["3","3 · "+(en?"Neutral":"معمولی")],["4","4"],["5","5 · "+(en?"Great":"خیلی خوب")]]],["energy",en?"Energy (1–5)":"انرژی (۱ تا ۵)","select",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]]],["influence",en?"What influenced your mood?":"چه چیزی روی حالت اثر گذاشت؟","text"],["content",en?"Notes":"یادداشت","textarea"]]},
+    notes:{title:en?"Notes workspace":"فضای یادداشت‌ها",intro:en?"Capture ideas, organize them by category, and mark important notes.":"ایده‌ها و اطلاعاتت را دسته‌بندی کن و یادداشت‌های مهم را سنجاق کن.",fields:[
+      ["category",en?"Category":"دسته‌بندی","select",[["idea",en?"Idea":"ایده"],["work",en?"Work / study":"کار / درس"],["personal",en?"Personal":"شخصی"],["reference",en?"Reference":"اطلاعات مرجع"],["other",en?"Other":"سایر"]]],["pinned",en?"Pin this note?":"این یادداشت مهم است؟","select",[["no",en?"No":"خیر"],["yes",en?"Yes":"بله"]]],["content",en?"Note content":"متن یادداشت","textarea"]]},
+    study:{title:en?"Study desk":"میز مطالعه",intro:en?"Save learning material by subject, then build review questions from your notes.":"مطالب یادگرفته‌شده را به تفکیک درس ذخیره کن و برای مرور، سؤال بساز.",fields:[
+      ["subject",en?"Subject":"درس","text"],["topic",en?"Topic / chapter":"موضوع / فصل","text"],["date",en?"Study date":"تاریخ مطالعه","date"],["minutes",en?"Study time (minutes)":"مدت مطالعه (دقیقه)","number"],["difficulty",en?"Difficulty":"سختی مطلب","select",[["easy",en?"Easy":"آسان"],["medium",en?"Medium":"متوسط"],["hard",en?"Hard":"سخت"]]],["content",en?"What did you learn? Paste your notes here":"چه چیزی یاد گرفتی؟ متن جزوه یا خلاصه را اینجا بنویس","textarea"]]}
   };
-  if(starterSets[page]&&items.length===0){
-    starterSets[page].forEach(([title,meta,kind])=>addItem(collection,{title,content:meta+" · "+kind,status:"planned",date:todayISO(),starter:true}));
-    items=getState()[collection]||[];
+  const config=configs[page]||{title:PAGE_TITLES[page]||page,intro:en?"Save and organize your items.":"مواردت را ثبت و مرتب کن.",fields:[["content",en?"Details":"توضیحات","textarea"]]};
+  container.append(pageHeading(page,config.intro));
+  const panel=card(en?"Add new":"افزودن",null,"editor-card section-specific-editor");
+  const form=$("form","inline-form section-specific-form");
+  const title=$("input","form-control");title.required=true;title.maxLength=160;title.placeholder=page==="bookshelf"?(en?"Book title":"نام کتاب"):page==="watchlist"?(en?"Film or series title":"نام فیلم یا سریال"):page==="study"?(en?"Study session title":"عنوان جلسه مطالعه"):page==="journal"?(en?"Entry title":"عنوان نوشته"):page==="goals"?(en?"Goal name":"نام هدف"):page==="mood"?(en?"Check-in title":"عنوان ثبت حال"):(en?"Note title":"عنوان یادداشت");
+  form.append(field(en?"Title":"عنوان",title));
+  const controls={};
+  config.fields.forEach(([key,label,type,options])=>{
+    let input;
+    if(type==="textarea"){input=$("textarea","form-control");input.rows=4;}
+    else if(type==="select"){input=$("select","form-control");(options||[]).forEach(([value,text])=>{const option=$("option","",text);option.value=value;input.append(option);});}
+    else {input=$("input","form-control");input.type=type;if(type==="number"){input.min=key==="progress"||key==="rating"||key==="moodLevel"||key==="energy"?"0":"0";input.step="1";if(key==="progress")input.max="100";if(key==="rating"||key==="moodLevel"||key==="energy")input.max="5";}}
+    if(type==="date")input.value=todayISO();
+    if(key==="content"&&page==="study")input.required=true;
+    controls[key]=input;form.append(field(label,input));
+  });
+  form.append(submitButton(en?"Save":"ذخیره","btn-primary"));
+  form.addEventListener("submit",event=>{
+    event.preventDefault();if(!title.value.trim())return;
+    const record={title:title.value.trim(),status:"active",date:todayISO(),...Object.fromEntries(Object.entries(controls).map(([key,input])=>[key,input.value.trim()]))};
+    if(page==="bookshelf"){record.status=controls.status.value;record.rating=Number(controls.rating.value)||0;record.totalPages=Number(controls.totalPages.value)||0;record.currentPage=Number(controls.currentPage.value)||0;}
+    if(page==="watchlist"){record.status=controls.status.value;record.rating=Number(controls.rating.value)||0;}
+    if(page==="goals"){record.progress=Math.max(0,Math.min(100,Number(controls.progress.value)||0));record.status=controls.status.value;}
+    if(page==="notes")record.pinned=controls.pinned.value==="yes";
+    if(page==="mood"){record.moodLevel=Number(controls.moodLevel.value)||3;record.energy=Number(controls.energy.value)||3;}
+    if(page==="study")record.minutes=Math.max(0,Number(controls.minutes.value)||0);
+    addItem(collection,record);showToast(en?"Saved successfully":"با موفقیت ذخیره شد");renderPage(page);
+  });
+  panel.append(form);container.append(panel);
+  const summary=$("div","section-specific-summary");
+  if(page==="bookshelf"){
+    const reading=items.filter(x=>x.status==="reading").length,finished=items.filter(x=>x.status==="completed").length;
+    summary.append(statCard(en?"Reading now":"در حال مطالعه",reading,en?"Books":"کتاب"),statCard(en?"Finished":"خوانده‌شده",finished,en?"Books":"کتاب"));
+  } else if(page==="watchlist"){
+    summary.append(statCard(en?"To watch":"برای تماشا",items.filter(x=>x.status==="planned").length,en?"Saved titles":"عنوان"),statCard(en?"Watched":"تماشا‌شده",items.filter(x=>x.status==="completed").length,en?"Titles":"عنوان"));
+  } else if(page==="study"){
+    const total=items.reduce((n,x)=>n+(Number(x.minutes)||0),0);
+    summary.append(statCard(en?"Study records":"جلسه‌های مطالعه",items.length,en?"Saved sessions":"ثبت‌شده"),statCard(en?"Study minutes":"دقایق مطالعه",total,en?"Total recorded":"مجموع زمان ثبت‌شده"));
+    const info=card(en?"Quiz building":"آزمون‌سازی از جزوه",empty(en?"Your notes are saved locally. Automatic AI question extraction is not connected yet; questions should not be invented or presented as AI-generated.":"جزوه‌هایت ذخیره می‌شوند؛ اما اتصال هوش مصنوعی برای استخراج خودکار سؤال هنوز راه‌اندازی نشده است. سؤال ساختگی را به‌عنوان سؤال استخراج‌شده نمایش نمی‌دهیم."),"study-quiz-notice");
+    container.append(info);
+  } else if(page==="goals"){
+    summary.append(statCard(en?"Active goals":"هدف‌های فعال",items.filter(x=>x.status==="active").length,en?"In progress":"در حال انجام"),statCard(en?"Completed goals":"هدف‌های تکمیل‌شده",items.filter(x=>x.status==="completed").length,en?"Achieved":"محقق‌شده"));
   }
-  if(starterSets[page]){
-    const suggestions=card(page==="bookshelf"?(en?"A few books to get started":"چند کتاب برای شروع"):(en?"Ideas for your watchlist":"پیشنهادهایی برای فهرست تماشا"),null,"starter-suggestions");
-    const grid=$("div","starter-grid");
-    starterSets[page].filter(([title])=>!items.some(item=>item.title===title)).forEach(([title,meta,kind])=>{
-      const tile=$("article","starter-tile");
-      tile.append($("span","starter-kind",kind),$("strong","",title),$("small","",meta));
-      tile.append(button(en?"Add":"افزودن","btn-secondary",()=>{addItem(collection,{title,content:meta+" · "+kind,status:"planned",date:todayISO()});renderPage(page);}));
-      grid.append(tile);
+  if(summary.childElementCount)container.append(summary);
+  const filters=$("div","section-specific-filters"),search=$("input","form-control");search.type="search";search.placeholder=en?"Search in this section":"جستجو در این بخش…";filters.append(search);container.append(filters);
+  const listRoot=card((en?"Your collection · ":"موارد تو · ")+items.length,null,"section-specific-list");
+  const records=$("div","section-specific-records");
+  const statusLabels={planned:en?"Planned":"در برنامه",reading:en?"Reading":"در حال مطالعه",completed:en?"Completed":"تکمیل‌شده",watching:en?"Watching":"در حال تماشا",active:en?"Active":"فعال",paused:en?"Paused":"متوقف"};
+  const paint=()=>{
+    records.replaceChildren();
+    const query=search.value.trim().toLocaleLowerCase();
+    const filtered=items.filter(item=>[item.title,item.content,item.author,item.genre,item.subject,item.topic,item.category,item.target,item.highlight,item.influence].some(v=>String(v||"").toLocaleLowerCase().includes(query)));
+    if(!filtered.length){records.append(empty(en?"Nothing matches yet.":"هنوز موردی برای نمایش نیست."));return;}
+    filtered.forEach(item=>{
+      const row=$("article","simple-record section-specific-record"),body=$("div","section-specific-record-body"),meta=[];
+      body.append($("strong","",item.title|| (en?"Untitled":"بدون عنوان")));
+      if(page==="bookshelf"){if(item.author)meta.push(item.author);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.currentPage||item.totalPages)meta.push((item.currentPage||0)+" / "+(item.totalPages||"—")+" "+(en?"pages":"صفحه"));if(item.rating)meta.push("★ "+item.rating+"/5");}
+      else if(page==="watchlist"){if(item.mediaType)meta.push(item.mediaType);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.rating)meta.push("★ "+item.rating+"/5");if(item.platform)meta.push(item.platform);}
+      else if(page==="goals"){if(item.category)meta.push(item.category);if(item.deadline)meta.push((en?"Due: ":"مهلت: ")+faDate(item.deadline));meta.push((item.progress||0)+"%");if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.nextStep)meta.push((en?"Next: ":"قدم بعدی: ")+item.nextStep);}
+      else if(page==="study"){if(item.subject)meta.push(item.subject);if(item.topic)meta.push(item.topic);if(item.date)meta.push(faDate(item.date));if(item.minutes)meta.push(item.minutes+" "+(en?"min":"دقیقه"));if(item.difficulty)meta.push(item.difficulty);}
+      else if(page==="journal"){if(item.date)meta.push(faDate(item.date));if(item.dayMood)meta.push(item.dayMood);if(item.highlight)meta.push((en?"Highlight: ":"نکته امروز: ")+item.highlight);if(item.gratitude)meta.push((en?"Grateful for: ":"قدردانی: ")+item.gratitude);}
+      else if(page==="mood"){if(item.date)meta.push(faDate(item.date));meta.push((en?"Mood ":"حال ")+(item.moodLevel||"—")+"/5");meta.push((en?"Energy ":"انرژی ")+(item.energy||"—")+"/5");if(item.influence)meta.push(item.influence);}
+      else if(page==="notes"){if(item.category)meta.push(item.category);if(item.pinned)meta.push(en?"★ Pinned":"★ سنجاق‌شده");}
+      else if(item.date)meta.push(faDate(item.date));
+      if(meta.length)body.append($("small","record-date",meta.join(" · ")));
+      if(item.content)body.append($("p","record-description",item.content));
+      if(page==="goals"&&Number.isFinite(Number(item.progress))){const track=$("div","finance-progress-track"),bar=$("span","finance-progress-fill");bar.style.width=Math.max(0,Math.min(100,Number(item.progress)))+"%";track.append(bar);body.append(track);}
+      const actions=$("div","record-actions");
+      actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
+      actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
+      row.append(body,actions);records.append(row);
     });
-    if(grid.childElementCount){suggestions.append(grid);container.append(suggestions);}
-  }
-  container.append(card((en?"My items · ":"موارد من · ")+items.length,list(items,item=>{
-    const row=$("article","simple-record");
-    const content=$("div","");content.append($("strong","",item.title||(en?"Untitled":"بدون عنوان")));
-    if(item.content)content.append($("p","record-description",item.content));
-    content.append($("small","record-date",faDate(item.date||item.createdAt)));
-    const actions=$("div","record-actions");
-    actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem(collection,item.id);renderPage(page);}));
-    actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash(collection,item.id);renderPage(page);}));
-    row.append(content,actions);
-    return row;
-  })));
+  };
+  search.addEventListener("input",paint);paint();listRoot.append(records);container.append(listRoot);
 }
 
 
