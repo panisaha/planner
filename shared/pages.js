@@ -562,7 +562,7 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
     const stats=$("p","study-quiz-instruction",(en?"Known: ":"بلد بودم: ")+mastered.size+"  ·  "+(en?"Mistakes: ":"اشتباه‌ها: ")+wrongAttempts);
     const instruction=$("p","study-quiz-instruction",en?"Choose the answer. After the cards flip, tap any card again to turn it back.":"یک گزینه را انتخاب کن. بعد از برگرداندن کارت‌ها، روی هر کارت دوباره بزن تا به روی گزینه برگردد.");
     const grid=$("div","study-quiz-card-grid"),feedback=$("div","study-quiz-feedback");
-    const next=button(en?"Continue review":"ادامه مرور","btn-primary study-quiz-next",()=>{
+    const next=button(en?"Next question":"سؤال بعدی","btn-primary study-quiz-next",()=>{
       if(!answered)return;
       const wasCorrect=Boolean(currentOptions.find(option=>option.selected)?.correct);
       queue.shift();
@@ -582,7 +582,7 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
         [...grid.children].forEach((node,i)=>{
           const data=displayOptions[i];
           node.classList.add("is-flipped",data.correct?"is-correct":"is-wrong");
-          node.querySelector(".study-quiz-card-back").textContent=data.correct?(en?"Correct answer":"پاسخ درست"):(en?"Not the correct answer":"این گزینه درست نیست");
+          node.querySelector(".study-quiz-card-back").textContent=data.label+" · "+(data.correct?(en?"Correct answer":"پاسخ درست"):(en?"Incorrect option":"گزینه نادرست"));
           if(i===index)node.classList.add("is-selected");
         });
         feedback.className="study-quiz-feedback "+(option.correct?"is-correct":"is-wrong");
@@ -687,7 +687,7 @@ function renderCollection(container,page){
         try{const clean=answer.trim();const start=clean.indexOf("[");const end=clean.lastIndexOf("]");if(start<0||end<=start)throw new Error("missing JSON array");parsed=JSON.parse(clean.slice(start,end+1));}catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
         const seenQuestions=new Set();const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>{const key=x.q.toLocaleLowerCase();if(!x.q||!x.a||/جای\s*خالی|کامل\s*کن|_{2,}|□{2,}|fill\s*in\s*the\s*blank|complete\s*the\s*sentence/i.test(x.q)||seenQuestions.has(key))return false;seenQuestions.add(key);return true;}).slice(0,20):[];
         if(!flashcards.length)throw new Error(en?"No usable flashcards were created.":"فلش‌کارت قابل استفاده‌ای ساخته نشد.");
-        output.replaceChildren();openStudyFlashcards(flashcards,en);
+        output.replaceChildren();openStudyQuiz(flashcards,text,en);
       }
       catch(error){output.replaceChildren(empty((en?"Could not generate flashcards: ":"ساخت فلش‌کارت ناموفق بود: ")+String(error?.message||error)));}
       finally{runAI.disabled=false;runAI.textContent=en?"Generate flashcards with AI":"ساخت فلش‌کارت با هوش مصنوعی";}
