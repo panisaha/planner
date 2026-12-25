@@ -527,7 +527,7 @@ function openCustomDatePicker(input,label){
   const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-date-picker");
   dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
   const heading=$("div","planner-modal-heading"),title=$("strong","",label);
-  heading.append(title,button("×","planner-modal-close",()=>root.replaceChildren()));
+  heading.append(title,button("×","planner-modal-close",()=>restoreModal()));
   const toolbar=$("div","planner-picker-toolbar"),month=$("strong","planner-picker-month","");
   const grid=$("div","planner-picker-grid"),heads=$("div","planner-picker-weekdays");
   ordered.forEach(x=>heads.append($("span","",x)));
@@ -559,7 +559,7 @@ function openCustomTimePicker(input,label){
   const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-time-picker");
   dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
   const heading=$("div","planner-modal-heading");
-  heading.append($("strong","",label),button("×","planner-modal-close",()=>root.replaceChildren()));
+  heading.append($("strong","",label),button("×","planner-modal-close",()=>restoreModal()));
   const preview=$("div","planner-time-preview",""),hourTitle=$("strong","planner-picker-section-title",en?"Hour":"ساعت");
   const hourGrid=$("div","planner-time-grid"),minuteTitle=$("strong","planner-picker-section-title",en?"Minute":"دقیقه");
   const minuteGrid=$("div","planner-minute-grid"),actions=$("div","planner-modal-actions");
@@ -569,7 +569,7 @@ function openCustomTimePicker(input,label){
     for(let h=0;h<24;h++){const b=button(String(h).padStart(2,"0"),"planner-time-option"+(h===hour?" selected":""),()=>{hour=h;paint();});b.setAttribute("aria-pressed",String(h===hour));hourGrid.append(b);}
     for(let m=0;m<60;m++){const b=button(String(m).padStart(2,"0"),"planner-time-option"+(m===minute?" selected":""),()=>{minute=m;paint();});b.setAttribute("aria-pressed",String(m===minute));minuteGrid.append(b);}
   }
-  actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>root.replaceChildren()),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.dispatchEvent(new Event("change",{bubbles:true}));restoreModal();}));
+  actions.append(button(en?"Cancel":"انصراف","btn-secondary",()=>restoreModal()),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.dispatchEvent(new Event("change",{bubbles:true}));restoreModal();}));
   dialog.append(heading,preview,hourTitle,hourGrid,minuteTitle,minuteGrid,actions);paint();
   overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restoreModal();});root.replaceChildren(overlay);
 }
