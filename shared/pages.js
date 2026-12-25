@@ -484,6 +484,37 @@ function extractRuleBasedQuestions(source,en=false){
     if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What does “"+term+"” mean?":"«"+term+"» چیست؟",def);add(en?"Complete: "+term+" means _____.":"جای خالی: «"+term+" یعنی _____»",def)}}
   }return out.slice(0,30);
 }
+
+function openStudyFlashcards(sourceCards,en=false){
+  const root=document.getElementById("modal-container");if(!root)return;
+  const cards=sourceCards.map((item,index)=>({id:"study-flashcard-"+index,q:String(item.q||"").trim(),a:String(item.a||"").trim()})).filter(x=>x.q&&x.a);
+  if(!cards.length){showToast(en?"No valid flashcards were returned.":"فلش‌کارت معتبری ساخته نشد؛ دوباره تلاش کن.","warning");return;}
+  const overlay=$("div","planner-modal-backdrop study-quiz-backdrop"),dialog=$("section","planner-modal study-quiz-dialog");
+  dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","study-quiz-title");
+  const close=()=>root.replaceChildren();
+  let queue=cards.slice(),known=0,missed=0,round=1,flipped=false;
+  function finish(){
+    dialog.replaceChildren();const result=$("div","study-quiz-final");
+    result.append($("div","study-quiz-result-icon","✓"),$("h2","study-quiz-modal-title",en?"Flashcards completed":"مرور فلش‌کارت‌ها تمام شد"));
+    result.append($("p","study-quiz-instruction",(en?"Known: ":"بلد بودم: ")+known+" · "+(en?"Needs review: ":"نیازمند مرور: ")+missed));
+    result.append(button(en?"Review again":"مرور دوباره","btn-primary",()=>{queue=cards.slice();known=0;missed=0;round++;paint();}),button(en?"Close":"بستن","btn-secondary",close));dialog.append(result);
+  }
+  function paint(){
+    flipped=false;dialog.replaceChildren();const current=queue[0],header=$("div","study-quiz-modal-header");
+    header.append($("span","study-quiz-progress",(en?"Remaining: ":"باقی‌مانده: ")+queue.length+" · "+(en?"Round: ":"دور: ")+round),button("×","planner-modal-close",close));
+    const title=$("h2","study-quiz-modal-title",en?"Flashcard":"فلش‌کارت");title.id="study-quiz-title";
+    const stats=$("p","study-quiz-instruction",(en?"Known: ":"بلد بودم: ")+known+" · "+(en?"Needs review: ":"نیازمند مرور: ")+missed);
+    const cardButton=button("","study-quiz-flip-card",()=>{flipped=!flipped;cardButton.classList.toggle("is-flipped",flipped);});
+    const front=$("span","study-quiz-card-front");front.append($("span","study-quiz-card-label",en?"QUESTION · TAP TO FLIP":"سؤال · برای دیدن پاسخ لمس کن"),$("strong","",current.q));
+    const back=$("span","study-quiz-card-back");back.textContent=current.a;cardButton.append(front,back);
+    const actions=$("div","study-quiz-actions");
+    const wrong=button(en?"Needs review":"بلد نبودم","btn-secondary",()=>{queue.shift();missed++;if(queue.length){const position=queue.length>1?1+Math.floor(Math.random()*(queue.length-1)):queue.length;queue.splice(position,0,current);paint();}else finish();});
+    const right=button(en?"I knew it":"بلد بودم","btn-primary",()=>{queue.shift();known++;if(queue.length)paint();else finish();});
+    actions.append(wrong,right);dialog.append(header,title,stats,cardButton,$("p","study-quiz-instruction",en?"After viewing the answer, mark whether you knew it.":"بعد از دیدن پاسخ، مشخص کن بلد بودی یا نیاز به مرور دارد."),actions);
+  }
+  overlay.addEventListener("click",event=>{if(event.target===overlay)close();});overlay.append(dialog);root.replaceChildren(overlay);paint();
+}
+
 function openStudyQuiz(sourceQuestions,sourceText,en=false){
   const root=document.getElementById("modal-container");if(!root)return;
   const answers=[...new Set(sourceQuestions.map(x=>String(x.a||"").trim()).filter(Boolean))];
@@ -630,9 +661,12 @@ function renderCollection(container,page){
       if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI question generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
       runAI.disabled=true;runAI.textContent=en?"Generating…":"در حال طراحی سؤال‌ها…";output.replaceChildren();
       try{
-        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 varied questions from this study text. Return a numbered list. Include a short answer after each question. Use only facts from the text.\n\n":"از متن درس ۸ سؤال متنوع طراحی کن. خروجی را به‌صورت فهرست شماره‌دار بنویس و پس از هر سؤال پاسخ کوتاهی بده. فقط از اطلاعات همین متن استفاده کن.\n\n")+text.slice(0,2600)}],en);
-        const result=card(en?"AI-generated questions":"سؤال‌های طراحی‌شده با هوش مصنوعی",null,"study-quiz-results");
-        result.append($("p","record-description",answer));output.replaceChildren(result);
+        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 to 12 study flashcards from this text. Return ONLY a valid JSON array, no markdown or extra text. Each object must have exactly two keys: \\"q\\" for one concise question and \\"a\\" for its concise correct answer. Use only facts from the text.\\n\\n":"از متن درس ۸ تا ۱۲ فلش‌کارت بساز. فقط یک آرایه JSON معتبر و بدون توضیح یا Markdown برگردان. هر شیء دقیقاً دو کلید داشته باشد: \\"q\\" برای پرسش کوتاه و \\"a\\" برای پاسخ دقیق و کوتاه. فقط از اطلاعات متن استفاده کن.\\n\\n")+text.slice(0,2600)}],en);
+        let parsed;
+        try{const clean=answer.replace(/^\\s*`{3}(?:json)?\\s*/i,"").replace(/\\s*`{3}\\s*$/,"");const start=clean.indexOf("[");const end=clean.lastIndexOf("]");if(start<0||end<=start)throw new Error("missing JSON array");parsed=JSON.parse(clean.slice(start,end+1));}catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
+        const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>x.q&&x.a).slice(0,20):[];
+        if(!flashcards.length)throw new Error(en?"No usable flashcards were created.":"فلش‌کارت قابل استفاده‌ای ساخته نشد.");
+        output.replaceChildren();openStudyFlashcards(flashcards,en);
       }
       catch(error){output.replaceChildren(empty((en?"Could not generate questions: ":"ساخت سؤال ناموفق بود: ")+String(error?.message||error)));}
       finally{runAI.disabled=false;runAI.textContent=en?"Generate with AI":"ساخت سؤال با هوش مصنوعی";}
