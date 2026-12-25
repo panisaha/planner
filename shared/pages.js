@@ -1288,9 +1288,22 @@ function renderBucketPage(container,bucket){
 async function requestPlannerAI(messages,en=false,context=null){
   const identity=getIdentity();if(identity?.type!=="account"||!account)throw new Error(en?"Sign in with an email account first.":"ابتدا با حساب ایمیلی وارد شو.");
   const token=await account.createJWT();if(!token?.jwt)throw new Error("Could not create a secure account token.");
-  const response=await fetch("https://my-planner-ai.panisahajizadeh.workers.dev/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify({messages,includeContext:Boolean(context),context:context||null,language:en?"en":"fa"})});
-  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
-  const answer=String(result.reply||"").trim();if(!answer)throw new Error(en?"The AI returned an empty response.":"پاسخ هوش مصنوعی خالی بود.");return answer;
+  let lastError=null;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const response=await fetch("https://my-planner-ai.panisahajizadeh.workers.dev/api/chat",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify({messages,includeContext:Boolean(context),context:context||null,language:en?"en":"fa"})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||(en?"AI request failed (HTTP "+response.status+").":"درخواست هوش مصنوعی ناموفق بود (کد "+response.status+")."));
+      const answer=String(result.reply||"").trim();
+      if(!answer)throw new Error(en?"The AI service returned an empty answer.":"سرویس هوش مصنوعی پاسخ خالی برگرداند.");
+      return answer;
+    }catch(error){
+      lastError=error;
+      if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));
+    }
+  }
+  if(lastError?.name==="TypeError"&&/fetch/i.test(String(lastError.message||"")))throw new Error(en?"Could not reach the AI service after retry. Check your connection and try again.":"پس از تلاش دوباره هم اتصال به سرویس هوش مصنوعی برقرار نشد. اتصال اینترنت را بررسی کن و دوباره امتحان کن.");
+  throw lastError||new Error(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود.");
 }
 function buildSectionAIContext(page,state){
   const counts=name=>Array.isArray(state[name])?state[name].length:0,today=new Date().toISOString().slice(0,10);
