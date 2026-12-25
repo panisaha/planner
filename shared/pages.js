@@ -826,6 +826,9 @@ function renderFinance(container){
     statCard(en?"Budget remaining":"مانده بودجه",money(remaining),remaining<0?(en?"Over budget":"بیشتر از بودجه"):(en?"Monthly budget left":"باقی‌مانده از بودجه ماهانه"))
   );
   container.append(overview);
+  const guide=card(en?"How to use finance":"راهنمای ثبت درآمد و هزینه",null,"finance-howto");
+  guide.append($("p","settings-hint",en?"To record money you received, choose “Income” in the transaction type below, enter the amount and date, then save. For purchases and bills choose “Expense”; for money set aside choose “Saving”. Monthly totals, available balance, and budget usage are calculated automatically from the dates and amounts you enter.":"برای ثبت پولی که دریافت کرده‌ای، در فرم پایین نوع تراکنش را روی «درآمد» بگذار، مبلغ و تاریخ را وارد کن و ذخیره بزن. برای خریدها و قبض‌ها «هزینه» و برای پولی که کنار می‌گذاری «پس‌انداز» را انتخاب کن. جمع درآمد، هزینه و پس‌انداز ماه جاری و مانده قابل‌استفاده به‌صورت خودکار از روی مبلغ و تاریخ تراکنش‌ها محاسبه می‌شود."));
+  container.append(guide);
   const budgetPanel=card(en?"Monthly budget & goals":"بودجه و هدف‌های ماهانه",null,"editor-card finance-budget-panel");
   const budgetForm=$("form","inline-form finance-budget-form");
   const monthlyBudget=$("input","form-control");monthlyBudget.type="number";monthlyBudget.min="0";monthlyBudget.step="1";monthlyBudget.value=budget||"";monthlyBudget.placeholder=en?"Monthly spending limit":"سقف هزینه ماهانه";
