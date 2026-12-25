@@ -605,3 +605,5 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .focus-settings-grid .form-field{min-width:0}
 .focus-break-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 @media(max-width:520px){.focus-settings-grid{grid-template-columns:1fr}}
+
+.finance-howto{border-inline-start:3px solid var(--pink)}
