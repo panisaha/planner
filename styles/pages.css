@@ -649,3 +649,12 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .record-editor-check{display:flex;align-items:center;gap:9px;padding:8px 0}
 .record-editor-check input{width:18px;height:18px;accent-color:var(--pink)}
 @media(max-width:520px){.record-editor-form{grid-template-columns:1fr}.record-editor-form .form-field:has(textarea){grid-column:auto}.record-editor-dialog{padding:14px}}
+
+/* Compact contextual AI suggestions and dual-mode study quiz */
+.ai-inline-suggestion{margin-top:16px;padding:14px 16px;border-inline-start:3px solid var(--primary)}
+.ai-inline-suggestion .settings-hint{margin:4px 0 10px}
+.ai-suggestion-result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin:12px 0 0;color:var(--text-primary)}
+.study-quiz-notice .study-quiz-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.study-quiz-notice .study-quiz-actions .btn{flex:1 1 150px}
+.study-quiz-notice>.btn{margin:6px 6px 0 0}
+.settings-subheading{margin:16px 0 8px;font-size:14px;color:var(--text-primary)}
