@@ -1378,6 +1378,7 @@ function renderSupport(container){
         throw new Error(detail||"ارسال درخواست انجام نشد؛ دوباره تلاش کن.");
       }
       form.reset();
+      updateContactFields();
       showToast("درخواستت با موفقیت برای پشتیبانی ارسال شد.","success");
     }catch(error){
       showToast(error?.message||"ارتباط با سرویس ارسال پیام برقرار نشد؛ دوباره تلاش کن.","error");
