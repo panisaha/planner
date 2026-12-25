@@ -1174,7 +1174,7 @@ function renderSettings(container){
   const time=customTimeInput(settings.dailyReviewTime||"20:00",text.reminderTime);time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
   const permissionStatus=()=>typeof Notification==="undefined"?text.permissionDenied:Notification.permission==="granted"?text.permissionGranted:Notification.permission==="denied"?text.permissionDenied:text.permissionDefault;
   notifications.append(field(text.reminderTime,time),$("p","settings-hint",text.permission+": "+permissionStatus()));
-  if(typeof Notification!=="undefined"&&Notification.permission!=="granted"){
+  if(typeof Notification!=="undefined"&&Notification.permission==="default"){
     notifications.append(button(en?"Request browser permission":"درخواست مجوز اعلان مرورگر","btn-secondary",async()=>{
       const result=await Notification.requestPermission();showToast(result==="granted"?text.permissionGranted:text.permissionDenied);renderPage("settings");
     }));
@@ -1290,6 +1290,38 @@ function createSectionAISuggestion(page){
   });
   panel.append(copy,action,result);return panel;
 }
+const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
+function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function getStoredDailyReview(){
+  try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===localDayKey()&&!item.dismissed?item:null;}catch{return null;}
+}
+function renderDailyReviewCard(){
+  const item=getStoredDailyReview();if(!item)return null;
+  const en=getLanguage()==="en",panel=card(en?"Your daily AI review":"ارزیابی روزانه هوشمند",null,"ai-daily-review-card");
+  panel.append($("p","ai-suggestion-result",item.text||""));
+  panel.append(button(en?"Dismiss":"بستن","btn-quiet",()=>{try{const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify({...saved,dismissed:true}));}catch{}renderPage(activePage);}));
+  return panel;
+}
+async function checkDailyAIReview(){
+  const settings=getState().settings||{},now=new Date(),date=localDayKey(now),time=settings.dailyReviewTime||"20:00";
+  if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!settings.aiPermissionStatistics)return;
+  if(now.toTimeString().slice(0,5)<time)return;
+  let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
+  if(previous?.date===date||getIdentity()?.type!=="account"||!account)return;
+  try{
+    const state=getState(),tasks=state.tasks||[],goals=state.goals||[],habits=state.habits||[];
+    const focusMinutes=(state.focusSessions||[]).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+    const studyMinutes=(state.studySessions||[]).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+    const metrics={date,taskCount:tasks.length,completedTasks:tasks.filter(x=>x.status==="completed").length,openTasks:tasks.filter(x=>x.status!=="completed").length,activeGoals:goals.filter(x=>x.status!=="completed").length,habitCount:habits.length,focusMinutes,studyMinutes,selfRating:settings.dailySelfScore??null};
+    const text=await requestPlannerAI([{role:"user",content:"ارزیابی روزانه‌ای کوتاه، مهربانانه و واقع‌بینانه بر اساس این آمار ارائه کن. از قضاوت درباره ارزش شخصی پرهیز کن، موفقیت‌های کوچک را ببین، اگر داده کافی نیست صادقانه بگو، و فقط یک پیشنهاد عملی برای فردا بده. هیچ وظیفه یا هدفی را تغییر نده. داده‌ها: "+JSON.stringify(metrics)}],false);
+    const review={date,text,createdAt:new Date().toISOString()};
+    localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
+    if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+      try{new Notification("ارزیابی روزانه My Planner",{body:text.slice(0,150),tag:"my-planner-daily-review"});}catch{}
+    }
+    window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
+  }catch(error){console.warn("Daily AI review was not generated:",error);}
+}
 function renderAIPlanner(container){
   const en=getLanguage()==="en",state=getState();
   const contextPage=sessionStorage.getItem("my-planner-ai-context")||"home";
@@ -1302,7 +1334,7 @@ function renderAIPlanner(container){
   const history=[];
   container.append(pageHeading("ai-planner",en?"Your My Planner AI assistant.":"دستیار هوشمند My Planner"));
   const status=card(en?"Workers AI connection":"اتصال Workers AI",null,"insight-card");
-  status.append($("p","insight-copy",en?"Connected through your signed-in My Planner account. Your planner data is not shared unless you turn on context sharing below.":"دستیار از طریق حساب واردشدهٔ My Planner به Workers AI متصل می‌شود. اطلاعات برنامه فقط در صورت فعال‌کردن اجازهٔ زیر ارسال می‌شود."));
+  status.append($("p","insight-copy",en?"AI replies use your signed-in account. Planner information is shared only when the matching section permission is enabled in Settings.":"پاسخ‌های AI با حساب واردشده دریافت می‌شوند. اطلاعات برنامه فقط وقتی ارسال می‌شود که مجوز همان بخش را در تنظیمات فعال کرده باشی."));
   const identity=getIdentity();
   const signedIn=identity?.type==="account"&&Boolean(account);
   if(!signedIn){
@@ -1311,10 +1343,8 @@ function renderAIPlanner(container){
     container.append(status);
     return;
   }
-  const consent=$("input","form-control");
-  consent.type="checkbox";
-  consent.checked=false;
-  const consentLabel=field(en?"Include a small summary of this section (optional)":"اجازه می‌دهم خلاصه‌ای محدود از این بخش ارسال شود (اختیاری)",consent);
+  const sectionAccess=buildSectionAIContext(contextPage,state);
+  const contextAllowed=Boolean(state.settings?.aiEnabled&&sectionAccess.key&&state.settings[sectionAccess.key]);
   const contextSummary=()=>{
     const tasks=state.tasks||[];
     const focus=state.focusSessions||[];
@@ -1351,7 +1381,7 @@ function renderAIPlanner(container){
   prompt.placeholder=en?"Write your question…":"سؤالت را اینجا بنویس…";
   prompt.required=true;
   const send=submitButton(en?"Send":"ارسال","btn-primary");
-  const note=$("p","settings-hint",en?"AI responses can be inaccurate. Check important information. Your conversation is kept in this page only and is not saved to your planner.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند؛ اطلاعات مهم را بررسی کن. گفت‌وگو فقط در همین صفحه نگه داشته می‌شود و در برنامه ذخیره نمی‌شود.");
+  const note=$("p","settings-hint",en?"AI can make mistakes. Planner context is controlled in Settings and is sent only with the matching permission.":"پاسخ‌های هوش مصنوعی ممکن است اشتباه باشند. دسترسی به اطلاعات برنامه از تنظیمات کنترل می‌شود و فقط با مجوز همان بخش ارسال خواهد شد.");
   form.append(field(en?"Your message":"پیامت",prompt),send);
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -1366,7 +1396,7 @@ function renderAIPlanner(container){
     try{
       const token=await account.createJWT();
       if(!token?.jwt)throw new Error("Could not create a secure account token.");
-      const payload={messages:history,includeContext:consent.checked,context:consent.checked?contextSummary():null,language:en?"en":"fa"};
+      const payload={messages:history,includeContext:contextAllowed,context:contextAllowed?sectionAccess.context:null,language:en?"en":"fa"};
       const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token.jwt},body:JSON.stringify(payload)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||(en?"AI request failed.":"درخواست هوش مصنوعی ناموفق بود."));
@@ -1383,7 +1413,7 @@ function renderAIPlanner(container){
       prompt.focus();
     }
   });
-  chat.append(transcript,consentLabel,form,note);
+  chat.append(transcript,form,note);
   const summary=card(en?"Current section":"بخش انتخاب‌شده",null,"settings-panel");
   summary.append($("p","settings-hint",en?contextNames+": "+items.length+" saved items. "+pending.length+" open tasks.":"بخش "+contextNames+" شامل "+items.length+" مورد ثبت‌شده و "+pending.length+" وظیفهٔ باز است."));
   summary.append(button(en?"Back to this section":"بازگشت به همین بخش","btn-secondary",()=>navigateTo(contextPage)));
@@ -1684,6 +1714,8 @@ function renderPage(page="home"){
     const suggestion=createSectionAISuggestion(page);
     if(suggestion)container.append(suggestion);
   }
+  const dailyReviewCard=renderDailyReviewCard();
+  if(dailyReviewCard)container.append(dailyReviewCard);
   enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
   localizeRenderedPage(container);
@@ -1771,6 +1803,12 @@ function initPages(){
   window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));
   window.addEventListener("planner:searchopen",openSearch);
+  window.addEventListener("planner:dailyreviewready",()=>renderPage(activePage));
+  if(!window.__myPlannerDailyReviewTimer){
+    window.__myPlannerDailyReviewTimer=setInterval(checkDailyAIReview,60000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkDailyAIReview();});
+  }
   renderPage("home");
+  checkDailyAIReview();
 }
 export { initPages, renderPage };
