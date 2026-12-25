@@ -1265,7 +1265,8 @@ function renderPage(page="home"){
   else if(page==="register")renderRegister(container);
   else if(page==="profile")renderProfile(container);
   else if(page==="home")renderHome(container);
-  else if(page==="tasks")renderTasks(container);\n  else if(page==="reminders")renderReminders(container);
+  else if(page==="tasks")renderTasks(container);
+  else if(page==="reminders")renderReminders(container);
   else if(page==="calendar")renderCalendar(container);
   else if(page==="finance")renderFinance(container);
   else if(page==="focus")renderFocus(container);
