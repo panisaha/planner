@@ -19,7 +19,7 @@ const EN_TEXT = {
 "برنامه‌ات شلوغ به نظر می‌رسد؛ فقط سه کار مهم را برای امروز انتخاب کن.":"Your schedule looks busy; choose just three important tasks for today.",
 "یک کار را انتخاب کن و فقط ۱۵ دقیقه روی شروع آن تمرکز کن.":"Choose one task and focus on getting started for just 15 minutes.",
 "امروز فضای خوبی برای برنامه‌ریزی و تعیین یک هدف کوچک داری.":"Today is a good opportunity to plan and set a small goal.",
-"پیشنهاد محلی برنامه؛ اتصال هوش مصنوعی هنوز راه‌اندازی نشده است.":"A local suggestion. AI service is not connected yet.",
+"پیشنهاد هوشمند بر اساس اطلاعات مجاز برنامه":"AI suggestion based on permitted planner information",
 "کارهایت را ثبت کن، اولویت بده و پیشرفت را ببین.":"Add tasks, set priorities, and track your progress.",
 "مثلاً: مرور فصل اول":"e.g. Review chapter one","عنوان وظیفه":"Task title","موعد":"Due date","اولویت":"Priority",
 "متوسط":"Medium","زیاد":"High","کم":"Low","افزودن":"Add","وظیفه ذخیره شد":"Task saved",
@@ -40,8 +40,8 @@ const EN_TEXT = {
 "شناسه ایتا":"Eitaa ID","پیامت را بنویس...":"Write your message...","نوع درخواست":"Request type",
 "ثبت درخواست":"Submit request","درخواست روی همین دستگاه ذخیره شد؛ ارسال به پشتیبانی هنوز متصل نیست.":"Request saved on this device; support delivery is not connected yet.",
 "اتصال هوش مصنوعی":"AI connection",
-"زیرساخت رابط دستیار آماده شده، اما سرویس مدل هوش مصنوعی هنوز به سرور متصل نشده است؛ بنابراین این صفحه فعلاً پاسخ ساختگی را به‌عنوان هوش مصنوعی نمایش نمی‌دهد.":"The assistant interface is ready, but the AI model service is not connected to the server. No simulated AI responses are shown.",
-"وظایف باز فعلی: ":"Open tasks: "," مورد. پس از اتصال امن سرویس AI، دستیار می‌تواند با اجازه‌ی تو از همین داده‌ها برای پیشنهاد برنامه استفاده کند.":" items. Once the AI service is securely connected, it can use this data with your permission to suggest a plan.",
+"دستیار از سرویس هوش مصنوعی متصل به حساب تو پاسخ می‌گیرد.":"The assistant uses the AI service connected to your account.",
+"وظایف باز فعلی: ":"Open tasks: "," مورد.":" items.",
 "نمای کلی بر اساس اطلاعات ذخیره‌شده در این دستگاه.":"Overview based on information stored on this device.",
 "نمای کلی بخش‌های برنامه.":"Overview of your planner sections.",
 "کل وظایف":"Total tasks","ثبت‌شده":"Saved","در انتظار":"Pending","وظایف باز":"Open tasks","اهداف":"Goals","عادت‌ها":"Habits",
@@ -392,15 +392,7 @@ function renderHome(container) {
   const grid = $("div","content-grid");
   const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,5),t=>taskRow(t)));
   taskCard.append(button("رفتن به همه وظایف","btn-quiet",()=>location.hash="#/fa/tasks"));
-  const en = getLanguage() === "en";
-  const insight = card(en ? "Suggestions" : "پیشنهادها",null,"insight-card");
-  insight.append($("p","insight-copy",en
-    ? "The AI assistant has not been built yet and is not available at the moment."
-    : "دستیار هوش مصنوعی My Planner هنوز ساخته نشده و در حال حاضر در دسترس نیست."));
-  insight.append($("span","insight-note",en
-    ? "As soon as it is ready, we will announce it on the official information channel."
-    : "به‌محض آماده‌شدن، خبر آن در کانال اطلاع‌رسانی رسمی منتشر خواهد شد."));
-  grid.append(taskCard,insight);
+  grid.append(taskCard);
   container.append(grid);
 }
 
@@ -547,12 +539,12 @@ function renderCollection(container,page){
       ["date",en?"Date":"تاریخ","date"],["moodLevel",en?"Mood (1–5)":"حال (۱ تا ۵)","select",[["1","1 · "+(en?"Low":"پایین")],["2","2"],["3","3 · "+(en?"Neutral":"معمولی")],["4","4"],["5","5 · "+(en?"Great":"خیلی خوب")]]],["energy",en?"Energy (1–5)":"انرژی (۱ تا ۵)","select",[["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]]],["influence",en?"What influenced your mood?":"چه چیزی روی حالت اثر گذاشت؟","text"],["content",en?"Notes":"یادداشت","textarea"]]},
     notes:{title:en?"Notes workspace":"فضای یادداشت‌ها",intro:en?"Capture ideas, organize them by category, and mark important notes.":"ایده‌ها و اطلاعاتت را دسته‌بندی کن و یادداشت‌های مهم را سنجاق کن.",fields:[
       ["category",en?"Category":"دسته‌بندی","select",[["idea",en?"Idea":"ایده"],["work",en?"Work / study":"کار / درس"],["personal",en?"Personal":"شخصی"],["reference",en?"Reference":"اطلاعات مرجع"],["other",en?"Other":"سایر"]]],["pinned",en?"Pin this note?":"این یادداشت مهم است؟","select",[["no",en?"No":"خیر"],["yes",en?"Yes":"بله"]]],["content",en?"Note content":"متن یادداشت","textarea"]]},
-    study:{title:en?"Study desk":"میز مطالعه",intro:en?"Save learning material by subject, then build review questions from your notes.":"مطالب یادگرفته‌شده را به تفکیک درس ذخیره کن و برای مرور، سؤال بساز.",fields:[
+    study:{title:en?"Study desk":"میز مطالعه",intro:en?"Save study materials and create review questions locally or with AI.":"مطالب درسی‌ات را ثبت کن و با روش عادی یا کمک هوش مصنوعی از آن‌ها آزمون بساز.",fields:[
       ["subject",en?"Subject":"درس","text"],["topic",en?"Topic / chapter":"موضوع / فصل","text"],["date",en?"Study date":"تاریخ مطالعه","date"],["minutes",en?"Study time (minutes)":"مدت مطالعه (دقیقه)","number"],["difficulty",en?"Difficulty":"سختی مطلب","select",[["easy",en?"Easy":"آسان"],["medium",en?"Medium":"متوسط"],["hard",en?"Hard":"سخت"]]],["content",en?"What did you learn? Paste your notes here":"چه چیزی یاد گرفتی؟ متن جزوه یا خلاصه را اینجا بنویس","textarea"]]}
   };
   const config=configs[page]||{title:PAGE_TITLES[page]||page,intro:en?"Save and organize your items.":"مواردت را ثبت و مرتب کن.",fields:[["content",en?"Details":"توضیحات","textarea"]]};
   container.append(pageHeading(page,config.intro));
-  if(page==="study")container.append(button(en?"Jump to experimental quiz maker":"رفتن مستقیم به آزمون‌ساز آزمایشی","btn-secondary",()=>{const quiz=container.querySelector("#study-quiz-maker");quiz?.scrollIntoView({behavior:"smooth",block:"start"});quiz?.querySelector("textarea")?.focus();}));
+  if(page==="study")container.append(button(en?"Go to quiz maker":"رفتن به آزمون‌ساز","btn-secondary",()=>{const quiz=container.querySelector("#study-quiz-maker");quiz?.scrollIntoView({behavior:"smooth",block:"start"});quiz?.querySelector("textarea")?.focus();}));
   const panel=card(en?"Add new":"افزودن",null,"editor-card section-specific-editor");
   const form=$("form","inline-form section-specific-form");
   const title=$("input","form-control");title.required=true;title.maxLength=160;title.placeholder=page==="bookshelf"?(en?"Book title":"نام کتاب"):page==="watchlist"?(en?"Film or series title":"نام فیلم یا سریال"):page==="study"?(en?"Study session title":"عنوان جلسه مطالعه"):page==="journal"?(en?"Entry title":"عنوان نوشته"):page==="goals"?(en?"Goal name":"نام هدف"):page==="mood"?(en?"Check-in title":"عنوان ثبت حال"):(en?"Note title":"عنوان یادداشت");
@@ -606,7 +598,11 @@ function renderCollection(container,page){
       if(!settings.aiEnabled||!settings.aiPermissionStudy){showToast(en?"Enable the AI assistant and Study access in Settings first.":"ابتدا دستیار هوشمند و مجوز دسترسی به مطالعه را در تنظیمات فعال کن.","warning");navigateTo("settings");return;}
       if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI question generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
       runAI.disabled=true;runAI.textContent=en?"Generating…":"در حال طراحی سؤال‌ها…";output.replaceChildren();
-      try{const answer=await requestPlannerAI([{role:"user",content:(en?"Create 6 varied study questions from this text. Return a clear numbered list with each question and its answer. Do not add facts not present in the text.\n\n":"از متن زیر ۶ سؤال متنوع برای آزمون طراحی کن. خروجی را به‌صورت فهرست شماره‌دار بده و برای هر سؤال پاسخ کوتاه بنویس. هیچ واقعیتی خارج از متن اضافه نکن.\n\n")+text.slice(0,2600)}],en);const result=card(en?"AI-generated questions":"سؤال‌های طراحی‌شده با هوش مصنوعی",null,"study-quiz-results");result.append($("p","record-description",answer));output.replaceChildren(result);}
+      try{
+        const answer=await requestPlannerAI([{role:"user",content:(en?"Create 8 varied questions from this study text. Return a numbered list. Include a short answer after each question. Use only facts from the text.\n\n":"از متن درس ۸ سؤال متنوع طراحی کن. خروجی را به‌صورت فهرست شماره‌دار بنویس و پس از هر سؤال پاسخ کوتاهی بده. فقط از اطلاعات همین متن استفاده کن.\n\n")+text.slice(0,2600)}],en);
+        const result=card(en?"AI-generated questions":"سؤال‌های طراحی‌شده با هوش مصنوعی",null,"study-quiz-results");
+        result.append($("p","record-description",answer));output.replaceChildren(result);
+      }
       catch(error){output.replaceChildren(empty((en?"Could not generate questions: ":"ساخت سؤال ناموفق بود: ")+String(error?.message||error)));}
       finally{runAI.disabled=false;runAI.textContent=en?"Generate with AI":"ساخت سؤال با هوش مصنوعی";}
     });
@@ -1291,46 +1287,38 @@ function writeSectionSuggestionCache(value){try{localStorage.setItem(AI_SECTION_
 function createSectionAISuggestion(page){
   const en=getLanguage()==="en",state=getState(),settings=state.settings||{};
   if(settings.showAIInTabs===false)return null;
-  const panel=card(en?"AI suggestion for this section":"پیشنهاد دستیار هوشمند","", "ai-context-card ai-inline-suggestion");
+  const panel=card(en?"AI assistant's note":"نظر دستیار هوشمند",null,"ai-context-card ai-inline-suggestion");
   const result=$("p","ai-suggestion-result");
-  const action=button(en?"Open AI settings":"تنظیم دسترسی","btn-secondary",()=>navigateTo("settings"));
   const entry=buildSectionAIContext(page,state),today=localDayKey(),cache=readSectionSuggestionCache();
   const cached=cache[page];
-  const allowed=Boolean(settings.aiEnabled&&(!entry.key||settings[entry.key])&&getIdentity()?.type==="account");
   if(!settings.aiEnabled||entry.key&&!settings[entry.key]){
-    result.textContent=en?"Enable the assistant and this section's access in Settings to see a contextual suggestion.":"برای دیدن پیشنهاد این بخش، دستیار و مجوز دسترسی همین بخش را در تنظیمات فعال کن.";
-    panel.append(result,action);return panel;
+    result.textContent=en?"The assistant's note will appear when AI and this section's data permission are enabled in Settings.":"برای نمایش نظر دستیار، قابلیت AI و مجوز دسترسی به اطلاعات این بخش را در تنظیمات فعال کن.";
+    panel.append(result);return panel;
   }
   if(getIdentity()?.type!=="account"){
-    result.textContent=en?"Sign in with your email account to receive AI suggestions.":"برای دریافت پیشنهاد هوشمند با حساب ایمیلی وارد شو.";
-    panel.append(result,button(en?"Sign in":"ورود به حساب","btn-secondary",()=>navigateTo("register")));return panel;
+    result.textContent=en?"Sign in with your email account to receive the assistant's note.":"برای دریافت نظر دستیار هوشمند، با حساب ایمیلی وارد شو.";
+    panel.append(result);return panel;
   }
   if(cached?.date===today&&cached.status==="ready"&&cached.text){
-    result.textContent=cached.text;
-    const refresh=button(en?"Refresh suggestion":"پیشنهاد تازه","btn-quiet",()=>generate(true));
-    panel.append(result,refresh);return panel;
+    result.textContent=cached.text;panel.append(result);return panel;
   }
   if(cached?.date===today&&cached.status==="pending"&&Date.now()-Number(cached.updatedAt||0)<300000){
-    result.textContent=en?"Preparing a suggestion…":"در حال آماده‌سازی پیشنهاد…";panel.append(result);return panel;
+    result.textContent=en?"The assistant is preparing a note for this section…":"دستیار هوشمند در حال آماده‌کردن نظرش درباره این بخش است…";
+    panel.append(result);return panel;
   }
-  async function generate(force=false){
+  async function generate(){
     const current=readSectionSuggestionCache(),existing=current[page];
-    if(!force&&existing?.date===today&&existing.status==="pending"&&Date.now()-Number(existing.updatedAt||0)<300000)return;
+    if(existing?.date===today&&existing.status==="pending"&&Date.now()-Number(existing.updatedAt||0)<300000)return;
     current[page]={date:today,status:"pending",updatedAt:Date.now()};writeSectionSuggestionCache(current);
-    result.textContent=en?"Preparing a suggestion…":"در حال آماده‌سازی پیشنهاد…";
+    result.textContent=en?"The assistant is preparing a note for this section…":"دستیار هوشمند در حال آماده‌کردن نظرش درباره این بخش است…";
     try{
-      const answer=await requestPlannerAI([{role:"user",content:(en?"Give one concise, practical, kind suggestion for ":"برای این بخش یک پیشنهاد کوتاه، کاربردی و مهربانانه ارائه کن: ")+(PAGE_TITLES[page]||page)+". Use only the allowed minimal context. Do not claim to have changed anything: "+JSON.stringify(entry.context)}],en,entry.context);
+      const answer=await requestPlannerAI([{role:"user",content:(en?"Write one concise, practical observation and suggestion for the ":"برای این بخش یک نظر کوتاه و کاربردی همراه با یک پیشنهاد مشخص بنویس: ")+(PAGE_TITLES[page]||page)+". Use only this permitted minimal context. Do not claim that you changed anything: "+JSON.stringify(entry.context)}],en,entry.context);
       const latest=readSectionSuggestionCache();latest[page]={date:today,status:"ready",text:answer,updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=answer;
-      const refresh=button(en?"Refresh suggestion":"پیشنهاد تازه","btn-quiet",()=>generate(true));panel.append(refresh);
     }catch(error){
-      const latest=readSectionSuggestionCache();delete latest[page];writeSectionSuggestionCache(latest);
-      result.textContent=(en?"Could not get a suggestion: ":"دریافت پیشنهاد ناموفق بود: ")+String(error?.message||error);
-      const retry=button(en?"Try again":"تلاش دوباره","btn-quiet",()=>generate(true));panel.append(retry);
+      const latest=readSectionSuggestionCache();latest[page]={date:today,status:"error",text:(en?"The assistant could not prepare a note right now. ":"دستیار فعلاً نتوانست نظرش را آماده کند. ")+String(error?.message||error),updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=latest[page].text;
     }
   }
-  panel.append(result);
-  generate();
-  return panel;
+  panel.append(result);generate();return panel;
 }
 const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
 function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
@@ -1379,11 +1367,9 @@ function saveAIConversations(value){try{localStorage.setItem(AI_CHAT_STORAGE_KEY
 function renderAIPlanner(container){
   const en=getLanguage()==="en",state=getState(),endpoint="https://my-planner-ai.panisahajizadeh.workers.dev/api/chat";
   container.append(pageHeading("ai-planner",en?"Your My Planner AI assistants":"دستیارهای هوشمند My Planner"));
-  const status=card(en?"AI connection":"اتصال هوش مصنوعی",null,"insight-card");
-  status.append($("p","insight-copy",en?"Use the five independent assistants below. Conversation history is stored only in this browser. Section access is managed in Settings.":"از پنج دستیار مستقل زیر استفاده کن. تاریخچه گفت‌وگوها فقط در همین مرورگر ذخیره می‌شود و مجوز دسترسی به بخش‌ها از تنظیمات کنترل می‌شود."));
   const identity=getIdentity(),signedIn=identity?.type==="account"&&Boolean(account);
-  if(!signedIn){status.append($("p","settings-hint",en?"Sign in with your email account to use AI.":"برای استفاده از هوش مصنوعی ابتدا با حساب ایمیلی وارد شو."),button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-primary",()=>navigateTo("register")));container.append(status);return;}
-  if(!state.settings?.aiEnabled){status.append($("p","settings-hint",en?"Enable AI assistant features in Settings to continue.":"برای استفاده از دستیارها، قابلیت دستیار هوشمند را در تنظیمات فعال کن."),button(en?"Open Settings":"رفتن به تنظیمات","btn-secondary",()=>navigateTo("settings")));container.append(status);return;}
+  if(!signedIn){const note=$("p","settings-hint",en?"Sign in with your email account to use AI assistants.":"برای استفاده از دستیارهای هوشمند با حساب ایمیلی وارد شو.");container.append(note,button(en?"Sign in / create account":"ورود یا ساخت حساب","btn-secondary",()=>navigateTo("register")));return;}
+  if(!state.settings?.aiEnabled){const note=$("p","settings-hint",en?"Enable the AI assistant in Settings to continue.":"برای استفاده از دستیارها، قابلیت دستیار هوشمند را در تنظیمات فعال کن.");container.append(note,button(en?"Open Settings":"رفتن به تنظیمات","btn-secondary",()=>navigateTo("settings")));return;}
   const stored=readAIConversations();
   AI_ASSISTANTS.forEach(item=>{if(!Array.isArray(stored[item.id]))stored[item.id]=[];});
   let activeMode="friendly",currentId=null,showHistory=false;
@@ -1455,7 +1441,7 @@ function renderAIPlanner(container){
     finally{send.disabled=false;send.textContent=en?"Send":"ارسال";prompt.focus();}
   });
   chat.append(chatTitle,transcript,form,note);
-  container.append(status,modeBar,toolbar,historyPanel,chat);
+  container.append(modeBar,toolbar,historyPanel,chat);
   selectMode(activeMode);
 }
 function renderStatistics(container){
