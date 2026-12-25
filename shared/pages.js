@@ -475,6 +475,7 @@ function renderCollection(container,page){
   };
   const config=configs[page]||{title:PAGE_TITLES[page]||page,intro:en?"Save and organize your items.":"مواردت را ثبت و مرتب کن.",fields:[["content",en?"Details":"توضیحات","textarea"]]};
   container.append(pageHeading(page,config.intro));
+  if(page==="study")container.append(button(en?"Jump to experimental quiz maker":"رفتن مستقیم به آزمون‌ساز آزمایشی","btn-secondary",()=>{const quiz=container.querySelector("#study-quiz-maker");quiz?.scrollIntoView({behavior:"smooth",block:"start"});quiz?.querySelector("textarea")?.focus();}));
   const panel=card(en?"Add new":"افزودن",null,"editor-card section-specific-editor");
   const form=$("form","inline-form section-specific-form");
   const title=$("input","form-control");title.required=true;title.maxLength=160;title.placeholder=page==="bookshelf"?(en?"Book title":"نام کتاب"):page==="watchlist"?(en?"Film or series title":"نام فیلم یا سریال"):page==="study"?(en?"Study session title":"عنوان جلسه مطالعه"):page==="journal"?(en?"Entry title":"عنوان نوشته"):page==="goals"?(en?"Goal name":"نام هدف"):page==="mood"?(en?"Check-in title":"عنوان ثبت حال"):(en?"Note title":"عنوان یادداشت");
@@ -516,7 +517,7 @@ function renderCollection(container,page){
     const source=$("textarea","form-control");source.rows=7;source.placeholder=en?"Paste your notes here…":"متن جزوه‌ات را اینجا وارد کن…";
     const run=button(en?"Extract questions":"استخراج سؤال‌ها","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en),out=$("div","study-quiz-results");if(!qs.length)out.append(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));qs.forEach((x,i)=>{const d=$("details","study-quiz-question");d.append($("summary","",(i+1)+". "+x.q),$("p","study-quiz-answer",x.a));out.append(d)});quiz.querySelector(".study-quiz-results")?.remove();quiz.append(out)});
     const qa=$("div","study-quiz-actions");qa.append(run);quiz.id="study-quiz-maker";quiz.append(source,qa);container.append(quiz);
-    const jump=button(en?"Open experimental quiz maker":"رفتن به آزمون‌ساز آزمایشی","btn-secondary",()=>{quiz.scrollIntoView({behavior:"smooth",block:"start"});source.focus();});summary.append(jump);
+    
   } else if(page==="goals"){
     summary.append(statCard(en?"Active goals":"هدف‌های فعال",items.filter(x=>x.status==="active").length,en?"In progress":"در حال انجام"),statCard(en?"Completed goals":"هدف‌های تکمیل‌شده",items.filter(x=>x.status==="completed").length,en?"Achieved":"محقق‌شده"));
   }
