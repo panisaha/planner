@@ -476,13 +476,34 @@ function renderReminders(container){
 }
 
 function extractRuleBasedQuestions(source,en=false){
-  const lines=String(source||"").replace(/\r/g,"\n").split(/[\n.!؟?]+/).map(x=>x.trim()).filter(x=>x.length>=12),out=[],seen=new Set();
-  const add=(q,a)=>{const k=(q+"|"+a).toLowerCase();if(q&&a&&!seen.has(k)){seen.add(k);out.push({q,a})}};
-  for(const line of lines){let m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
+  const lines=String(source||"").replace(/\r/g,"\n").split(/[\n.!؟?؛]+/).map(x=>x.trim()).filter(x=>x.length>=12),out=[],seen=new Set();
+  const add=(q,a)=>{q=String(q||"").trim();a=String(a||"").trim();const k=(q+"|"+a).toLowerCase();if(q&&a&&!seen.has(k)){seen.add(k);out.push({q,a})}};
+  for(const line of lines){
+    let m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
     if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,220})$/);
     if(!m)m=line.match(/^(.{2,65}?)\s+(?:means|is defined as|refers to)\s+(.{3,220})$/i);
-    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What is the meaning of “"+term+"”?":"«"+term+"» چیست و چه مفهومی دارد؟",def)}}
-  }return out.slice(0,40);
+    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2)add(en?"What is the meaning of “"+term+"”?":"«"+term+"» چیست و چه مفهومی دارد؟",def);continue;}
+    if(!en){
+      m=line.match(/^(.{2,65}?)\s+(?:شامل|در بر گیرنده(?:‌ی)?|متشکل از)\s+(.{2,180}?)\s*(?:است|هستند|می‌باشد)?$/);
+      if(m){add("«"+m[1].trim()+"» شامل چه چیزهایی است؟",m[2].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+باعث\s+(.{2,160}?)\s+می‌شود$/);
+      if(m){add("چه چیزی باعث «"+m[2].trim()+"» می‌شود؟",m[1].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+برای\s+(.{2,160}?)\s+استفاده\s+می‌شود$/);
+      if(m){add("«"+m[1].trim()+"» برای چه کاری استفاده می‌شود؟",m[2].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+در\s+(.{2,160}?)\s+(?:انجام|رخ|اتفاق)\s+می‌شود$/);
+      if(m){add("«"+m[1].trim()+"» کجا انجام می‌شود؟",m[2].trim());continue;}
+    }else{
+      m=line.match(/^(.{2,65}?)\s+includes?\s+(.{2,180})$/i);
+      if(m){add("What does “"+m[1].trim()+"” include?",m[2].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+causes?\s+(.{2,160})$/i);
+      if(m){add("What causes “"+m[2].trim()+"”?",m[1].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+is used for\s+(.{2,160})$/i);
+      if(m){add("What is “"+m[1].trim()+"” used for?",m[2].trim());continue;}
+      m=line.match(/^(.{2,100}?)\s+occurs? in\s+(.{2,160})$/i);
+      if(m){add("Where does “"+m[1].trim()+"” occur?",m[2].trim());continue;}
+    }
+  }
+  return out.slice(0,40);
 }
 
 function openStudyFlashcards(sourceCards,en=false){
@@ -664,7 +685,7 @@ function renderCollection(container,page){
         const answer=await requestPlannerAI([{role:"user",content:(en?"Create exactly 20 useful study flashcards from the source text below. Return ONLY a valid JSON array of objects with keys q and a. Each card must test a DIFFERENT fact, relationship, process, purpose, cause, comparison, or application. Vary question styles naturally. Do not create fill-in-the-blank questions, sentence-completion prompts, duplicate questions, paraphrases of the same fact, or exam/quiz instructions. Questions must be self-contained; answers concise and accurate. Use only the source text. If the text supports fewer than 20 genuinely distinct facts, create fewer rather than repeating.\\n\\n":"از متن زیر حداکثر ۲۰ فلش‌کارت آموزشیِ مفید بساز و فقط یک آرایه JSON معتبر از شیءهای دارای کلید q و a برگردان. هر کارت باید یک نکته مستقل را بسنجد؛ مثل مفهوم، ویژگی، کاربرد، علت، نتیجه، مراحل، نقش یا مقایسه. نوع پرسش‌ها را متنوع کن. سؤال جای‌خالی، کامل‌کردن جمله، سؤال تکراری، بازنویسی همان نکته با عبارت دیگر یا دستورهای آزمونی نساز. سؤال باید مستقل و روشن و پاسخ کوتاه و دقیق باشد. فقط از متن منبع استفاده کن. اگر متن کمتر از ۲۰ نکته مستقل دارد، به‌جای تکرار سؤال، تعداد کمتری بساز.\\n\\n")+text.slice(0,2600)}],en);
         let parsed;
         try{const clean=answer.trim();const start=clean.indexOf("[");const end=clean.lastIndexOf("]");if(start<0||end<=start)throw new Error("missing JSON array");parsed=JSON.parse(clean.slice(start,end+1));}catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
-        const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>x.q&&x.a).slice(0,20):[];
+        const seenQuestions=new Set();const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>{const key=x.q.toLocaleLowerCase();if(!x.q||!x.a||/جای\s*خالی|کامل\s*کن|_{2,}|□{2,}|fill\s*in\s*the\s*blank|complete\s*the\s*sentence/i.test(x.q)||seenQuestions.has(key))return false;seenQuestions.add(key);return true;}).slice(0,20):[];
         if(!flashcards.length)throw new Error(en?"No usable flashcards were created.":"فلش‌کارت قابل استفاده‌ای ساخته نشد.");
         output.replaceChildren();openStudyFlashcards(flashcards,en);
       }
