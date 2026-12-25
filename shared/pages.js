@@ -932,7 +932,7 @@ function renderFocus(container){
   const focusSelect=options([25,30,45,50],Number(settings.focusDuration)||25),shortSelect=options([5,10],Number(settings.shortBreakDuration)||5),longSelect=options([15,20],Number(settings.longBreakDuration)||15);
   const settingsGrid=$("div","focus-settings-grid");
   settingsGrid.append(field(en?"Focus length":"مدت تمرکز",focusSelect),field(en?"Short break":"استراحت کوتاه",shortSelect),field(en?"Long break":"استراحت بلند",longSelect));
-  const controls=$("div","timer-controls"),start=button(en?"Start":"شروع","btn-primary",toggleTimer),reset=button(en?"Reset":"شروع مجدد","btn-secondary",resetTimer);
+  const controls=$("div","timer-controls"),start=button(en?"Start":"شروع","btn-primary",()=>{if(remaining===0)beginPhase(phase);else toggleTimer()}),reset=button(en?"Reset":"شروع مجدد","btn-secondary",resetTimer);
   const breakControls=$("div","focus-break-controls"),shortBtn=button(en?"Start short break":"شروع استراحت کوتاه","btn-secondary",()=>beginPhase("short")),longBtn=button(en?"Start long break":"شروع استراحت بلند","btn-secondary",()=>beginPhase("long"));
   breakControls.append(shortBtn,longBtn);
   let phase="focus",remaining=(Number(settings.focusDuration)||25)*60,timer=null;
