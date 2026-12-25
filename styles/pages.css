@@ -658,3 +658,6 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .study-quiz-notice .study-quiz-actions .btn{flex:1 1 150px}
 .study-quiz-notice>.btn{margin:6px 6px 0 0}
 .settings-subheading{margin:16px 0 8px;font-size:14px;color:var(--text-primary)}
+
+.ai-daily-review-card{margin:14px 0;padding:16px;border-inline-start:3px solid var(--primary)}
+.ai-daily-review-card .ai-suggestion-result{white-space:pre-wrap;line-height:1.9}
