@@ -1023,7 +1023,7 @@ function renderRegister(container) {
       submit.textContent=en?"Sending code…":"در حال ارسال کد…";
       try{
         const userId=window.Appwrite?.ID?.unique?.()||crypto.randomUUID();
-        const emailToken=await account.createEmailToken(userId,email.value.trim());
+        const emailToken=await account.createEmailToken({userId,email:email.value.trim()});
         const tokenId=emailToken.$id;
         formArea.replaceChildren();
         const verify=$("form","support-form");
@@ -1044,7 +1044,7 @@ function renderRegister(container) {
           const verifyButton=verify.querySelector('button[type="submit"]');
           verifyButton.disabled=true;
           try{
-            await account.createSession(tokenId,code.value.trim());
+            await account.createSession({tokenId,secret:code.value.trim()});
             let user=await account.get();
             if(!user.name && name.value.trim()){
               await account.updateName(name.value.trim());
