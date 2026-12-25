@@ -921,17 +921,41 @@ function renderFinance(container){
 }
 
 function renderFocus(container){
-  container.append(pageHeading("focus","یک بازه‌ی کوتاه انتخاب کن و با تمرکز پیش برو."));
-  const panel=card("تایمر تمرکز",null,"focus-panel");
-  const display=$("strong","timer-display","۲۵:۰۰");
-  const controls=$("div","timer-controls");
-  const start=button("شروع","btn-primary",()=>runTimer());
-  let remaining=1500, timer=null;
-  function paint(){display.textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");}
-  function runTimer(){if(timer){clearInterval(timer);timer=null;start.textContent="ادامه";return;}start.textContent="مکث";timer=setInterval(()=>{remaining--;paint();if(remaining<=0){clearInterval(timer);timer=null;start.textContent="شروع دوباره";showToast("آفرین! زمان تمرکز تمام شد.");}},1000);}
-  controls.append(start,button("شروع مجدد","btn-secondary",()=>{if(timer)clearInterval(timer);timer=null;remaining=1500;paint();start.textContent="شروع";}));
-  panel.append(display,controls,$("p","muted-copy","مدت پیش‌فرض: ۲۵ دقیقه"));
-  container.append(panel);
+  const en=getLanguage()==="en",settings=getState().settings||{},savedSessions=(getState().focusSessions||[]).length;
+  container.append(pageHeading("focus",en?"Choose a focus session, then take a proper break.":"مدت تمرکزت را انتخاب کن و بعدش استراحت داشته باش."));
+  const panel=card(en?"Focus & break timer":"تایمر تمرکز و استراحت",null,"focus-panel");
+  const display=$("strong","timer-display","25:00"),phaseLabel=$("p","focus-phase-label",en?"Focus session":"زمان تمرکز");
+  const options=(values,current)=>{const select=$("select","form-control");values.forEach(value=>{const opt=$("option","",value+" "+(en?"min":"دقیقه"));opt.value=String(value);select.append(opt)});select.value=String(current);return select};
+  const focusSelect=options([25,30,45,50],Number(settings.focusDuration)||25),shortSelect=options([5,10],Number(settings.shortBreakDuration)||5),longSelect=options([15,20],Number(settings.longBreakDuration)||15);
+  const settingsGrid=$("div","focus-settings-grid");
+  settingsGrid.append(field(en?"Focus length":"مدت تمرکز",focusSelect),field(en?"Short break":"استراحت کوتاه",shortSelect),field(en?"Long break":"استراحت بلند",longSelect));
+  const controls=$("div","timer-controls"),start=button(en?"Start":"شروع","btn-primary",toggleTimer),reset=button(en?"Reset":"شروع مجدد","btn-secondary",resetTimer);
+  const breakControls=$("div","focus-break-controls"),shortBtn=button(en?"Start short break":"شروع استراحت کوتاه","btn-secondary",()=>beginPhase("short")),longBtn=button(en?"Start long break":"شروع استراحت بلند","btn-secondary",()=>beginPhase("long"));
+  breakControls.append(shortBtn,longBtn);
+  let phase="focus",remaining=(Number(settings.focusDuration)||25)*60,timer=null;
+  const format=()=>String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+  function paint(){display.textContent=format();phaseLabel.textContent=phase==="focus"?(en?"Focus session":"زمان تمرکز"):phase==="short"?(en?"Short break":"استراحت کوتاه"):(en?"Long break":"استراحت بلند");}
+  function selectedDuration(kind){return kind==="focus"?Number(focusSelect.value):kind==="short"?Number(shortSelect.value):Number(longSelect.value)}
+  function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+  function beginPhase(kind){stopTimer();phase=kind;remaining=selectedDuration(kind)*60;start.textContent=en?"Start":"شروع";paint();toggleTimer()}
+  function toggleTimer(){
+    if(timer){stopTimer();start.textContent=en?"Resume":"ادامه";return}
+    start.textContent=en?"Pause":"مکث";
+    timer=setInterval(()=>{
+      remaining=Math.max(0,remaining-1);paint();
+      if(remaining===0){
+        stopTimer();start.textContent=en?"Start again":"شروع دوباره";
+        if(phase==="focus"){addItem("focusSessions",{date:todayISO(),minutes:selectedDuration("focus"),duration:selectedDuration("focus"),type:"focus"});showToast(en?"Focus session complete. Time for a break!":"آفرین! زمان تمرکز تمام شد؛ حالا وقت استراحته.");}
+        else showToast(en?"Break complete. Ready to focus again?":"استراحت تمام شد؛ آماده‌ای دوباره تمرکز کنی؟");
+      }
+    },1000);
+  }
+  function resetTimer(){stopTimer();phase="focus";remaining=selectedDuration("focus")*60;start.textContent=en?"Start":"شروع";paint()}
+  focusSelect.addEventListener("change",()=>{updateSettings({focusDuration:Number(focusSelect.value)});if(phase==="focus"&&!timer){remaining=selectedDuration("focus")*60;paint()}});
+  shortSelect.addEventListener("change",()=>updateSettings({shortBreakDuration:Number(shortSelect.value)}));
+  longSelect.addEventListener("change",()=>updateSettings({longBreakDuration:Number(longSelect.value)}));
+  controls.append(start,reset);panel.append(phaseLabel,display,settingsGrid,controls,breakControls,$("p","muted-copy",en?"Completed focus sessions: ":"جلسه‌های تمرکز تکمیل‌شده: ")+document.createTextNode(String(savedSessions)));
+  container.append(panel);paint();
 }
 
 function applySelectedTypography(settings,language=getLanguage()){
