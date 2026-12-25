@@ -1364,6 +1364,21 @@ function renderRegister(container) {
   const error=$("p","registration-error","");
   const showError=message=>{error.textContent=message;error.hidden=false;};
   const clearError=()=>{error.textContent="";error.hidden=true;};
+  const completeLogin=async user=>{
+    if(!user.name && name.value.trim()){
+      await account.updateName(name.value.trim());
+      user=await account.get();
+    }
+    setIdentity({
+      id:user.$id,
+      displayName:user.name||name.value.trim(),
+      type:"account",
+      authMethod:"email",
+      createdAt:new Date().toISOString()
+    });
+    showToast(en?"Your email was verified and your account is ready.":"ایمیل تأیید شد و حساب کاربری آماده است.");
+    navigateTo("home",{replace:true});
+  };
   if(!isAppwriteReady){
     showError(en?"The authentication service did not load. Check your connection and reload the app.":"سرویس ورود بارگذاری نشده است. اتصال اینترنت را بررسی و برنامه را دوباره بارگذاری کن.");
   }else{
@@ -1411,23 +1426,39 @@ function renderRegister(container) {
           const verifyButton=verify.querySelector('button[type="submit"]');
           verifyButton.disabled=true;
           try{
-            await account.createSession({tokenId,secret:code.value.trim()});
-            let user=await account.get();
-            if(!user.name && name.value.trim()){
-              await account.updateName(name.value.trim());
-              user=await account.get();
-            }
-            setIdentity({
-              id:user.$id,
-              displayName:user.name||name.value.trim(),
-              type:"account",
-              authMethod:"email",
-              createdAt:new Date().toISOString()
-            });
-            showToast(en?"Your email was verified and your account is ready.":"ایمیل تأیید شد و حساب کاربری آماده است.");
-            navigateTo("home",{replace:true});
+            const user=await account.createSession({tokenId,secret:code.value.trim()}).then(()=>account.get());
+            await completeLogin(user);
           }catch(err){
-            showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(err?.message||"The code may be invalid or expired."));
+            const message=String(err?.message||"");
+            if(/session is active|active session|session.*prohibited/i.test(message)){
+              try{
+                const current=await account.get();
+                if(String(current.email||"").toLowerCase()===email.value.trim().toLowerCase()){
+                  await completeLogin(current);
+                  return;
+                }
+                showError(en
+                  ?"Another account is already signed in on this browser. Sign it out only if you want to continue with the email you entered."
+                  :"در این مرورگر حساب دیگری وارد شده است. فقط اگر می‌خواهی با ایمیل واردشده ادامه بدهی، حساب فعلی را خارج کن.");
+                const switchButton=button(en?"Sign out current account and continue":"خروج از حساب فعلی و ادامه","btn-primary",async()=>{
+                  switchButton.disabled=true;
+                  try{
+                    await account.deleteSession({sessionId:"current"});
+                    await account.createSession({tokenId,secret:code.value.trim()});
+                    const user=await account.get();
+                    await completeLogin(user);
+                  }catch(switchError){
+                    showError((en?"Could not switch account: ":"تعویض حساب انجام نشد: ")+(switchError?.message||"Please check the code and try again."));
+                    switchButton.disabled=false;
+                  }
+                });
+                formArea.append(switchButton);
+              }catch(sessionError){
+                showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(sessionError?.message||message));
+              }
+            }else{
+              showError((en?"Email verification failed: ":"تأیید ایمیل ناموفق بود: ")+(message||"The code may be invalid or expired."));
+            }
             verifyButton.disabled=false;
           }
         });
