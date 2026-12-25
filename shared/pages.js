@@ -1080,12 +1080,24 @@ function renderSettings(container){
   const themeCard=card(text.appearance,null,"settings-panel");
   themeCard.append($("p","settings-hint",text.appearanceHint));
   const themeGrid=$("div","theme-grid");
-  const themes=[["dark",en?"Midnight":"نیمه‌شب","#080808","#4a071c","#d9aabd"],["light",en?"Light":"روشن","#f7f3ef","#5c0e2a","#b97891"],["coffee",en?"Coffee":"قهوه‌ای","#171310","#76543b","#b99a78"],["rose",en?"Rose":"رز","#160d12","#842b50","#e3a2bd"],["plum",en?"Plum":"آلویی","#100b16","#63366f","#d0a6d9"],["lavender",en?"Lavender":"یاسی","#11101a","#665b9b","#c7b9f1"],["ocean",en?"Ocean":"اقیانوسی","#091319","#24677a","#8bcbd5"],["sage",en?"Sage":"سبز مریم‌گلی","#101611","#486e55","#a9c8a9"]];
-  themes.forEach(([id,label,bg,primary,accent])=>{
-    const choice=button("","theme-choice"+((settings.theme||"dark")===id?" selected":""),()=>{ThemeManager.setTheme(id);renderPage("settings");});
-    const swatches=$("span","theme-swatches");
-    [bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;swatches.append(dot);});
-    choice.append(swatches,$("span","theme-choice-label",label));themeGrid.append(choice);
+  const themes=[
+    ["dark",en?"Midnight":"مشکی","#080808","#4a071c","#d9aabd"],
+    ["coffee",en?"Coffee":"قهوه‌ای","#171310","#76543b","#b99a78"],
+    ["rose",en?"Rose":"رز","#160d12","#842b50","#e3a2bd"],
+    ["plum",en?"Plum":"آلویی","#100b16","#63366f","#d0a6d9"],
+    ["lavender",en?"Lavender":"یاسی","#11101a","#665b9b","#c7b9f1"],
+    ["ocean",en?"Ocean blue":"آبی اقیانوسی","#091319","#24677a","#8bcbd5"],
+    ["sage",en?"Sage":"سبز مریم‌گلی","#101611","#486e55","#a9c8a9"]
+  ];
+  const currentTheme=settings.theme||"dark";
+  themes.forEach(([id,label,darkBg,primary,accent])=>{
+    const lightBg={dark:"#f2f0f1",coffee:"#f5f0e9",rose:"#fbf0f4",plum:"#f4eff7",lavender:"#f3f1fc",ocean:"#edf6f8",sage:"#f0f5ef"}[id];
+    [[id,en?"Dark":"تیره",darkBg],[id+"-light",en?"Light":"روشن",lightBg]].forEach(([themeId,mode,bg])=>{
+      const choice=button("","theme-choice"+(currentTheme===themeId?" selected":""),()=>{ThemeManager.setTheme(themeId);renderPage("settings");});
+      const swatches=$("span","theme-swatches");
+      [bg,primary,accent].forEach(color=>{const dot=$("i","theme-swatch");dot.style.background=color;swatches.append(dot);});
+      choice.append(swatches,$("span","theme-choice-label",label+" · "+mode));themeGrid.append(choice);
+    });
   });
   themeCard.append(themeGrid);container.append(themeCard);
   const display=card(text.typography,null,"settings-panel");
