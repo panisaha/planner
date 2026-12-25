@@ -298,34 +298,35 @@ function renderHomeClocks(container) {
   tick();
   const syncOnlineClock = () => {
     if (onlineClockRequest) return;
-    const retryDelay = onlineClockOffsetMs === null ? 60 * 1000 : 15 * 60 * 1000;
+    const retryDelay = onlineClockOffsetMs === null ? 30 * 1000 : 15 * 60 * 1000;
     if (Date.now() - onlineClockLastAttemptAt < retryDelay) return;
     onlineClockLastAttemptAt = Date.now();
     onlineStatus.textContent = en ? "Syncing with time server…" : "در حال همگام‌سازی با مرجع زمان…";
     onlineClockRequest = (async () => {
-      const started = performance.now();
-      try {
-        const response = await fetch("https://worldtimeapi.org/api/timezone/Etc/UTC", {
-          cache: "no-store",
-          headers: { "Accept": "application/json" }
-        });
-        if (!response.ok) throw new Error("Time source unavailable");
-        const data = await response.json();
-        const received = performance.now();
-        const serverEpoch = Number(data.unixtime) * 1000;
-        if (!Number.isFinite(serverEpoch)) throw new Error("Invalid time response");
-        onlineClockOffsetMs = serverEpoch - Date.now() + (received - started) / 2;
-        onlineClockSyncedAt = Date.now();
-        onlineClockPerfSyncedAt = received;
-        onlineStatus.textContent = en ? "Time synchronized" : "زمان با موفقیت همگام شد";
-        tick();
-      } catch {
-        onlineClockOffsetMs = null;
-        onlineValue.textContent = "--:--:--";
-        onlineStatus.textContent = en ? "Online time is unavailable; check your connection." : "ساعت آنلاین در دسترس نیست؛ اتصال اینترنت را بررسی کن.";
-      } finally {
-        onlineClockRequest = null;
+      const sources = [
+        { url: "https://timeapi.io/api/Time/current/zone?timeZone=Etc/UTC", parse: d => Date.parse(d.dateTime || d.date || "") },
+        { url: "https://worldtimeapi.org/api/timezone/Etc/UTC", parse: d => Number(d.unixtime) * 1000 }
+      ];
+      let failed = true;
+      for (const source of sources) {
+        const started = performance.now(), controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 6500);
+        try {
+          const response = await fetch(source.url,{cache:"no-store",headers:{"Accept":"application/json"},signal:controller.signal});
+          if(!response.ok) throw new Error("Time source unavailable");
+          const data=await response.json(),received=performance.now(),epoch=source.parse(data);
+          if(!Number.isFinite(epoch)||epoch<1000000000000) throw new Error("Invalid time response");
+          onlineClockOffsetMs=epoch-Date.now()+(received-started)/2;
+          onlineClockSyncedAt=Date.now();onlineClockPerfSyncedAt=received;
+          onlineStatus.textContent=en?"Synchronized with an internet time server":"با سرور زمان اینترنت همگام شد";
+          tick();failed=false;break;
+        } catch {} finally { clearTimeout(timeout); }
       }
+      if(failed){
+        if(onlineClockOffsetMs===null)onlineValue.textContent="--:--:--";
+        onlineStatus.textContent=en?"Could not reach an internet time server. Device time remains separate.":"اتصال به سرورهای زمان برقرار نشد؛ ساعت محلی جداگانه نمایش داده می‌شود.";
+      }
+      onlineClockRequest=null;
     })();
   };
   syncOnlineClock();
@@ -444,6 +445,15 @@ function renderReminders(container){
   container.append(card((en?"My reminders · ":"یادآورهای من · ")+items.length,records));
 }
 
+function extractRuleBasedQuestions(source,en=false){
+  const lines=String(source||"").replace(/\r/g,"\n").split(/[\n.!؟?]+/).map(x=>x.trim()).filter(x=>x.length>=12),out=[],seen=new Set();
+  const add=(q,a)=>{const k=(q+"|"+a).toLowerCase();if(q&&a&&!seen.has(k)){seen.add(k);out.push({q,a})}};
+  for(const line of lines){let m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
+    if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,220})$/);
+    if(!m)m=line.match(/^(.{2,65}?)\s+(?:means|is defined as|refers to)\s+(.{3,220})$/i);
+    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2){add(en?"What does “"+term+"” mean?":"«"+term+"» چیست؟",def);add(en?"Complete: "+term+" means _____.":"جای خالی: «"+term+" یعنی _____»",def)}}
+  }return out.slice(0,30);
+}
 function renderCollection(container,page){
   const en=getLanguage()==="en",state=getState(),collection=COLLECTIONS[page]||"notes";
   let items=(state[collection]||[]).slice().sort((a,b)=>(b.date||b.createdAt||"").localeCompare(a.date||a.createdAt||""));
@@ -501,8 +511,11 @@ function renderCollection(container,page){
   } else if(page==="study"){
     const total=items.reduce((n,x)=>n+(Number(x.minutes)||0),0);
     summary.append(statCard(en?"Study records":"جلسه‌های مطالعه",items.length,en?"Saved sessions":"ثبت‌شده"),statCard(en?"Study minutes":"دقایق مطالعه",total,en?"Total recorded":"مجموع زمان ثبت‌شده"));
-    const info=card(en?"Quiz building":"آزمون‌سازی از جزوه",empty(en?"Your notes are saved locally. Automatic AI question extraction is not connected yet; questions should not be invented or presented as AI-generated.":"جزوه‌هایت ذخیره می‌شوند؛ اما اتصال هوش مصنوعی برای استخراج خودکار سؤال هنوز راه‌اندازی نشده است. سؤال ساختگی را به‌عنوان سؤال استخراج‌شده نمایش نمی‌دهیم."),"study-quiz-notice");
-    container.append(info);
+    const quiz=card(en?"Experimental quiz maker":"آزمون‌ساز آزمایشی",null,"study-quiz-notice");
+    quiz.append($("p","settings-hint",en?"Notice: Not connected to AI. Questions are extracted by simple text rules and may be inaccurate; please review them.":"توجه: این آزمون‌ساز به هوش مصنوعی متصل نیست؛ سؤال‌ها با قواعد ساده از متن استخراج می‌شوند و ممکن است دقیق نباشند. لطفاً آن‌ها را بررسی کن."));
+    const source=$("textarea","form-control");source.rows=7;source.placeholder=en?"Paste your notes here…":"متن جزوه‌ات را اینجا وارد کن…";
+    const run=button(en?"Extract questions":"استخراج سؤال‌ها","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en),out=$("div","study-quiz-results");if(!qs.length)out.append(empty(en?"No clear definitions found. Try “X means Y” or “X: Y”.":"تعریف روشنی پیدا نشد؛ از الگوهایی مثل «X یعنی Y» یا «X: Y» استفاده کن."));qs.forEach((x,i)=>{const d=$("details","study-quiz-question");d.append($("summary","",(i+1)+". "+x.q),$("p","study-quiz-answer",x.a));out.append(d)});quiz.querySelector(".study-quiz-results")?.remove();quiz.append(out)});
+    const qa=$("div","study-quiz-actions");qa.append(run);quiz.append(source,qa);container.append(quiz);
   } else if(page==="goals"){
     summary.append(statCard(en?"Active goals":"هدف‌های فعال",items.filter(x=>x.status==="active").length,en?"In progress":"در حال انجام"),statCard(en?"Completed goals":"هدف‌های تکمیل‌شده",items.filter(x=>x.status==="completed").length,en?"Achieved":"محقق‌شده"));
   }
@@ -923,22 +936,15 @@ function renderFocus(container){
 
 function applySelectedTypography(settings,language=getLanguage()){
   const family=language==="en"?(settings.fontFamilyEn||"inter"):(settings.fontFamilyFa||settings.fontFamily||"vazirmatn");
-  const stacks={
-    vazirmatn:'"Vazirmatn", Tahoma, sans-serif',
-    bnazanin:'"B Nazanin", "Vazirmatn", Tahoma, sans-serif',
-    khodkar:'"Far.Khodkar", "Vazirmatn", Tahoma, sans-serif',
-    georgia:'Georgia, "Times New Roman", serif',
-    inter:'Inter, Arial, sans-serif',
-    "dancing-script":'"Dancing Script", cursive'
-  };
-  document.documentElement.style.setProperty("--app-font",stacks[family]||stacks[language==="en"?"inter":"vazirmatn"]);
-  document.documentElement.style.fontFamily="var(--app-font)";
+  const stacks={vazirmatn:'"Vazirmatn", Tahoma, sans-serif',bnazanin:'"B Nazanin", "Times New Roman", serif',khodkar:'"Far.Khodkar", "Comic Sans MS", cursive',georgia:'Georgia, "Times New Roman", serif',inter:'Inter, Arial, sans-serif',"dancing-script":'"Dancing Script", cursive'};
+  const stack=stacks[family]||stacks[language==="en"?"inter":"vazirmatn"];
+  document.documentElement.style.setProperty("--app-font",stack);document.documentElement.style.fontFamily="var(--app-font)";document.body.style.fontFamily="var(--app-font)";
 }
 function renderSettings(container){
   const en=getLanguage()==="en",settings=getState().settings||{};
   const text=en?{
     appearance:"Appearance & colors",appearanceHint:"Choose a complete visual atmosphere.",
-    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"B Nazanin and Khodkari need their licensed font files; otherwise a fallback is used.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",khodkar:"Khodkari",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
+    typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"B Nazanin and Khodkari require their actual font files; otherwise a generic fallback is used.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",nazanin:"B Nazanin",khodkar:"Khodkari",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
     language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",saturday:"Saturday",sunday:"Sunday",
     ai:"AI planner",aiHint:"Choose what the assistant may use and how it should behave. The live AI service is not connected yet.",aiEnabled:"Enable AI assistant features",aiContext:"Allow contextual use of planner information",aiDaily:"Daily planning suggestions",aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",allTabs:"Show contextual AI entry points in all sections",aiStyle:"Assistant response style",balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant interface",
     notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",
@@ -946,7 +952,7 @@ function renderSettings(container){
     eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",enableEitaa:"Enable Eitaa messages",account:"Connected account: ",saved:"Setting saved.",cancel:"Cancel",deleteTitle:"Delete all local data?",deleteCopy:"This cannot be undone. Export a backup first if needed.",deleteAll:"Delete everything",restore:"Import backup",backupInvalid:"This backup file is not valid.",backupDone:"Backup restored.",connected:"Permission saved. Server delivery is not configured yet.",permissionError:"Messaging permission was not granted."
   }:{
     appearance:"ظاهر و رنگ‌بندی",appearanceHint:"حال‌وهوای کامل ظاهری برنامه را انتخاب کن.",
-    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"نمایش بی‌نازنین و خودکاری به فایل مجاز فونت وابسته است؛ در نبود فایل، فونت جایگزین نمایش داده می‌شود.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",khodkar:"خودکاری",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
+    typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"برای نمایش واقعی بی‌نازنین و خودکاری باید فایل فونت آن‌ها در برنامه نصب شده باشد؛ در غیر این صورت فونت جایگزین نمایش داده می‌شود.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",nazanin:"بی نازنین",khodkar:"خودکاری",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
     language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",saturday:"شنبه",sunday:"یکشنبه",
     ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار به چه اطلاعاتی دسترسی داشته باشد و چگونه پاسخ بدهد. سرویس زنده هوش مصنوعی هنوز متصل نشده است.",aiEnabled:"فعال بودن قابلیت‌های دستیار هوشمند",aiContext:"اجازه استفاده زمینه‌ای از اطلاعات برنامه",aiDaily:"پیشنهاد برنامه روزانه",aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",allTabs:"نمایش ورودی دستیار در همه بخش‌ها",aiStyle:"سبک پاسخ‌گویی دستیار",balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی رابط دستیار",
     notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",
@@ -1213,10 +1219,24 @@ function renderStatistics(container){
 }
 
 function renderLifeDashboard(container){
-  const state=getState(),tasks=state.tasks||[],goals=state.goals||[],habits=state.habits||[];
-  const grid=$("div","stats-grid");
-  grid.append(statCard("وظایف باز",tasks.filter(t=>t.status!=="completed").length,"برای پیگیری"),statCard("اهداف",goals.length,"ثبت‌شده"),statCard("عادت‌ها",habits.length,"ثبت‌شده"));
-  container.append(pageHeading("life-dashboard","نمای کلی بخش‌های برنامه."),grid);
+  const en=getLanguage()==="en",s=getState(),today=new Date(),tasks=s.tasks||[],goals=s.goals||[],habits=s.habits||[],events=s.events||[],journal=s.journalEntries||[],mood=s.moodEntries||[],study=s.studySubjects||[],tx=s.transactions||[],books=s.books||[],watch=s.watchlist||[],notes=s.notes||[],reminders=s.reminders||[];
+  const n=x=>new Intl.NumberFormat(en?"en-US":"fa-IR").format(x),month=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0"),mt=tx.filter(x=>String(x.date||x.createdAt||"").slice(0,7)===month),income=mt.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),expense=mt.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),currency=s.settings?.financeCurrency||"EUR";
+  const money=x=>{try{return new Intl.NumberFormat(en?"en-US":"fa-IR",{style:"currency",currency,maximumFractionDigits:0}).format(x)}catch{return n(x)}};
+  const open=tasks.filter(x=>x.status!=="completed").length,done=tasks.length-open,checks=habits.reduce((a,h)=>a+(h.completedDates?.length||0),0),minutes=study.reduce((a,x)=>a+(Number(x.minutes)||0),0)+(s.studySessions||[]).reduce((a,x)=>a+(Number(x.minutes)||Number(x.duration)||0),0);
+  container.append(pageHeading("life-dashboard",en?"Your personal overview, based on saved planner data.":"تصویر کلی برنامه‌هایت بر پایه اطلاعات ثبت‌شده در My Planner."));
+  const stats=$("div","stats-grid");[[en?"Open tasks":"وظایف باز",open,en?"To follow up":"برای پیگیری"],[en?"Completed tasks":"وظایف انجام‌شده",done,en?"All time":"از ابتدا"],[en?"Active goals":"هدف‌های فعال",goals.filter(x=>x.status!=="completed").length,en?"Long-term progress":"پیشرفت بلندمدت"],[en?"Habit check-ins":"ثبت‌های عادت",checks,en?"Completed check-ins":"ثبت‌های انجام‌شده"],[en?"Study time":"زمان مطالعه",n(minutes)+(en?" min":" دقیقه"),en?"Recorded minutes":"دقایق ثبت‌شده"],[en?"Active reminders":"یادآورهای فعال",reminders.filter(x=>x.status!=="archived").length,en?"Saved reminders":"یادآور ثبت‌شده"]].forEach(x=>stats.append(statCard(x[0],x[1],x[2])));
+  container.append(card(en?"Today at a glance":"نگاه سریع به برنامه",stats,"life-dashboard-overview"));
+  const all=[...tasks,...events,...goals,...journal,...mood,...study,...tx,...books,...watch,...notes,...reminders],days=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setHours(12,0,0,0);d.setDate(today.getDate()-i);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");days.push({count:all.filter(x=>String(x.date||x.createdAt||"").slice(0,10)===key).length,label:new Intl.DateTimeFormat(en?"en-US":"fa-IR",{weekday:"short"}).format(d)});}
+  const ns="http://www.w3.org/2000/svg",trend=card(en?"Activity trend · last 7 days":"روند فعالیت · ۷ روز اخیر",null,"life-dashboard-chart"),svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 360 170");svg.setAttribute("role","img");svg.classList.add("life-line-chart");
+  const max=Math.max(1,...days.map(x=>x.count)),pts=days.map((x,i)=>({x:22+i*52.5,y:124-x.count/max*90})),line=document.createElementNS(ns,"polyline");line.setAttribute("points",pts.map(x=>x.x+","+x.y).join(" "));line.setAttribute("class","life-chart-line");svg.append(line);
+  pts.forEach((p,i)=>{const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","4");dot.setAttribute("class","life-chart-dot");svg.append(dot);const t=document.createElementNS(ns,"text");t.setAttribute("x",p.x);t.setAttribute("y","150");t.setAttribute("text-anchor","middle");t.setAttribute("class","life-chart-label");t.textContent=days[i].label;svg.append(t)});trend.append(svg,$("p","settings-hint",en?"A count of records dated in each day.":"تعداد مواردی که تاریخ ثبتشان در هر یک از این روزهاست."));container.append(trend);
+  const cats=[[en?"Tasks":"وظایف",tasks.length,"#c98fa8"],[en?"Events":"رویدادها",events.length,"#8d79b7"],[en?"Goals":"هدف‌ها",goals.length,"#70b58b"],[en?"Habits":"عادت‌ها",habits.length,"#d6a65d"],[en?"Study":"مطالعه",study.length,"#6fa8c9"],[en?"Finance":"مالی",tx.length,"#bc8bce"],[en?"Journal":"دفتر روزانه",journal.length,"#d88b78"],[en?"Books":"کتابخانه",books.length,"#8da78d"],[en?"Watchlist":"فهرست تماشا",watch.length,"#b2a1d1"],[en?"Notes":"یادداشت‌ها",notes.length,"#a7a7a7"]].filter(x=>x[1]>0),total=cats.reduce((a,x)=>a+x[1],0),pie=card(en?"Your planner mix":"ترکیب بخش‌های پلنر",null,"life-dashboard-chart"),wrap=$("div","life-donut-wrap"),donut=document.createElementNS(ns,"svg");
+  donut.setAttribute("viewBox","0 0 120 120");donut.setAttribute("role","img");donut.classList.add("life-donut");let offset=0;const circumference=2*Math.PI*43;
+  cats.forEach(x=>{const c=document.createElementNS(ns,"circle");c.setAttribute("cx","60");c.setAttribute("cy","60");c.setAttribute("r","43");c.setAttribute("fill","none");c.setAttribute("stroke",x[2]);c.setAttribute("stroke-width","18");const length=x[1]/total*circumference;c.setAttribute("stroke-dasharray",length+" "+(circumference-length));c.setAttribute("stroke-dashoffset",String(-offset));c.setAttribute("transform","rotate(-90 60 60)");donut.append(c);offset+=length});const center=document.createElementNS(ns,"text");center.setAttribute("x","60");center.setAttribute("y","64");center.setAttribute("text-anchor","middle");center.setAttribute("class","life-donut-total");center.textContent=n(total);donut.append(center);wrap.append(donut);
+  const legend=$("div","life-donut-legend");if(!cats.length)legend.append(empty(en?"Charts appear after you add records.":"با ثبت اطلاعات، نمودار اینجا نمایش داده می‌شود."));cats.forEach(x=>{const row=$("div","life-legend-row"),sw=$("i","life-legend-swatch");sw.style.background=x[2];row.append(sw,$("span","",x[0]),$("strong","",n(x[1])));legend.append(row)});wrap.append(legend);pie.append(wrap);container.append(pie);
+  const finance=card(en?"Finance · this month":"مدیریت مالی · این ماه",null,"life-dashboard-finance"),fg=$("div","stats-grid");fg.append(statCard(en?"Income":"درآمد",money(income),en?"This month":"این ماه"),statCard(en?"Expenses":"هزینه‌ها",money(expense),en?"This month":"این ماه"),statCard(en?"Balance":"مانده",money(income-expense),en?"Income minus expenses":"درآمد منهای هزینه"));finance.append(fg);container.append(finance);
+  const quick=card(en?"Keep moving":"ادامه مسیر",null,"life-dashboard-shortcuts"),actions=$("div","life-dashboard-actions");[["tasks",en?"Tasks":"وظایف"],["calendar",en?"Calendar":"تقویم"],["habit-garden",en?"Habit garden":"باغ عادت‌ها"],["study",en?"Study":"مطالعه"],["finance",en?"Finance":"مدیریت مالی"],["statistics",en?"Statistics":"آمار"]].forEach(x=>actions.append(button(x[1],"btn-secondary",()=>navigateTo(x[0]))));quick.append(actions);container.append(quick);
 }
 
 function renderWelcome(container) {
