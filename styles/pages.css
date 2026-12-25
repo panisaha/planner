@@ -351,3 +351,325 @@ html[data-density="compact"] .navigation-item{min-height:42px}
 body.search-open #app-header .topbar-icon[data-action="search"] svg {
   stroke-width: 2.15;
 }
+
+
+/* Home clocks and compact icon-only record actions */
+.home-clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.clock-item{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-secondary)}
+.clock-label{color:var(--text-secondary);font-size:12px}
+.clock-value{color:var(--text-primary);font-size:clamp(20px,3vw,28px);font-variant-numeric:tabular-nums;letter-spacing:.04em;direction:ltr;text-align:start}
+.clock-status{color:var(--text-muted);font-size:11px;line-height:1.6}
+.row-icon-button{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--surface-secondary);color:var(--text-secondary);cursor:pointer}
+.row-icon-button svg{width:17px;height:17px;stroke-width:1.8}
+.row-icon-button:hover{color:var(--text-primary);border-color:var(--primary)}
+.planner-native-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.planner-native-select-trigger svg{width:16px;height:16px;flex:0 0 auto;color:var(--text-muted)}
+.planner-select-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.home-clocks{grid-template-columns:1fr}.clock-item{padding:12px}}
+
+
+/* Typography scale and density settings */
+.page-title{font-size:calc(clamp(23px,4vw,30px) * var(--font-scale,1))}
+.page-subtitle,.welcome-text,.task-name,.insight-copy,.empty-copy,.record-description,
+.settings-hint,.settings-choice-label,.settings-toggle-row,.calendar-event-time,
+.search-result-description,.search-empty,.brand-user-name{font-size:calc(1em * var(--font-scale,1))}
+.eyebrow,.stat-label,.field-label,.task-meta,.record-date,.stat-detail,.insight-note,
+.muted-copy,.starter-tile small,.starter-kind{font-size:calc(1em * var(--font-scale,1))}
+.welcome-title{font-size:calc(25px * var(--font-scale,1))}
+.stat-value{font-size:calc(27px * var(--font-scale,1))}
+.timer-display{font-size:calc(clamp(48px,12vw,76px) * var(--font-scale,1))}
+.calendar-month-title{font-size:calc(clamp(18px,4vw,24px) * var(--font-scale,1))}
+.settings-panel .card-title,.card-title{font-size:calc(16px * var(--font-scale,1))}
+.navigation-item{font-size:calc(13px * var(--font-scale,1))}
+html[data-density="compact"] .card,html[data-density="compact"] .settings-panel,html[data-density="compact"] .calendar-card{padding:clamp(10px,2vw,16px)}
+html[data-density="compact"] .task-row,html[data-density="compact"] .simple-record{padding-block:6px}
+html[data-density="comfortable"] .task-row,html[data-density="comfortable"] .simple-record{padding-block:12px}
+
+/* Unified planner dialogs: frosted but deliberately opaque for clear reading. */
+.modal-backdrop,
+.planner-modal-backdrop {
+  background: rgba(8, 8, 12, 0.72);
+  -webkit-backdrop-filter: blur(9px) saturate(112%);
+  backdrop-filter: blur(9px) saturate(112%);
+}
+
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal {
+  background: var(--surface) !important;
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--primary)) !important;
+  border-radius: 22px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255,255,255,0.07);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  backdrop-filter: blur(18px) saturate(118%);
+  animation: planner-dialog-in 180ms ease-out both;
+}
+
+.modal-title,
+.planner-modal-heading,
+.planner-modal h2,
+.planner-modal strong {
+  color: var(--text-primary);
+}
+
+.modal-body,
+.planner-modal p,
+.planner-modal label {
+  color: var(--text-secondary);
+}
+
+.modal-close,
+.planner-modal-close {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.modal-close:hover,
+.planner-modal-close:hover {
+  background: var(--surface-hover);
+}
+
+.modal button:focus-visible,
+.modal input:focus-visible,
+.modal textarea:focus-visible,
+.modal select:focus-visible,
+.planner-modal button:focus-visible,
+.planner-modal input:focus-visible,
+.planner-modal textarea:focus-visible,
+.planner-modal select:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.modal-actions,
+.planner-modal-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@keyframes planner-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .modal-backdrop,
+  .planner-modal-backdrop { padding: 12px; }
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    width: 100%;
+    max-height: min(88dvh, 760px);
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop .modal,
+  .planner-modal-backdrop .planner-modal {
+    animation: none;
+  }
+}
+
+/* Dialogs inherit the active planner language, font and theme tokens. */
+.modal-backdrop .modal,
+.planner-modal-backdrop .planner-modal,
+#modal-container .modal,
+#modal-container .planner-modal {
+  font-family: inherit;
+  font-size: inherit;
+  direction: inherit;
+  text-align: start;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--border) 76%, var(--primary)) !important;
+}
+
+.modal-backdrop .modal *,
+.planner-modal-backdrop .planner-modal *,
+#modal-container .modal *,
+#modal-container .planner-modal * {
+  font-family: inherit;
+}
+
+.modal-backdrop .modal :is(input, textarea, select),
+.planner-modal-backdrop .planner-modal :is(input, textarea, select) {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.modal-backdrop .modal :is(button, .btn),
+.planner-modal-backdrop .planner-modal :is(button, .btn) {
+  font: inherit;
+}
+
+.modal-backdrop .modal .btn-primary,
+.planner-modal-backdrop .planner-modal .btn-primary {
+  background: var(--primary);
+  color: var(--cream, #fff);
+  border-color: var(--primary);
+}
+
+.modal-backdrop .modal .btn-secondary,
+.planner-modal-backdrop .planner-modal .btn-secondary {
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.modal-backdrop .modal .btn-danger,
+.planner-modal-backdrop .planner-modal .btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+html[dir="rtl"] .modal-backdrop .modal,
+html[dir="rtl"] .planner-modal-backdrop .planner-modal {
+  text-align: right;
+}
+
+html[dir="ltr"] .modal-backdrop .modal,
+html[dir="ltr"] .planner-modal-backdrop .planner-modal {
+  text-align: left;
+}
+
+
+/* Finance workspace */
+.finance-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:14px 0}
+.finance-budget-panel,.finance-category-panel,.finance-entry-panel,.finance-table-panel{margin-top:16px}
+.finance-budget-form,.finance-entry-form,.finance-category-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end}
+.finance-budget-status,.finance-category-usage{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:18px}
+.finance-progress-item{min-width:0;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-secondary)}
+.finance-progress-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.finance-progress-heading small,.finance-muted{color:var(--text-muted,var(--text-secondary))}
+.finance-progress-track{height:9px;overflow:hidden;border-radius:99px;background:var(--border)}
+.finance-progress-fill{display:block;height:100%;border-radius:inherit;background:var(--primary);transition:width .25s ease}
+.finance-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+.finance-table{width:100%;min-width:680px;border-collapse:collapse;text-align:start}
+.finance-table th,.finance-table td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.finance-table th{background:var(--surface-secondary);font-weight:700;white-space:nowrap}
+.finance-table tbody tr:last-child td{border-bottom:0}
+.finance-table td:last-child{white-space:nowrap}
+.finance-table td .btn{margin-inline-end:6px}
+.finance-entry-form .form-field,.finance-budget-form .form-field,.finance-category-form .form-field{min-width:0}
+@media(max-width:600px){
+ .finance-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .finance-overview-grid .stat-card{padding:12px}
+ .finance-budget-status,.finance-category-usage{grid-template-columns:1fr}
+ .finance-budget-form,.finance-entry-form,.finance-category-form{grid-template-columns:1fr}
+}
+
+
+/* Distinct section workspaces */
+.section-specific-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.section-specific-form .form-field{min-width:0}
+.section-specific-form .form-field:has(textarea){grid-column:1/-1}
+.section-specific-form textarea{min-height:92px;resize:vertical}
+.section-specific-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.section-specific-filters{margin:14px 0}
+.section-specific-filters input{width:100%;max-width:100%}
+.section-specific-records{display:grid;gap:10px}
+.section-specific-record{align-items:flex-start}
+.section-specific-record-body{min-width:0;flex:1}
+.section-specific-record-body .record-date{display:block;margin:6px 0}
+.section-specific-record-body .record-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.section-specific-record-body .finance-progress-track{margin-top:9px;max-width:420px}
+.study-quiz-notice{border-inline-start:3px solid var(--primary)}
+@media(max-width:600px){
+ .section-specific-form{grid-template-columns:1fr}
+ .section-specific-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .section-specific-form .form-field:has(textarea){grid-column:auto}
+ .section-specific-record{gap:8px}
+}
+
+.life-dashboard-chart{margin-top:14px}.life-line-chart{width:100%;height:auto;max-height:210px;overflow:visible}
+.life-chart-line{fill:none;stroke:var(--pink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.life-chart-dot{fill:var(--pink);stroke:var(--surface);stroke-width:2}.life-chart-label{fill:var(--text-secondary);font-size:10px}
+.life-donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.life-donut{width:150px;max-width:42%;height:auto;flex:0 0 150px}.life-donut-total{fill:var(--text-primary);font-size:15px;font-weight:700}
+.life-donut-legend{display:grid;gap:8px;flex:1;min-width:160px}.life-legend-row{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary)}.life-legend-swatch{width:9px;height:9px;border-radius:50%}
+.life-dashboard-actions{display:flex;flex-wrap:wrap;gap:8px}.study-quiz-actions{display:flex;margin-top:10px}.study-quiz-results{display:grid;gap:8px;margin-top:14px}.study-quiz-question{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-secondary)}.study-quiz-question summary{cursor:pointer;font-weight:600}.study-quiz-answer{margin-top:9px;color:var(--text-secondary);white-space:pre-wrap}
+@media(max-width:520px){.life-donut-wrap{justify-content:center}.life-donut{width:125px;flex-basis:125px}.life-donut-legend{min-width:100%}}
+
+.focus-phase-label{text-align:center;color:var(--pink);font-weight:700;margin:8px 0}
+.focus-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.focus-settings-grid .form-field{min-width:0}
+.focus-break-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+@media(max-width:520px){.focus-settings-grid{grid-template-columns:1fr}}
+
+.finance-howto{border-inline-start:3px solid var(--pink)}
+
+ 
+/* Interactive four-card study quiz */
+.study-quiz-backdrop{z-index:1200;padding:16px}
+.study-quiz-dialog{width:min(760px,100%);max-height:min(90dvh,900px);overflow:auto;padding:clamp(18px,4vw,30px);display:flex;flex-direction:column;gap:18px}
+.study-quiz-modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.study-quiz-progress{font-size:12px;color:var(--text-secondary)}
+.study-quiz-modal-title{margin:4px 0 0;color:var(--text-primary);font-size:clamp(20px,4vw,27px);line-height:1.8}
+.study-quiz-instruction{margin:0;color:var(--text-secondary);font-size:13px}
+.study-quiz-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.study-quiz-flip-card{position:relative;min-height:145px;padding:0;border:1px solid var(--border);border-radius:18px;background:var(--surface-secondary);color:var(--text-primary);cursor:pointer;perspective:900px;overflow:hidden;transition:border-color .2s,transform .2s,background .2s}
+.study-quiz-flip-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+.study-quiz-card-front,.study-quiz-card-back{min-height:145px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-wrap:anywhere;transition:transform .35s,opacity .25s}
+.study-quiz-card-label{color:var(--pink);font-size:11px;font-weight:700}
+.study-quiz-card-front strong{font-size:15px;line-height:1.8}
+.study-quiz-card-back{display:none;font-weight:800;font-size:16px}
+.study-quiz-flip-card.is-flipped .study-quiz-card-front{display:none}
+.study-quiz-flip-card.is-flipped .study-quiz-card-back{display:flex}
+.study-quiz-flip-card.is-correct{border:2px solid #269b69;background:color-mix(in srgb,#269b69 14%,var(--surface))}
+.study-quiz-flip-card.is-wrong{opacity:.82}
+.study-quiz-flip-card.is-selected{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.study-quiz-feedback{min-height:24px;padding:10px 12px;border-radius:12px;background:var(--surface-secondary);color:var(--text-secondary);font-size:13px}
+.study-quiz-feedback:empty{display:none}
+.study-quiz-feedback.is-correct{color:#269b69}
+.study-quiz-feedback.is-wrong{color:var(--danger)}
+.study-quiz-next{align-self:flex-end;min-width:145px}
+.study-quiz-next:disabled{opacity:.45;cursor:not-allowed}
+.study-quiz-final{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px 8px}
+.study-quiz-result-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--pink);font-size:32px}
+@media(max-width:520px){.study-quiz-dialog{padding:16px;gap:14px}.study-quiz-card-grid{gap:9px}.study-quiz-flip-card,.study-quiz-card-front,.study-quiz-card-back{min-height:132px}.study-quiz-card-front,.study-quiz-card-back{padding:10px}.study-quiz-card-front strong{font-size:13px}}
+
+
+/* Record editing dialog */
+.record-editor-backdrop{z-index:1300;padding:16px}
+.record-editor-dialog{width:min(620px,100%);max-height:min(88dvh,820px);overflow:auto;padding:clamp(16px,3vw,26px);display:flex;flex-direction:column;gap:16px}
+.record-editor-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.record-editor-form .form-field{min-width:0}
+.record-editor-form .form-field:has(textarea){grid-column:1/-1}
+.record-editor-form textarea{min-height:84px;resize:vertical}
+.record-editor-check{display:flex;align-items:center;gap:9px;padding:8px 0}
+.record-editor-check input{width:18px;height:18px;accent-color:var(--pink)}
+@media(max-width:520px){.record-editor-form{grid-template-columns:1fr}.record-editor-form .form-field:has(textarea){grid-column:auto}.record-editor-dialog{padding:14px}}
+
+/* Compact contextual AI suggestions and dual-mode study quiz */
+.ai-inline-suggestion{margin-top:16px;padding:14px 16px;border-inline-start:3px solid var(--primary)}
+.ai-inline-suggestion .settings-hint{margin:4px 0 10px}
+.ai-suggestion-result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin:12px 0 0;color:var(--text-primary)}
+.study-quiz-notice .study-quiz-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.study-quiz-notice .study-quiz-actions .btn{flex:1 1 150px}
+.study-quiz-notice>.btn{margin:6px 6px 0 0}
+.settings-subheading{margin:16px 0 8px;font-size:14px;color:var(--text-primary)}
+
+.ai-daily-review-card{margin:14px 0;padding:16px;border-inline-start:3px solid var(--primary)}
+.ai-daily-review-card .ai-suggestion-result{white-space:pre-wrap;line-height:1.9}
+
+.ai-assistant-modebar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ai-assistant-modebar .btn{flex:1 1 125px}
+.ai-assistant-modebar .btn.is-active{border-color:var(--primary);background:var(--primary-soft);color:var(--text-primary)}
+.ai-assistant-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ai-history-panel[hidden]{display:none}
+.ai-history-panel{margin:10px 0}
+.ai-history-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ai-history-row .btn-secondary{flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-chat-title{margin:0 0 12px;font-size:15px}
+.ai-history-row .row-icon-button{flex:0 0 auto}
+@media(max-width:520px){.ai-assistant-modebar .btn{flex:1 1 42%}.ai-history-row{gap:4px}}
