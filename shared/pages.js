@@ -214,7 +214,6 @@ function makeHeader(page) {
     control.append(glyph);actions.append(control);
   };
   const en=getLanguage()==="en";
-  addAction("search",en?"Search":"جستجو",()=>document.dispatchEvent(new CustomEvent("planner:searchopen")));
   addAction("bell",en?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
   addAction("settings",en?"Settings":"تنظیمات",()=>navigateTo("settings"));
   addAction("archive",en?"Archive":"بایگانی",()=>navigateTo("archive"));
