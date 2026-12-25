@@ -339,9 +339,11 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = value.join("\n");
     } else if (["content", "description", "note", "details", "text", "body", "highlight", "gratitude", "influence", "nextStep"].includes(key)) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
+    } else if (/date|deadline|dueDate/i.test(key)) {
+      input = customDateInput(String(value), labels[key] || key);
     } else {
       input = $("input", "form-control");
-      input.type = /date|deadline|dueDate/i.test(key) ? "date" : /^time$/i.test(key) ? "time" : typeof value === "number" ? "number" : "text";
+      input.type = /^time$/i.test(key) ? "time" : typeof value === "number" ? "number" : "text";
       input.value = String(value);
     }
     controls[key] = input;
@@ -554,8 +556,8 @@ function renderCollection(container,page){
     let input;
     if(type==="textarea"){input=$("textarea","form-control");input.rows=4;}
     else if(type==="select"){input=$("select","form-control");(options||[]).forEach(([value,text])=>{const option=$("option","",text);option.value=value;input.append(option);});}
-    else {input=$("input","form-control");input.type=type;if(type==="number"){input.min=key==="progress"||key==="rating"||key==="moodLevel"||key==="energy"?"0":"0";input.step="1";if(key==="progress")input.max="100";if(key==="rating"||key==="moodLevel"||key==="energy")input.max="5";}}
-    if(type==="date")input.value=todayISO();
+    else if(type==="date")input=customDateInput(todayISO(),label);
+    else {input=$("input","form-control");input.type=type;if(type==="number"){input.min="0";input.step="1";if(key==="progress")input.max="100";if(key==="rating"||key==="moodLevel"||key==="energy")input.max="5";}}
     if(key==="content"&&page==="study")input.required=true;
     controls[key]=input;form.append(field(label,input));
   });
@@ -1290,7 +1292,7 @@ function createSectionAISuggestion(page){
   const panel=card(en?"AI assistant's note":"نظر دستیار هوشمند",null,"ai-context-card ai-inline-suggestion");
   const result=$("p","ai-suggestion-result");
   const entry=buildSectionAIContext(page,state),today=localDayKey(),cache=readSectionSuggestionCache();
-  const cached=cache[page];
+  const cached=cache[page],signature=JSON.stringify(entry.context);
   if(!settings.aiEnabled||entry.key&&!settings[entry.key]){
     result.textContent=en?"The assistant's note will appear when AI and this section's data permission are enabled in Settings.":"برای نمایش نظر دستیار، قابلیت AI و مجوز دسترسی به اطلاعات این بخش را در تنظیمات فعال کن.";
     panel.append(result);return panel;
@@ -1299,23 +1301,23 @@ function createSectionAISuggestion(page){
     result.textContent=en?"Sign in with your email account to receive the assistant's note.":"برای دریافت نظر دستیار هوشمند، با حساب ایمیلی وارد شو.";
     panel.append(result);return panel;
   }
-  if(cached?.date===today&&cached.status==="ready"&&cached.text){
+  if(cached?.date===today&&cached.signature===signature&&cached.status==="ready"&&cached.text){
     result.textContent=cached.text;panel.append(result);return panel;
   }
-  if(cached?.date===today&&cached.status==="pending"&&Date.now()-Number(cached.updatedAt||0)<300000){
+  if(cached?.date===today&&cached.signature===signature&&cached.status==="pending"&&Date.now()-Number(cached.updatedAt||0)<300000){
     result.textContent=en?"The assistant is preparing a note for this section…":"دستیار هوشمند در حال آماده‌کردن نظرش درباره این بخش است…";
     panel.append(result);return panel;
   }
   async function generate(){
     const current=readSectionSuggestionCache(),existing=current[page];
-    if(existing?.date===today&&existing.status==="pending"&&Date.now()-Number(existing.updatedAt||0)<300000)return;
-    current[page]={date:today,status:"pending",updatedAt:Date.now()};writeSectionSuggestionCache(current);
+    if(existing?.date===today&&existing.signature===signature&&existing.status==="pending"&&Date.now()-Number(existing.updatedAt||0)<300000)return;
+    current[page]={date:today,signature,status:"pending",updatedAt:Date.now()};writeSectionSuggestionCache(current);
     result.textContent=en?"The assistant is preparing a note for this section…":"دستیار هوشمند در حال آماده‌کردن نظرش درباره این بخش است…";
     try{
       const answer=await requestPlannerAI([{role:"user",content:(en?"Write one concise, practical observation and suggestion for the ":"برای این بخش یک نظر کوتاه و کاربردی همراه با یک پیشنهاد مشخص بنویس: ")+(PAGE_TITLES[page]||page)+". Use only this permitted minimal context. Do not claim that you changed anything: "+JSON.stringify(entry.context)}],en,entry.context);
-      const latest=readSectionSuggestionCache();latest[page]={date:today,status:"ready",text:answer,updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=answer;
+      const latest=readSectionSuggestionCache();latest[page]={date:today,signature,status:"ready",text:answer,updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=answer;
     }catch(error){
-      const latest=readSectionSuggestionCache();latest[page]={date:today,status:"error",text:(en?"The assistant could not prepare a note right now. ":"دستیار فعلاً نتوانست نظرش را آماده کند. ")+String(error?.message||error),updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=latest[page].text;
+      const latest=readSectionSuggestionCache();latest[page]={date:today,signature,status:"error",text:(en?"The assistant could not prepare a note right now. ":"دستیار فعلاً نتوانست نظرش را آماده کند. ")+String(error?.message||error),updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=latest[page].text;
     }
   }
   panel.append(result);generate();return panel;
@@ -1825,7 +1827,7 @@ function initPages(){
     invalid.focus?.();
   }, true);
   window.addEventListener("planner:routechange",e=>renderPage(e.detail.page));
-  window.addEventListener("planner:datachange",()=>{if(activePage==="home")renderPage("home");});
+  window.addEventListener("planner:datachange",()=>{if(activePage&&!["welcome","register","profile","settings","ai-planner"].includes(activePage))renderPage(activePage);});
   window.addEventListener("planner:languagechange",()=>renderPage(activePage));
   window.addEventListener("planner:searchopen",openSearch);
   window.addEventListener("planner:dailyreviewready",()=>renderPage(activePage));
