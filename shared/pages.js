@@ -1344,7 +1344,7 @@ function renderSupport(container){
   [["message","پیام"],["bug","گزارش خطا"],["idea","پیشنهاد ویژگی"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;type.append(o);});
   const email=$("input","form-control");email.type="email";email.placeholder="آدرس ایمیل";email.name="email";email.required=true;
   const eitaa=$("input","form-control");eitaa.placeholder="شناسه ایتا (اختیاری)";eitaa.name="eitaa_id";eitaa.required=false;
-  const message=$("textarea","form-control");message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
+  const message=$("textarea","form-control");message.name="message";message.placeholder="پیامت را بنویس...";message.rows=5;message.required=true;
   type.name="request_type";
   const subject=$("input","");subject.type="hidden";subject.name="_subject";subject.value="My Planner Support Request";
   const honeypot=$("input","");honeypot.type="text";honeypot.name="_gotcha";honeypot.tabIndex=-1;honeypot.autocomplete="off";honeypot.setAttribute("aria-hidden","true");honeypot.style.display="none";
