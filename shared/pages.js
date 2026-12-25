@@ -543,8 +543,11 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
   const questions=sourceQuestions.filter((x,i)=>sourceQuestions.findIndex(y=>y.q===x.q)===i).map((item,index)=>{
     const pool=[...answers,...sourceParts].filter((value,i,array)=>value&&value!==item.a&&array.indexOf(value)===i);
     if(pool.length<3)return null;
-    const options=[item.a,...pool.slice(0,3)].map((label,i)=>({label,correct:i===0}));
-    return {id:"study-card-"+index,q:item.q,options};
+    const options=Array.isArray(item.options)&&item.options.length===4&&new Set(item.options).size===4
+      ?item.options.map((label,i)=>({label,correct:i===item.correctIndex}))
+      :[item.a,...pool.slice(0,3)].map((label,i)=>({label,correct:i===0}));
+    if(options.filter(option=>option.correct).length!==1)return null;
+    return {id:"study-card-"+index,q:item.q,options,explanation:String(item.explanation||"")};
   }).filter(Boolean);
   if(!questions.length){showToast(en?"Not enough distinct answer choices were found. Add more notes.":"برای ساخت چهار گزینه، متن جزوه باید چند عبارت متفاوت داشته باشد. کمی متن بیشتر وارد کن.","warning");return;}
   const shuffle=list=>{const copy=list.slice();for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
@@ -586,7 +589,7 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
           if(i===index)node.classList.add("is-selected");
         });
         feedback.className="study-quiz-feedback "+(option.correct?"is-correct":"is-wrong");
-        feedback.textContent=option.correct?(en?"Well done! This card is marked as known.":"آفرین! این کارت بلد بودی ثبت شد."):(en?"Not quite. This card will return later in a random position.":"این بار درست نبود؛ کارت بعد از چند کارت دیگر، در جایگاهی تصادفی برمی‌گردد.");
+        feedback.textContent=(option.correct?(en?"Well done! Correct answer. ":"آفرین! پاسخ درست بود. "):(en?"Not quite. Correct answer is shown above. ":"این بار درست نبود؛ پاسخ درست بالاست. ")+(current.explanation?(en?"Explanation: ":"توضیح: ")+current.explanation:""));
         next.disabled=false;
       });
       const front=$("span","study-quiz-card-front"),back=$("span","study-quiz-card-back");
@@ -682,10 +685,32 @@ function renderCollection(container,page){
       if(getIdentity()?.type!=="account"||!account){showToast(en?"Sign in to use AI flashcard generation.":"برای استفاده از سؤال‌سازی AI باید وارد حساب ایمیلی شوی.","warning");return;}
       runAI.disabled=true;runAI.textContent=en?"Creating flashcards…":"در حال ساخت فلش‌کارت‌ها…";output.replaceChildren();
       try{
-        const answer=await requestPlannerAI([{role:"user",content:(en?"Create exactly 20 useful study flashcards from the source text below. Return ONLY a valid JSON array of objects with keys q and a. Each card must test a DIFFERENT fact, relationship, process, purpose, cause, comparison, or application. Vary question styles naturally. Do not create fill-in-the-blank questions, sentence-completion prompts, duplicate questions, paraphrases of the same fact, or exam/quiz instructions. Questions must be self-contained; answers concise and accurate. Use only the source text. If the text supports fewer than 20 genuinely distinct facts, create fewer rather than repeating.\\n\\n":"از متن زیر حداکثر ۲۰ فلش‌کارت آموزشیِ مفید بساز و فقط یک آرایه JSON معتبر از شیءهای دارای کلید q و a برگردان. هر کارت باید یک نکته مستقل را بسنجد؛ مثل مفهوم، ویژگی، کاربرد، علت، نتیجه، مراحل، نقش یا مقایسه. نوع پرسش‌ها را متنوع کن. سؤال جای‌خالی، کامل‌کردن جمله، سؤال تکراری، بازنویسی همان نکته با عبارت دیگر یا دستورهای آزمونی نساز. سؤال باید مستقل و روشن و پاسخ کوتاه و دقیق باشد. فقط از متن منبع استفاده کن. اگر متن کمتر از ۲۰ نکته مستقل دارد، به‌جای تکرار سؤال، تعداد کمتری بساز.\\n\\n")+text.slice(0,2600)}],en);
+        const answer=await requestPlannerAI([{role:"user",content:(en?"Create up to 20 multiple-choice study questions from the source text. Return ONLY a JSON array. Each object MUST have: q (question string), options (array of exactly 4 short distinct strings), correctIndex (integer 0-3), explanation (brief string). Make exactly one option correct. Distractors must be plausible but clearly incorrect according to the source. Do not use the same answer as multiple options. Do not invent facts. Avoid duplicate questions and fill-in-the-blank prompts. If fewer than 5 distinct questions are supported, return fewer.\\n\\n":"از متن زیر حداکثر ۲۰ سؤال چهارگزینه‌ای آموزشی بساز. فقط یک آرایه JSON معتبر برگردان. هر شیء حتماً این کلیدها را داشته باشد: q (متن سؤال)، options (آرایه دقیقاً شامل ۴ گزینه کوتاه و متفاوت)، correctIndex (عدد صحیح از ۰ تا ۳ که شماره گزینه درست است)، explanation (توضیح کوتاه پاسخ). دقیقاً یک گزینه درست باشد. گزینه‌های انحرافی معقول اما طبق متن قطعاً نادرست باشند. گزینه تکراری نساز و واقعیت جدیدی اختراع نکن. سؤال‌ها تکراری یا جای‌خالی نباشند. اگر متن کمتر از ۵ نکته مستقل دارد، سؤال‌های کمتری بساز.\\n\\n")+text.slice(0,2600)}],en);
         let parsed;
-        try{const clean=answer.trim();const start=clean.indexOf("[");const end=clean.lastIndexOf("]");if(start<0||end<=start)throw new Error("missing JSON array");parsed=JSON.parse(clean.slice(start,end+1));}catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
-        const seenQuestions=new Set();const flashcards=Array.isArray(parsed)?parsed.map(x=>({q:String(x.q||x.question||"").trim(),a:String(x.a||x.answer||"").trim()})).filter(x=>{const key=x.q.toLocaleLowerCase();if(!x.q||!x.a||/جای\s*خالی|کامل\s*کن|_{2,}|□{2,}|fill\s*in\s*the\s*blank|complete\s*the\s*sentence/i.test(x.q)||seenQuestions.has(key))return false;seenQuestions.add(key);return true;}).slice(0,20):[];
+        try{
+          const clean=answer.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+          let candidate=clean;
+          try{parsed=JSON.parse(candidate);}catch{
+            const start=clean.indexOf("[");const end=clean.lastIndexOf("]");
+            if(start<0||end<=start)throw new Error("missing JSON array");
+            parsed=JSON.parse(clean.slice(start,end+1));
+          }
+          if(!Array.isArray(parsed)&&parsed&&typeof parsed==="object")parsed=parsed.cards||parsed.flashcards||parsed.questions||parsed.data;
+          if(!Array.isArray(parsed))throw new Error("not an array");
+        }catch{throw new Error(en?"The AI response was not valid flashcard data. Try again.":"پاسخ هوش مصنوعی قالب فلش‌کارت معتبری نداشت؛ دوباره تلاش کن.");}
+        const seenQuestions=new Set();const flashcards=parsed.map(x=>{
+          const q=String(x?.q||x?.question||x?.front||"").trim();
+          const options=Array.isArray(x?.options)?x.options.map(v=>String(v).trim()).filter(Boolean):[];
+          const rawIndex=Number(x?.correctIndex??x?.correct_index??x?.answerIndex);
+          const correctIndex=Number.isInteger(rawIndex)&&rawIndex>=0&&rawIndex<options.length?rawIndex:Math.max(0,options.indexOf(String(x?.correctAnswer||"").trim()));
+          const a=String(x?.a||x?.answer||x?.back||(options.length?options[correctIndex]:"")).trim();
+          return {q,a,options:options.length===4?options:null,correctIndex,explanation:String(x?.explanation||"").trim()};
+        }).filter(x=>{
+          const key=x.q.toLocaleLowerCase();
+          if(!x.q||!x.a||/جای\s*خالی|کامل\s*کن|_{2,}|□{2,}|fill\s*in\s*the\s*blank|complete\s*the\s*sentence/i.test(x.q)||seenQuestions.has(key))return false;
+          if(x.options&&new Set(x.options).size!==4)return false;
+          seenQuestions.add(key);return true;
+        }).slice(0,20);
         if(!flashcards.length)throw new Error(en?"No usable flashcards were created.":"فلش‌کارت قابل استفاده‌ای ساخته نشد.");
         output.replaceChildren();openStudyQuiz(flashcards,text,en);
       }
