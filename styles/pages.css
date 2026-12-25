@@ -661,3 +661,15 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 
 .ai-daily-review-card{margin:14px 0;padding:16px;border-inline-start:3px solid var(--primary)}
 .ai-daily-review-card .ai-suggestion-result{white-space:pre-wrap;line-height:1.9}
+
+.ai-assistant-modebar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ai-assistant-modebar .btn{flex:1 1 125px}
+.ai-assistant-modebar .btn.is-active{border-color:var(--primary);background:var(--primary-soft);color:var(--text-primary)}
+.ai-assistant-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ai-history-panel[hidden]{display:none}
+.ai-history-panel{margin:10px 0}
+.ai-history-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ai-history-row .btn-secondary{flex:1;min-width:0;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-chat-title{margin:0 0 12px;font-size:15px}
+.ai-history-row .row-icon-button{flex:0 0 auto}
+@media(max-width:520px){.ai-assistant-modebar .btn{flex:1 1 42%}.ai-history-row{gap:4px}}
