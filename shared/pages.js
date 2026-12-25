@@ -542,7 +542,7 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
   const sourceParts=String(sourceText||"").replace(/\r/g,"").split(/[\n.!؟?؛]+/).map(x=>x.trim()).filter(x=>x.length>5);
   const questions=sourceQuestions.filter((x,i)=>sourceQuestions.findIndex(y=>y.q===x.q)===i).map((item,index)=>{
     const pool=[...answers,...sourceParts].filter((value,i,array)=>value&&value!==item.a&&array.indexOf(value)===i);
-    if(pool.length<3)return null;
+    if(!(Array.isArray(item.options)&&item.options.length===4&&new Set(item.options).size===4)&&pool.length<3)return null;
     const options=Array.isArray(item.options)&&item.options.length===4&&new Set(item.options).size===4
       ?item.options.map((label,i)=>({label,correct:i===item.correctIndex}))
       :[item.a,...pool.slice(0,3)].map((label,i)=>({label,correct:i===0}));
