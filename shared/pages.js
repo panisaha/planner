@@ -1285,22 +1285,52 @@ function buildSectionAIContext(page,state){
   if(key==="aiPermissionBooks")Object.assign(context,{savedBooks:counts("books"),watchlistItems:counts("watchlist")});
   return {key,context};
 }
+const AI_SECTION_CACHE_KEY="my-planner-ai-section-suggestions-v1";
+function readSectionSuggestionCache(){try{return JSON.parse(localStorage.getItem(AI_SECTION_CACHE_KEY)||"{}")||{};}catch{return {};}}
+function writeSectionSuggestionCache(value){try{localStorage.setItem(AI_SECTION_CACHE_KEY,JSON.stringify(value));}catch{}}
 function createSectionAISuggestion(page){
-  const en=getLanguage()==="en",settings=getState().settings||{};
+  const en=getLanguage()==="en",state=getState(),settings=state.settings||{};
   if(settings.showAIInTabs===false)return null;
-  const panel=card(en?"AI suggestion for this section":"پیشنهاد هوشمند این تب",null,"ai-context-card ai-inline-suggestion");
-  const copy=$("p","settings-hint",en?"Ask the assistant for one practical suggestion based on this section.":"از دستیار بخواه یک پیشنهاد کاربردی متناسب با این بخش ارائه کند.");
+  const panel=card(en?"AI suggestion for this section":"پیشنهاد دستیار هوشمند","", "ai-context-card ai-inline-suggestion");
   const result=$("p","ai-suggestion-result");
-  const action=button(en?"Get a suggestion":"دریافت پیشنهاد","btn-secondary",async()=>{
-    const current=getState(),settings=current.settings||{},entry=buildSectionAIContext(page,current);
-    if(!settings.aiEnabled||!entry.key||!settings[entry.key]){showToast(en?"Enable the assistant and this section's access in Settings.":"برای این پیشنهاد، دستیار و مجوز همین بخش را در تنظیمات فعال کن.","warning");navigateTo("settings");return;}
-    if(getIdentity()?.type!=="account"){showToast(en?"Sign in to use AI suggestions.":"برای استفاده از پیشنهاد AI با حساب ایمیلی وارد شو.","warning");return;}
-    action.disabled=true;action.textContent=en?"Thinking…":"در حال بررسی…";result.textContent="";
-    try{result.textContent=await requestPlannerAI([{role:"user",content:(en?"Give one concise, practical, kind suggestion for ":"برای این بخش یک پیشنهاد کوتاه، کاربردی و مهربانانه ارائه کن: ")+(PAGE_TITLES[page]||page)+". Use only this minimal numeric context. Do not claim to have changed anything: "+JSON.stringify(entry.context)}],en);}
-    catch(error){result.textContent=(en?"Could not get a suggestion: ":"دریافت پیشنهاد ناموفق بود: ")+String(error?.message||error);}
-    finally{action.disabled=false;action.textContent=en?"Get a suggestion":"دریافت پیشنهاد";}
-  });
-  panel.append(copy,action,result);return panel;
+  const action=button(en?"Open AI settings":"تنظیم دسترسی","btn-secondary",()=>navigateTo("settings"));
+  const entry=buildSectionAIContext(page,state),today=localDayKey(),cache=readSectionSuggestionCache();
+  const cached=cache[page];
+  const allowed=Boolean(settings.aiEnabled&&(!entry.key||settings[entry.key])&&getIdentity()?.type==="account");
+  if(!settings.aiEnabled||entry.key&&!settings[entry.key]){
+    result.textContent=en?"Enable the assistant and this section's access in Settings to see a contextual suggestion.":"برای دیدن پیشنهاد این بخش، دستیار و مجوز دسترسی همین بخش را در تنظیمات فعال کن.";
+    panel.append(result,action);return panel;
+  }
+  if(getIdentity()?.type!=="account"){
+    result.textContent=en?"Sign in with your email account to receive AI suggestions.":"برای دریافت پیشنهاد هوشمند با حساب ایمیلی وارد شو.";
+    panel.append(result,button(en?"Sign in":"ورود به حساب","btn-secondary",()=>navigateTo("register")));return panel;
+  }
+  if(cached?.date===today&&cached.status==="ready"&&cached.text){
+    result.textContent=cached.text;
+    const refresh=button(en?"Refresh suggestion":"پیشنهاد تازه","btn-quiet",()=>generate(true));
+    panel.append(result,refresh);return panel;
+  }
+  if(cached?.date===today&&cached.status==="pending"&&Date.now()-Number(cached.updatedAt||0)<300000){
+    result.textContent=en?"Preparing a suggestion…":"در حال آماده‌سازی پیشنهاد…";panel.append(result);return panel;
+  }
+  async function generate(force=false){
+    const current=readSectionSuggestionCache(),existing=current[page];
+    if(!force&&existing?.date===today&&existing.status==="pending"&&Date.now()-Number(existing.updatedAt||0)<300000)return;
+    current[page]={date:today,status:"pending",updatedAt:Date.now()};writeSectionSuggestionCache(current);
+    result.textContent=en?"Preparing a suggestion…":"در حال آماده‌سازی پیشنهاد…";
+    try{
+      const answer=await requestPlannerAI([{role:"user",content:(en?"Give one concise, practical, kind suggestion for ":"برای این بخش یک پیشنهاد کوتاه، کاربردی و مهربانانه ارائه کن: ")+(PAGE_TITLES[page]||page)+". Use only the allowed minimal context. Do not claim to have changed anything: "+JSON.stringify(entry.context)}],en,entry.context);
+      const latest=readSectionSuggestionCache();latest[page]={date:today,status:"ready",text:answer,updatedAt:Date.now()};writeSectionSuggestionCache(latest);result.textContent=answer;
+      const refresh=button(en?"Refresh suggestion":"پیشنهاد تازه","btn-quiet",()=>generate(true));panel.append(refresh);
+    }catch(error){
+      const latest=readSectionSuggestionCache();delete latest[page];writeSectionSuggestionCache(latest);
+      result.textContent=(en?"Could not get a suggestion: ":"دریافت پیشنهاد ناموفق بود: ")+String(error?.message||error);
+      const retry=button(en?"Try again":"تلاش دوباره","btn-quiet",()=>generate(true));panel.append(retry);
+    }
+  }
+  panel.append(result);
+  generate();
+  return panel;
 }
 const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
 function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
