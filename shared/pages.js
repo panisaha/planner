@@ -529,9 +529,8 @@ function extractRuleBasedQuestions(source,en=false){
   const normalized=value=>clean(value).toLocaleLowerCase().replace(/[\u064a]/g,"ی").replace(/[\u0643]/g,"ک");
   const result=[];
   for(const fact of facts){
-    const same=facts.filter(other=>other!==fact&&other.kind===fact.kind&&!/[.!؟?]$/.test(other.a));
-    const fallback=facts.filter(other=>other!==fact&&!same.includes(other)&&other.a.length<150);
-    const distractors=[...same,...fallback].map(x=>x.a).filter((value,index,array)=>normalized(value)!==normalized(fact.a)&&array.findIndex(v=>normalized(v)===normalized(value))===index);
+    const same=facts.filter(other=>other!==fact&&other.kind===fact.kind&&other.a.length<=180);
+    const distractors=same.map(x=>x.a).filter((value,index,array)=>normalized(value)!==normalized(fact.a)&&array.findIndex(v=>normalized(v)===normalized(value))===index);
     if(distractors.length<3)continue;
     const options=[fact.a,...distractors.slice(0,3)];
     result.push({...fact,options,correctIndex:0});
