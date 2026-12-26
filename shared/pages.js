@@ -476,36 +476,69 @@ function renderReminders(container){
 }
 
 function extractRuleBasedQuestions(source,en=false){
-  const lines=String(source||"").replace(/\r/g,"\n").split(/[\n.!؟?؛]+/).map(x=>x.trim()).filter(x=>x.length>=12),out=[],seen=new Set();
-  const add=(q,a)=>{q=String(q||"").trim();a=String(a||"").trim();const k=(q+"|"+a).toLowerCase();if(q&&a&&!seen.has(k)){seen.add(k);out.push({q,a})}};
+  const raw=String(source||"").replace(/\r/g,"\n");
+  const lines=raw.split(/[\n.!؟?؛]+/).map(x=>x.replace(/^\s*[-•*\d.)]+\s*/,"").trim()).filter(x=>x.length>=12);
+  const facts=[],seen=new Set();
+  const clean=value=>String(value||"").replace(/\s+/g," ").replace(/[؛،,:：.]+$/,"").trim();
+  const add=(q,a,kind,explanation)=>{
+    q=clean(q);a=clean(a);const key=q.toLocaleLowerCase();
+    if(q.length>7&&a.length>2&&!seen.has(key)&&!/[؟?]$/.test(a)){
+      seen.add(key);facts.push({q,a,kind,explanation:clean(explanation||("بر اساس متن درس: "+a))});
+    }
+  };
   for(const line of lines){
-    let m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
-    if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,220})$/);
-    if(!m)m=line.match(/^(.{2,65}?)\s+(?:means|is defined as|refers to)\s+(.{3,220})$/i);
-    if(m){const term=m[1].replace(/^[-•\d.)\s]+/,"").trim(),def=m[2].trim();if(term.length>1&&def.length>2)add(en?"What is the meaning of “"+term+"”?":"«"+term+"» چیست و چه مفهومی دارد؟",def);continue;}
+    let m;
     if(!en){
+      m=line.match(/^(.{2,65}?)\s*(?:یعنی|عبارت\s+است\s+از|تعریف\s+می‌شود\s+به|به\s+معنای)\s*(.{3,220})$/i);
+      if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,180})$/);
+      if(m){add("«"+clean(m[1])+"» چه مفهومی دارد؟",m[2],"definition");continue;}
       m=line.match(/^(.{2,65}?)\s+(?:شامل|در بر گیرنده(?:‌ی)?|متشکل از)\s+(.{2,180}?)\s*(?:است|هستند|می‌باشد)?$/);
-      if(m){add("«"+m[1].trim()+"» شامل چه چیزهایی است؟",m[2].trim());continue;}
+      if(m){add("«"+clean(m[1])+"» شامل چیست؟",m[2],"parts");continue;}
       m=line.match(/^(.{2,100}?)\s+باعث\s+(.{2,160}?)\s+می‌شود$/);
-      if(m){add("چه چیزی باعث «"+m[2].trim()+"» می‌شود؟",m[1].trim());continue;}
+      if(m){add("چه چیزی باعث «"+clean(m[2])+"» می‌شود؟",m[1],"cause");continue;}
       m=line.match(/^(.{2,100}?)\s+برای\s+(.{2,160}?)\s+استفاده\s+می‌شود$/);
-      if(m){add("«"+m[1].trim()+"» برای چه کاری استفاده می‌شود؟",m[2].trim());continue;}
+      if(m){add("«"+clean(m[1])+"» برای چه کاری استفاده می‌شود؟",m[2],"purpose");continue;}
       m=line.match(/^(.{2,100}?)\s+در\s+(.{2,160}?)\s+(?:انجام|رخ|اتفاق)\s+می‌شود$/);
-      if(m){add("«"+m[1].trim()+"» کجا انجام می‌شود؟",m[2].trim());continue;}
+      if(m){add("«"+clean(m[1])+"» کجا رخ می‌دهد؟",m[2],"place");continue;}
+      m=line.match(/^(.{2,90}?)\s+(?:دارای|شاملِ)\s+(.{2,150}?)\s+(?:است|هست|می‌باشد)$/);
+      if(m){add("«"+clean(m[1])+"» چه ویژگی یا اجزایی دارد؟",m[2],"parts");continue;}
+      m=line.match(/^(.{2,100}?)\s+یکی\s+از\s+(.{2,150}?)\s+(?:است|هست|می‌باشد)$/);
+      if(m){add("«"+clean(m[1])+"» در کدام گروه قرار می‌گیرد؟",m[2],"group");continue;}
+      m=line.match(/^(.{2,100}?)\s+(?:به\s+دلیل|در\s+نتیجهٔ?|در\s+اثر)\s+(.{2,150})$/);
+      if(m){add("علت یا عامل «"+clean(m[1])+"» چیست؟",m[2],"cause");continue;}
+      m=line.match(/^(.{2,100}?)\s+(?:عبارتند\s+از|شامل\s+موارد\s+زیر\s+است)\s+(.{2,180})$/);
+      if(m){add("موارد مربوط به «"+clean(m[1])+"» کدام‌اند؟",m[2],"parts");continue;}
     }else{
+      m=line.match(/^(.{2,65}?)\s+(?:means|is defined as|refers to)\s+(.{3,220})$/i);
+      if(!m)m=line.match(/^(.{2,65}?)\s*[:：]\s*(.{3,180})$/);
+      if(m){add("What does “"+clean(m[1])+"” mean?",m[2],"definition");continue;}
       m=line.match(/^(.{2,65}?)\s+includes?\s+(.{2,180})$/i);
-      if(m){add("What does “"+m[1].trim()+"” include?",m[2].trim());continue;}
+      if(m){add("What does “"+clean(m[1])+"” include?",m[2],"parts");continue;}
       m=line.match(/^(.{2,100}?)\s+causes?\s+(.{2,160})$/i);
-      if(m){add("What causes “"+m[2].trim()+"”?",m[1].trim());continue;}
+      if(m){add("What causes “"+clean(m[2])+"”?",m[1],"cause");continue;}
       m=line.match(/^(.{2,100}?)\s+is used for\s+(.{2,160})$/i);
-      if(m){add("What is “"+m[1].trim()+"” used for?",m[2].trim());continue;}
+      if(m){add("What is “"+clean(m[1])+"” used for?",m[2],"purpose");continue;}
       m=line.match(/^(.{2,100}?)\s+occurs? in\s+(.{2,160})$/i);
-      if(m){add("Where does “"+m[1].trim()+"” occur?",m[2].trim());continue;}
+      if(m){add("Where does “"+clean(m[1])+"” occur?",m[2],"place");continue;}
+      m=line.match(/^(.{2,100}?)\s+is one of\s+(.{2,160})$/i);
+      if(m){add("Which group does “"+clean(m[1])+"” belong to?",m[2],"group");continue;}
+      m=line.match(/^(.{2,100}?)\s+has\s+(.{2,160})$/i);
+      if(m){add("What does “"+clean(m[1])+"” have?",m[2],"parts");continue;}
     }
   }
-  return out.slice(0,40);
+  const normalized=value=>clean(value).toLocaleLowerCase().replace(/[\u064a]/g,"ی").replace(/[\u0643]/g,"ک");
+  const result=[];
+  for(const fact of facts){
+    const same=facts.filter(other=>other!==fact&&other.kind===fact.kind&&!/[.!؟?]$/.test(other.a));
+    const fallback=facts.filter(other=>other!==fact&&!same.includes(other)&&other.a.length<150);
+    const distractors=[...same,...fallback].map(x=>x.a).filter((value,index,array)=>normalized(value)!==normalized(fact.a)&&array.findIndex(v=>normalized(v)===normalized(value))===index);
+    if(distractors.length<3)continue;
+    const options=[fact.a,...distractors.slice(0,3)];
+    result.push({...fact,options,correctIndex:0});
+    if(result.length>=20)break;
+  }
+  return result;
 }
-
 function openStudyFlashcards(sourceCards,en=false){
   const root=document.getElementById("modal-container");if(!root)return;
   const cards=sourceCards.map((item,index)=>({id:"study-flashcard-"+index,q:String(item.q||"").trim(),a:String(item.a||"").trim()})).filter(x=>x.q&&x.a);
