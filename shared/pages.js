@@ -597,7 +597,11 @@ function openStudyQuiz(sourceQuestions,sourceText,en=false){
       back.textContent=en?"Reveal":"بعد از انتخاب مشخص می‌شود";
       cardButton.append(front,back);cardButton.setAttribute("aria-label",(en?"Option ":"گزینه‌ی ")+(index+1));grid.append(cardButton);
     });
-    dialog.append(header,title,stats,instruction,grid,feedback,next);
+    const scrollArea=$("div","study-quiz-scroll");
+    scrollArea.append(header,title,stats,instruction,grid,feedback);
+    const footer=$("div","study-quiz-footer");
+    footer.append(next);
+    dialog.append(scrollArea,footer);
   }
   function paintResult(){
     dialog.replaceChildren();
@@ -677,7 +681,7 @@ function renderCollection(container,page){
     const output=$("div","study-quiz-results");
     let selectedMode="normal";
     function setMode(mode){selectedMode=mode;normalMode.className="btn "+(mode==="normal"?"btn-primary":"btn-secondary");aiMode.className="btn "+(mode==="ai"?"btn-primary":"btn-secondary");if(run)run.hidden=mode!=="normal";if(runAI)runAI.hidden=mode!=="ai";modeHint.textContent=mode==="ai"?(en?"AI creates 20 distinct flashcards from your text. Study-content access must be enabled in Settings.":"هوش مصنوعی تا ۲۰ فلش‌کارت با نکته‌های مستقل از متن می‌سازد. برای ارسال متن درس باید مجوز مطالعه را در تنظیمات فعال کنی."):(en?"Local flashcards are created on this device only.":"فلش‌کارت‌های محلی فقط روی همین دستگاه ساخته می‌شوند و متن جایی ارسال نمی‌شود.");}
-    const run=button(en?"Create local flashcards":"ساخت فلش‌کارت محلی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear facts or definitions were found. Add a little more structured text.":"نکته یا تعریف روشنی پیدا نشد؛ کمی متن منظم‌تر یا توضیح‌دارتر وارد کن."));return;}openStudyFlashcards(qs,en);});
+    const run=button(en?"Create local flashcards":"ساخت فلش‌کارت محلی","btn-primary",()=>{const qs=extractRuleBasedQuestions(source.value,en);if(!qs.length){output.replaceChildren(empty(en?"No clear facts or definitions were found. Add a little more structured text.":"نکته یا تعریف روشنی پیدا نشد؛ کمی متن منظم‌تر یا توضیح‌دارتر وارد کن."));return;}openStudyQuiz(qs,source.value,en);});
     const runAI=button(en?"Generate flashcards with AI":"ساخت فلش‌کارت با هوش مصنوعی","btn-secondary",async()=>{
       const text=source.value.trim();if(!text){showToast(en?"Paste your study text first.":"اول متن درس را وارد کن.","warning");return;}
       const settings=getState().settings||{};
