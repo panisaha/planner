@@ -1181,8 +1181,15 @@ function renderFocus(container){
   const panel=card(en?"Focus & break timer":"تایمر تمرکز و استراحت",null,"focus-panel");
   const display=$("strong","timer-display","25:00"),phaseLabel=$("p","focus-phase-label",en?"Focus session":"زمان تمرکز");
   const showNumber=value=>settings.numberFormat==="en"?String(value):String(value).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
-  const options=(values,current)=>{const select=$("select","form-control");values.forEach(value=>{const opt=$("option","",showNumber(value)+" "+(en?"min":"دقیقه"));opt.value=String(value);select.append(opt)});select.value=String(current);return select};
-  const focusSelect=options([25,30,45,50],Number(settings.focusDuration)||25),shortSelect=options([5,10],Number(settings.shortBreakDuration)||5),longSelect=options([15,20],Number(settings.longBreakDuration)||15);
+  const durationInput=current=>{
+    const input=$("input","form-control");
+    input.type="number";input.inputMode="numeric";input.min="1";input.max="180";input.step="1";
+    input.value=String(Math.min(180,Math.max(1,Number(current)||25)));
+    input.placeholder=en?"Enter minutes":"مدت به دقیقه";
+    return input;
+  };
+  const focusSelect=durationInput(settings.focusDuration||25),shortSelect=durationInput(settings.shortBreakDuration||5),longSelect=durationInput(settings.longBreakDuration||15);
+  const readDuration=input=>Math.min(180,Math.max(1,Math.round(Number(input.value)||1)));
   const settingsGrid=$("div","focus-settings-grid");
   settingsGrid.append(field(en?"Focus length":"مدت تمرکز",focusSelect),field(en?"Short break":"استراحت کوتاه",shortSelect),field(en?"Long break":"استراحت بلند",longSelect));
   const controls=$("div","timer-controls"),start=button(en?"Start":"شروع","btn-primary",()=>{if(remaining===0)beginPhase(phase);else toggleTimer()}),reset=button(en?"Reset":"شروع مجدد","btn-secondary",resetTimer);
@@ -1191,7 +1198,7 @@ function renderFocus(container){
   let phase="focus",remaining=(Number(settings.focusDuration)||25)*60,timer=null;
   const format=()=>{const raw=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");return settings.numberFormat==="en"?raw:raw.replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);};
   function paint(){display.textContent=format();phaseLabel.textContent=phase==="focus"?(en?"Focus session":"زمان تمرکز"):phase==="short"?(en?"Short break":"استراحت کوتاه"):(en?"Long break":"استراحت بلند");}
-  function selectedDuration(kind){return kind==="focus"?Number(focusSelect.value):kind==="short"?Number(shortSelect.value):Number(longSelect.value)}
+  function selectedDuration(kind){return kind==="focus"?readDuration(focusSelect):kind==="short"?readDuration(shortSelect):readDuration(longSelect)}
   function stopTimer(){if(timer){clearInterval(timer);timer=null}}
   function beginPhase(kind){stopTimer();phase=kind;remaining=selectedDuration(kind)*60;start.textContent=en?"Start":"شروع";paint();toggleTimer()}
   function toggleTimer(){
@@ -1207,9 +1214,9 @@ function renderFocus(container){
     },1000);
   }
   function resetTimer(){stopTimer();phase="focus";remaining=selectedDuration("focus")*60;start.textContent=en?"Start":"شروع";paint()}
-  focusSelect.addEventListener("change",()=>{updateSettings({focusDuration:Number(focusSelect.value)});if(phase==="focus"&&!timer){remaining=selectedDuration("focus")*60;paint()}});
-  shortSelect.addEventListener("change",()=>updateSettings({shortBreakDuration:Number(shortSelect.value)}));
-  longSelect.addEventListener("change",()=>updateSettings({longBreakDuration:Number(longSelect.value)}));
+  focusSelect.addEventListener("change",()=>{focusSelect.value=String(readDuration(focusSelect));updateSettings({focusDuration:readDuration(focusSelect)});if(phase==="focus"&&!timer){remaining=selectedDuration("focus")*60;paint()}});
+  shortSelect.addEventListener("change",()=>{shortSelect.value=String(readDuration(shortSelect));updateSettings({shortBreakDuration:readDuration(shortSelect)});});
+  longSelect.addEventListener("change",()=>{longSelect.value=String(readDuration(longSelect));updateSettings({longBreakDuration:readDuration(longSelect)});});
   controls.append(start,reset);const sessionInfo=$("p","muted-copy",(en?"Completed focus sessions: ":"جلسه‌های تمرکز تکمیل‌شده: ")+savedSessions);panel.append(phaseLabel,display,settingsGrid,controls,breakControls,sessionInfo);
   container.append(panel);paint();
 }
