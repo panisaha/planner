@@ -378,6 +378,7 @@ function renderHome(container) {
   const todayTasks = tasks.filter(t => t.status !== "completed");
   const done = tasks.filter(t => t.status === "completed").length;
   const goals = state.goals || [];
+  const activeGoals = goals.filter(g => g.status !== "completed");
   const greeting = new Date().getHours()<12 ? "صبح بخیر" : new Date().getHours()<18 ? "روز بخیر" : "عصر بخیر";
   container.append(pageHeading("home","یک قدم کوچک هم پیشرفت محسوب می‌شود."));
   const welcome = card("",null,"welcome-card");
@@ -392,9 +393,19 @@ function renderHome(container) {
   stats.append(statCard("وظایف باقی‌مانده",todayTasks.length,"برای پیگیری"),statCard("تکمیل‌شده",done,"در همه‌ی روزها"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
   container.append(stats);
   const grid = $("div","content-grid");
-  const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,5),t=>taskRow(t)));
+  const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,3),t=>taskRow(t)));
   taskCard.append(button("رفتن به همه وظایف","btn-quiet",()=>location.hash="#/fa/tasks"));
-  grid.append(taskCard);
+  const goalCard = card("هدف فعال",list(activeGoals.slice(0,1),goal=>{
+    const row = $("div","task-row");
+    const body = $("div","task-row-body");
+    body.append($("strong","task-name",goal.title||"بدون عنوان"));
+    if(goal.nextStep) body.append($("small","task-meta","قدم بعدی: "+goal.nextStep));
+    if(goal.progress!==undefined && goal.progress!==null && goal.progress!=="") body.append($("small","task-meta","پیشرفت: "+goal.progress+"٪"));
+    row.append(body);
+    return row;
+  }));
+  goalCard.append(button("رفتن به همه هدف‌ها","btn-quiet",()=>location.hash="#/fa/goals"));
+  grid.append(taskCard,goalCard);
   container.append(grid);
 }
 
