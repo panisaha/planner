@@ -136,7 +136,7 @@ const PAGE_TITLES = {
   statistics:"آمار", "ai-planner":"برنامه‌ریز هوشمند", reminders:"یادآورها",
   "habit-garden":"باغ عادت‌ها", mood:"حال و انرژی", bookshelf:"کتابخانه",
   watchlist:"فهرست تماشا", notes:"یادداشت‌ها", "life-dashboard":"داشبورد زندگی",
-  settings:"تنظیمات", support:"پشتیبانی", archive:"بایگانی", trash:"زباله‌دان", profile:"پروفایل", register:"ثبت‌نام"
+  settings:"تنظیمات", support:"پشتیبانی", archive:"بایگانی", trash:"زباله‌دان", profile:"پروفایل", help:"راهنمای استفاده", register:"ثبت‌نام"
 };
 const COLLECTIONS = {
   tasks:"tasks", calendar:"events", goals:"goals", notes:"notes",
@@ -2080,7 +2080,8 @@ function renderHelpGuide(container){
     {title:"جست‌وجو و چند نکته کاربردی",intro:"چند عادت ساده استفاده از برنامه را راحت‌تر می‌کند.",steps:["برای پیدا کردن وظیفه، یادداشت، رویداد یا مورد ذخیره‌شده از آیکون جست‌وجو یا کادر جست‌وجو استفاده کن.","اگر مورد تازه‌ای را نمی‌بینی، فیلترها و عبارت جست‌وجوی همان بخش را بررسی کن و مطمئن شو دکمه ذخیره یا افزودن را زده‌ای.","ممکن است اطلاعات برنامه فقط روی همین دستگاه ذخیره شوند. پیش از تعویض دستگاه یا پاک‌کردن داده‌های مرورگر، نسخه پشتیبان بگیر.","دکمه ⓘ در نوار بالا همیشه تو را به همین راهنما برمی‌گرداند."]}
   ];
   container.append(pageHeading("help",en?"Learn how to use every part of My Planner.":"آموزش ساده و قدم‌به‌قدم همه بخش‌ها و دکمه‌های برنامه."));
-  const intro=card(en?"A guide for first-time users":"راهنمای شروع برای همه",en?"No experience is needed. Open a topic and follow its steps.":"لازم نیست از قبل چیزی بلد باشی. موضوع موردنظرت را باز کن و مرحله‌ها را به‌ترتیب انجام بده.","help-guide-intro");
+  const intro=card(en?"A guide for first-time users":"راهنمای شروع برای همه",null,"help-guide-intro");
+  intro.append($("p","settings-hint",en?"No experience is needed. Open a topic and follow its steps.":"لازم نیست از قبل چیزی بلد باشی. موضوع موردنظرت را باز کن و مرحله‌ها را به‌ترتیب انجام بده."));
   container.append(intro);
   sections.forEach((section,index)=>{
     const details=$("details","help-guide-section");
@@ -2141,11 +2142,11 @@ function renderPage(page="home"){
   else if(page==="habit-garden")renderHabitGarden(container);
   else if(page==="life-dashboard")renderLifeDashboard(container);
   else renderCollection(container,page);
-  if(!entryPage && page!=="ai-planner" && page!=="settings"){
+  if(!entryPage && page!=="ai-planner" && page!=="settings" && page!=="help"){
     const suggestion=createSectionAISuggestion(page);
     if(suggestion)container.append(suggestion);
   }
-  const dailyReviewCard=renderDailyReviewCard();
+  const dailyReviewCard=page==="help"?null:renderDailyReviewCard();
   if(dailyReviewCard)container.append(dailyReviewCard);
   enhanceSelectControls(container);
   container.querySelectorAll("form button[type=button]").forEach(b=>b.setAttribute("tabindex","-1"));
