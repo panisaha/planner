@@ -5,7 +5,7 @@ import { getIdentity } from "./identity.js";
    ===================================== */
 
 const ROUTES = [
-  "welcome", "register", "profile",
+  "welcome", "register", "profile", "help",
   "home",
   "calendar",
   "tasks",
