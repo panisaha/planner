@@ -65,8 +65,9 @@ async function check() {
 
   if (settings.taskNotifications !== false) {
     (data.tasks || []).filter(item => item.status !== "completed" && item.dueDate === today).forEach(item => {
-      if (currentTime < "09:00") return;
-      pending.push({ key:"task:"+item.id+":"+today, title:"یادآوری وظیفه · My Planner", body:item.title || "یک وظیفه برای امروز داری." });
+      const taskTime = item.time || "09:00";
+      if (currentTime < taskTime) return;
+      pending.push({ key:"task:"+item.id+":"+today, title:"یادآوری وظیفه · My Planner", body:(item.title || "یک وظیفه برای امروز داری.") + (item.time ? " · "+item.time : "") });
     });
   }
   if (settings.eventNotifications !== false) {
