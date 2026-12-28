@@ -454,6 +454,62 @@ function renderTasks(container) {
 function field(label,control){
   const wrap=$("label","form-field");wrap.append($("span","field-label",label),control);return wrap;
 }
+function openReminderEditor(item){
+  const root=document.getElementById("modal-container");
+  if(!root||!item)return;
+  const en=getLanguage()==="en";
+  const overlay=$("div","planner-modal-backdrop record-editor-backdrop");
+  const dialog=$("section","planner-modal record-editor-dialog");
+  dialog.setAttribute("role","dialog");
+  dialog.setAttribute("aria-modal","true");
+  const heading=$("div","planner-modal-heading");
+  heading.append($("strong","",en?"Edit reminder":"ویرایش یادآور"),button("×","planner-modal-close",()=>root.replaceChildren()));
+  const form=$("form","record-editor-form");
+  const title=$("input","form-control");
+  title.value=item.title||"";
+  title.required=true;
+  title.maxLength=140;
+  const details=$("textarea","form-control");
+  details.rows=2;
+  details.value=item.content||"";
+  const date=customDateInput(String(item.date||todayISO()),en?"Choose reminder date":"انتخاب روز یادآور");
+  date.required=true;
+  const time=customTimeInput(String(item.time||"20:00"),en?"Choose reminder time":"انتخاب ساعت یادآور");
+  time.required=true;
+  const repeat=$("select","form-control");
+  [["none",en?"Does not repeat":"بدون تکرار"],["daily",en?"Every day":"روزانه"],["weekly",en?"Every week":"هفتگی"],["monthly",en?"Every month":"ماهانه"],["yearly",en?"Every year":"سالانه"]].forEach(([value,label])=>{
+    const option=$("option","",label);option.value=value;repeat.append(option);
+  });
+  repeat.value=item.repeat||"none";
+  form.append(
+    field(en?"Title":"عنوان",title),
+    field(en?"Details":"توضیحات",details),
+    field(en?"Date":"روز",date),
+    field(en?"Time":"ساعت",time),
+    field(en?"Repeat":"نوع تکرار",repeat),
+    submitButton(en?"Save changes":"ذخیره تغییرات","btn-primary")
+  );
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(!title.value.trim()||!date.value||!time.value)return;
+    const updated=updateItem("reminders",item.id,{
+      title:title.value.trim(),
+      content:details.value.trim(),
+      date:date.value,
+      time:time.value,
+      repeat:repeat.value
+    });
+    if(updated){
+      root.replaceChildren();
+      showToast(en?"Changes saved":"تغییرات ذخیره شد");
+      renderPage("reminders");
+    }else showToast(en?"Could not update this reminder":"ویرایش یادآور انجام نشد","warning");
+  });
+  dialog.append(heading,form);
+  overlay.append(dialog);
+  overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});
+  root.replaceChildren(overlay);
+}
 function renderReminders(container){
   const en=getLanguage()==="en",items=getState().reminders||[];
   container.append(pageHeading("reminders",en?"Set a date, time, and repeat schedule for each reminder.":"برای هر یادآور روز، ساعت و زمان‌بندی تکرار را مشخص کن."));
@@ -481,7 +537,7 @@ function renderReminders(container){
     if(item.content)body.append($("p","record-description",item.content));
     const dateText=item.date?faDate(item.date):"—";
     body.append($("small","record-date",dateText+" · "+(item.time||"—")+" · "+(repeatLabels[item.repeat||"none"])));
-    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("reminders",item,"reminders")));
+    actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openReminderEditor(item)));
     actions.append(iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("reminders",item.id);renderPage("reminders");}));
     actions.append(iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("reminders",item.id);renderPage("reminders");}));
     row.append(body,actions);return row;
