@@ -782,6 +782,7 @@ function renderCollection(container,page){
     else if(type==="date")input=customDateInput(todayISO(),label);
     else {input=$("input","form-control");input.type=type;if(type==="number"){input.min="0";input.step="1";if(key==="progress")input.max="100";if(key==="rating"||key==="moodLevel"||key==="energy")input.max="5";}}
     if(key==="content"&&page==="study")input.required=true;
+    if(key==="content"&&page==="goals")input.maxLength=250;
     controls[key]=input;form.append(field(label,input));
   });
   form.append(submitButton(en?"Save":"ذخیره","btn-primary"));
@@ -876,14 +877,12 @@ function renderCollection(container,page){
       const row=$("article","simple-record section-specific-record"),body=$("div","section-specific-record-body"),meta=[];
       const fullText=String(item.content||"").trim();
       const expandablePages=["journal","mood","notes","study","bookshelf","watchlist"];
-      const hasLongContent=expandablePages.includes(page)&&fullText.length>200;
+      const hasExpandableText=expandablePages.includes(page)&&fullText.length>90;
       let titleNode;
       let previewContent=null,fullContent=null;
-      if(hasLongContent){
+      if(hasExpandableText){
         titleNode=button(item.title|| (en?"Untitled":"بدون عنوان"),"record-expand-title",()=>{const expanded=fullContent.hidden;fullContent.hidden=!expanded;previewContent.hidden=expanded;titleNode.setAttribute("aria-expanded",String(expanded));titleNode.classList.toggle("is-expanded",expanded);});
-        const limit=200;
-        const excerpt=fullText.slice(0,limit).trimEnd()+"…";
-        previewContent=$("p","record-description record-description-preview",excerpt);
+        previewContent=$("p","record-description record-description-preview",fullText);
         fullContent=$("p","record-description record-description-full",fullText);fullContent.hidden=true;
         body.append(titleNode,previewContent,fullContent);
         titleNode.setAttribute("aria-expanded","false");
@@ -1160,7 +1159,7 @@ function renderCalendar(container){
     const title=$("input","form-control");title.placeholder=en?"Event title":"عنوان رویداد";title.required=true;
     const date=customDateInput(dateValue,en?"Choose date":"انتخاب تاریخ");
     const time=customTimeInput("",en?"Choose time":"انتخاب ساعت");
-    const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Notes (optional)":"توضیحات (اختیاری)";
+    const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Notes (optional)":"توضیحات (اختیاری)";note.maxLength=250;
     form.append(field(en?"Title":"عنوان",title),field(en?"Date":"تاریخ",date),field(en?"Time":"ساعت",time),field(en?"Notes":"توضیحات",note),submitButton(en?"Save event":"ثبت رویداد","btn-primary"));
     form.addEventListener("submit",event=>{event.preventDefault();if(!title.value.trim()||!date.value)return;addItem("events",{title:title.value.trim(),date:date.value,time:time.value,content:note.value.trim()});showToast(en?"Event saved":"رویداد ثبت شد");document.getElementById("modal-container")?.replaceChildren();renderPage("calendar");});
     panel.append(form);
@@ -1258,7 +1257,7 @@ function renderFinance(container){
   const date=customDateInput(todayISO(),en?"Choose date":"انتخاب تاریخ");
   const repeat=$("select","form-control");
   [[ "none",en?"No repeat":"بدون تکرار"],["weekly",en?"Weekly":"هفتگی"],["monthly",en?"Monthly":"ماهانه"],["yearly",en?"Yearly":"سالانه"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;repeat.append(o);});
-  const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Description or note (optional)":"شرح یا توضیحات (اختیاری)";
+  const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Description or note (optional)":"شرح یا توضیحات (اختیاری)";note.maxLength=250;
   const submit=submitButton(en?"Add transaction":"ثبت تراکنش","btn-primary");
   const cancel=button(en?"Cancel edit":"لغو ویرایش","btn-quiet",()=>{editingId=null;form.reset();date.value=todayISO();submit.textContent=en?"Add transaction":"ثبت تراکنش";cancel.hidden=true;});
   cancel.hidden=true;
