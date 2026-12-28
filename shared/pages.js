@@ -314,7 +314,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     rating: en ? "Rating" : "امتیاز", platform: en ? "Platform" : "پلتفرم",
     totalPages: en ? "Total pages" : "تعداد صفحات", currentPage: en ? "Current page" : "صفحه فعلی",
     deadline: en ? "Deadline" : "مهلت", mediaType: en ? "Media type" : "نوع محتوا",
-    difficulty: en ? "Difficulty" : "سختی"
+    difficulty: en ? "Difficulty" : "سختی", estimatedMinutes: en ? "Estimated duration (minutes)" : "مدت تقریبی (دقیقه)"
   };
   const overlay = $("div", "planner-modal-backdrop record-editor-backdrop");
   const dialog = $("section", "planner-modal record-editor-dialog");
@@ -425,7 +425,7 @@ function taskRow(task) {
   check.addEventListener("change",()=>{updateItem("tasks",task.id,{status:check.checked?"completed":"pending"});renderPage(activePage);});
   const body = $("div","task-row-body");
   body.append($("strong","task-name",task.title||"بدون عنوان"));
-  const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.time?" · ساعت: "+task.time:"")+(task.priority?" · "+priorityLabel(task.priority):""));
+  const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.time?" · ساعت: "+task.time:"")+(task.estimatedMinutes?" · حدود "+task.estimatedMinutes+" دقیقه":"")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
   actions.append(iconButton("pencil", "ویرایش",()=>openRecordEditor("tasks",task,"tasks")));
@@ -448,13 +448,34 @@ function renderTasks(container) {
   const time=customTimeInput("",en?"Choose task time (optional)":"انتخاب ساعت انجام (اختیاری)");
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
-  form.append(field("عنوان وظیفه",title),field("موعد",date),field(en?"Time":"ساعت انجام",time),field("اولویت",priority),submitButton("افزودن","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,time:time.value||"",priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
+  const duration=$("input","form-control");duration.type="number";duration.min="5";duration.max="1440";duration.step="5";duration.placeholder=en?"Optional, e.g. 40":"اختیاری؛ مثلاً ۴۰";
+  form.append(field("عنوان وظیفه",title),field("موعد",date),field(en?"Time":"ساعت انجام",time),field("اولویت",priority),field(en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",duration),submitButton("افزودن","btn-primary"));
+  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,time:time.value||"",estimatedMinutes:duration.value?Math.max(5,Math.min(1440,Number(duration.value))):null,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
   panel.append(form); container.append(panel);
   const pending=tasks.filter(t=>t.status!=="completed"), completed=tasks.filter(t=>t.status==="completed");
   const grid=$("div","content-grid");
   grid.append(card("در انتظار انجام · "+pending.length,list(pending,taskRow)),card("تکمیل‌شده · "+completed.length,list(completed,taskRow)));
   container.append(grid);
+  const planPanel=card(en?"Active AI planner":"برنامه‌ریز فعال هوشمند",null,"ai-context-card ai-inline-suggestion");
+  planPanel.append($("p","settings-hint",en?"Get a concrete order and suggested time slots based on your tasks, priorities, durations, and calendar. Nothing changes unless you do it yourself.":"از دستیار بخواه ترتیب دقیق کارها و ساعت‌های پیشنهادی را با توجه به اولویت، مدت هر کار و رویدادهای تقویمت مشخص کند. هیچ وظیفه‌ای بدون اقدام خودت تغییر نمی‌کند."));
+  const planResult=$("div","ai-suggestion-result");
+  const planButton=button(en?"Build my suggested schedule":"برنامه پیشنهادی من را بچین","btn-primary",async()=>{
+    const latest=getState(),settings=latest.settings||{},identity=getIdentity();
+    if(!settings.aiEnabled){planResult.textContent=en?"Enable AI in Settings first.":"اول دستیار هوشمند را در تنظیمات فعال کن.";return;}
+    if(settings.aiPermissionTasks===false){planResult.textContent=en?"Allow task data access in Settings first.":"ابتدا مجوز دسترسی دستیار به اطلاعات وظایف را در تنظیمات فعال کن.";return;}
+    if(identity?.type!=="account"||!account){planResult.textContent=en?"Sign in with your email account first.":"برای استفاده از این قابلیت ابتدا با حساب ایمیلی وارد شو.";return;}
+    const open=(latest.tasks||[]).filter(t=>t.status!=="completed");
+    if(!open.length){planResult.textContent=en?"Add a task first.":"اول چند وظیفه ثبت کن تا بتوانم برنامه‌ریزی کنم.";return;}
+    const today=localDayKey(),events=(latest.events||[]).filter(e=>String(e.date||"")===today);
+    const context={kind:"active_task_planning",date:today,planningWindow:"08:00-22:00 (suggest only; ask the user to confirm if this window is unsuitable)",tasks:open.map(t=>({title:t.title,priority:t.priority||"medium",dueDate:t.dueDate||null,preferredTime:t.time||null,estimatedMinutes:t.estimatedMinutes||null,details:t.details||t.description||""})),calendarEvents:events.map(e=>({title:e.title,date:e.date,time:e.time||null,durationMinutes:e.durationMinutes||null})),goals:(latest.goals||[]).filter(g=>g.status!=="completed").map(g=>({title:g.title,target:g.target||"",deadline:g.deadline||g.dueDate||null}))};
+    planButton.disabled=true;planButton.textContent=en?"Planning…":"دارم برنامه‌ریزی می‌کنم…";planResult.textContent=en?"Reviewing your tasks and calendar…":"در حال بررسی وظایف، اولویت‌ها و تقویم…";
+    try{
+      const promptText=(en?"Create a specific, realistic day plan using only the supplied data. Rank tasks by priority and deadlines; propose exact start/end times inside the planning window and around calendar events. Respect existing preferred times. For tasks with estimatedMinutes, allocate that duration; if a task is large, suggest splitting it into smaller sessions and explain why. For tasks without duration, do not pretend to know its length: give a clearly labeled tentative estimate or ask the user. Low-priority tasks may be postponed or left until higher-priority work is done. Explain each decision briefly. If the calendar data is insufficient, state assumptions. Return an actionable Persian/English response in clear bullets. Do not modify, create, delete, or reschedule anything; recommendations only, and require explicit approval before any change.\n\nDATA: ":"با تکیه فقط بر داده‌های زیر یک برنامه روزانه دقیق و واقع‌بینانه پیشنهاد بده. وظایف را بر اساس اولویت و موعد مرتب کن؛ برای هرکدام ساعت شروع و پایان دقیق در بازه برنامه‌ریزی و با رعایت رویدادهای تقویم پیشنهاد بده. ساعت ترجیحی ثبت‌شده را رعایت کن. برای وظایفی که مدت دارند همان مدت را لحاظ کن؛ اگر کار بزرگی است تقسیم آن به چند نوبت کوتاه‌تر را پیشنهاد بده و دلیلش را بگو. برای کارهای بدون مدت، وانمود نکن زمان دقیق را می‌دانی؛ تخمین را واضح و موقت اعلام کن یا سؤال بپرس. کارهای کم‌اولویت را می‌توان به آخر برنامه یا زمان دیگری موکول کرد. دلیل هر تصمیم را کوتاه توضیح بده. اگر اطلاعات تقویم کافی نیست فرض‌ها را شفاف بگو. خروجی کاملاً عملی و فهرست‌وار باشد. هیچ وظیفه‌ای را تغییر نده، نساز، حذف نکن یا جابه‌جا نکن؛ فقط پیشنهاد بده و برای هر تغییری تأیید صریح کاربر لازم است.\n\nداده‌ها: ")+JSON.stringify(context);
+      const answer=await requestPlannerAI([{role:"user",content:promptText}],en,context);planResult.textContent=answer;
+    }catch(error){planResult.textContent=error?.message||(en?"Could not build a plan.":"ساخت برنامه پیشنهادی انجام نشد.");}
+    finally{planButton.disabled=false;planButton.textContent=en?"Build my suggested schedule":"برنامه پیشنهادی من را بچین";}
+  });
+  planPanel.append(planButton,planResult);container.append(planPanel);
 }
 
 function field(label,control){
