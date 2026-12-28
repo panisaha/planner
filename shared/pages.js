@@ -938,8 +938,17 @@ function openCustomTimePicker(input,label){
   overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restoreModal();});root.replaceChildren(overlay);
 }
 function customTimeInput(value,label){
-  const input=$("input","form-control planner-custom-picker");input.type="text";input.readOnly=true;input.value=value||"";input.placeholder=label;
-  input.setAttribute("aria-haspopup","dialog");input.addEventListener("click",()=>openCustomTimePicker(input,label));return input;
+  const input=$("button","form-control planner-custom-picker planner-time-trigger");
+  input.type="button";
+  input.value=value||"";
+  input.textContent=input.value||"—";
+  input.style.textAlign="start";
+  input.setAttribute("aria-haspopup","dialog");
+  input.setAttribute("aria-label",label);
+  input.setAttribute("aria-required","true");
+  input.addEventListener("change",()=>{input.textContent=input.value||"—";});
+  input.addEventListener("click",()=>openCustomTimePicker(input,label));
+  return input;
 }
 function enhanceSelectControls(root){
   root.querySelectorAll("select:not([data-planner-select-enhanced])").forEach(select=>{
