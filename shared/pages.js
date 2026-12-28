@@ -1599,7 +1599,6 @@ function readSectionSuggestionCache(){try{return JSON.parse(localStorage.getItem
 function writeSectionSuggestionCache(value){try{localStorage.setItem(AI_SECTION_CACHE_KEY,JSON.stringify(value));}catch{}}
 function createSectionAISuggestion(page){
   const en=getLanguage()==="en",state=getState(),settings=state.settings||{};
-  if(settings.showAIInTabs===false)return null;
   const panel=card(en?"AI assistant's note":"نظر دستیار هوشمند",null,"ai-context-card ai-inline-suggestion");
   const result=$("p","ai-suggestion-result");
   const entry=buildSectionAIContext(page,state),today=localDayKey(),cache=readSectionSuggestionCache();
