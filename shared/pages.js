@@ -874,7 +874,19 @@ function renderCollection(container,page){
     if(!filtered.length){records.append(empty(en?"Nothing matches yet.":"هنوز موردی برای نمایش نیست."));return;}
     filtered.forEach(item=>{
       const row=$("article","simple-record section-specific-record"),body=$("div","section-specific-record-body"),meta=[];
-      body.append($("strong","",item.title|| (en?"Untitled":"بدون عنوان")));
+      const hasLongContent=String(item.content||"").trim().length>0;
+      const titleNode=hasLongContent?button(item.title|| (en?"Untitled":"بدون عنوان"),"record-expand-title",()=>{const expanded=fullContent.hidden;fullContent.hidden=!expanded;previewContent.hidden=expanded;titleNode.setAttribute("aria-expanded",String(expanded));titleNode.classList.toggle("is-expanded",expanded);}):$("strong","",item.title|| (en?"Untitled":"بدون عنوان"));
+      body.append(titleNode);
+      let previewContent=null,fullContent=null;
+      if(hasLongContent){
+        const fullText=String(item.content).trim(),limit=115;
+        const excerpt=fullText.length>limit?fullText.slice(0,limit).trimEnd()+"…":fullText;
+        previewContent=$("p","record-description record-description-preview",excerpt);
+        fullContent=$("p","record-description record-description-full",fullText);fullContent.hidden=true;
+        body.append(previewContent,fullContent);
+        titleNode.setAttribute("aria-expanded","false");
+        titleNode.title=en?"Expand or collapse full text":"برای باز و بسته کردن متن کامل بزن";
+      }
       if(page==="bookshelf"){if(item.author)meta.push(item.author);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.currentPage||item.totalPages)meta.push((item.currentPage||0)+" / "+(item.totalPages||"—")+" "+(en?"pages":"صفحه"));if(item.rating)meta.push("★ "+item.rating+"/5");}
       else if(page==="watchlist"){if(item.mediaType)meta.push(item.mediaType);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.rating)meta.push("★ "+item.rating+"/5");if(item.platform)meta.push(item.platform);}
       else if(page==="goals"){if(item.category)meta.push(item.category);if(item.deadline)meta.push((en?"Due: ":"مهلت: ")+faDate(item.deadline));meta.push((item.progress||0)+"%");if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.nextStep)meta.push((en?"Next: ":"قدم بعدی: ")+item.nextStep);}
@@ -884,7 +896,7 @@ function renderCollection(container,page){
       else if(page==="notes"){if(item.category)meta.push(item.category);if(item.pinned)meta.push(en?"★ Pinned":"★ سنجاق‌شده");}
       else if(item.date)meta.push(faDate(item.date));
       if(meta.length)body.append($("small","record-date",meta.join(" · ")));
-      if(item.content)body.append($("p","record-description",item.content));
+
       if(page==="goals"&&Number.isFinite(Number(item.progress))){const track=$("div","finance-progress-track"),bar=$("span","finance-progress-fill");bar.style.width=Math.max(0,Math.min(100,Number(item.progress)))+"%";track.append(bar);body.append(track);}
       const actions=$("div","record-actions");
       actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor(collection,item,page)));
