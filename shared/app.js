@@ -19,6 +19,7 @@ const App = {
       this.modules.navigation.initNavigation();
       this.modules.pages.initPages();
       this.modules.router.initRouter();
+      this.modules.notifications.init();
       window.Eitaa?.WebApp?.ready?.();
       this.started = true;
       document.documentElement.dataset.appReady = "true";
@@ -32,7 +33,7 @@ const App = {
   },
 
   async loadModules() {
-    const [language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite] = await Promise.all([
+    const [language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite, notifications] = await Promise.all([
       import("./language.js"),
       import("./navigation.js"),
       import("./router.js"),
@@ -41,9 +42,10 @@ const App = {
       import("./pages.js"),
       import("./onboarding.js"),
       import("./pwa.js"),
-      import("./appwrite.js")
+      import("./appwrite.js"),
+      import("./notifications.js")
     ]);
-    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite });
+    Object.assign(this.modules, { language, navigation, router, theme, messages, pages, onboarding, pwa, appwrite, notifications });
   },
 
   showLoading() {
