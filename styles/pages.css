@@ -676,3 +676,22 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .ai-chat-title{margin:0 0 12px;font-size:15px}
 .ai-history-row .row-icon-button{flex:0 0 auto}
 @media(max-width:520px){.ai-assistant-modebar .btn{flex:1 1 42%}.ai-history-row{gap:4px}}
+
+
+/* Help guide: clear expandable cards and individually boxed instructions */
+.help-guide-intro{margin:14px 0 16px;padding:16px;border:1px solid var(--border);border-radius:16px}
+.help-guide-section{display:block;margin:10px 0;border:1px solid var(--border);border-radius:15px;background:var(--surface,rgba(127,127,127,.035));overflow:hidden;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.help-guide-section:hover{border-color:var(--primary)}
+.help-guide-section[open]{border-color:var(--primary);background:var(--surface-raised,var(--surface,rgba(127,127,127,.045)));box-shadow:0 5px 18px rgba(0,0,0,.055)}
+.help-guide-summary{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:15px 48px 15px 16px;cursor:pointer;list-style:none;font-weight:750;line-height:1.65;color:var(--text-primary);outline:none}
+.help-guide-summary::-webkit-details-marker{display:none}
+.help-guide-summary::before{content:"";position:absolute;inset-inline-start:15px;width:9px;height:9px;border-inline-end:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);transition:transform .18s ease}
+.help-guide-section[open]>.help-guide-summary{border-bottom:1px solid var(--border);color:var(--primary)}
+.help-guide-section[open]>.help-guide-summary::before{transform:rotate(225deg);border-color:var(--primary)}
+.help-guide-copy{padding:14px 16px 16px;animation:helpGuideReveal .18s ease}
+.help-guide-copy>p{margin:0 0 12px;line-height:1.9;color:var(--text-secondary)}
+.help-guide-steps{display:grid;gap:9px;margin:0;padding:0;list-style:none;counter-reset:help-step}
+.help-guide-steps li{position:relative;counter-increment:help-step;margin:0;padding:12px 44px 12px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface,rgba(127,127,127,.035));line-height:1.9;color:var(--text-primary)}
+.help-guide-steps li::before{content:counter(help-step);position:absolute;inset-inline-end:12px;top:12px;display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:800}
+@keyframes helpGuideReveal{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.help-guide-section{margin:9px 0;border-radius:13px}.help-guide-summary{min-height:54px;padding:13px 43px 13px 13px}.help-guide-copy{padding:12px}.help-guide-steps{gap:8px}.help-guide-steps li{padding:10px 40px 10px 11px}}
