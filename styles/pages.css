@@ -581,6 +581,11 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .section-specific-filters input{width:100%;max-width:100%}
 .section-specific-records{display:grid;gap:10px}
 .section-specific-record{align-items:flex-start}
+.record-expand-title{display:inline-block;padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-weight:700;text-align:right;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.record-expand-title:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:5px}
+.record-expand-title.is-expanded{color:var(--primary)}
+.record-description-preview{cursor:pointer}
+.record-description-full{padding:9px 11px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border)}
 .section-specific-record-body{min-width:0;flex:1}
 .section-specific-record-body .record-date{display:block;margin:6px 0}
 .section-specific-record-body .record-description{white-space:pre-wrap;overflow-wrap:anywhere}
