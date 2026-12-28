@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-planner-shell-v18";
+const CACHE_NAME = "my-planner-shell-v19";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./styles/global.css", "./styles/themes.css", "./styles/components.css",
