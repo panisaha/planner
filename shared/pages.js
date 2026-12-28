@@ -389,8 +389,8 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
 function renderHome(container) {
   const state = getState();
   const tasks = state.tasks || [];
-  const todayTasks = tasks.filter(t => t.status !== "completed");
-  const done = tasks.filter(t => t.status === "completed").length;
+  const todayTasks = tasks.filter(isTaskForToday);
+  const done = todayTasks.filter(t => t.status === "completed").length;
   const goals = state.goals || [];
   const activeGoals = goals.filter(g => g.status !== "completed");
   const greeting = new Date().getHours()<12 ? "صبح بخیر" : new Date().getHours()<18 ? "روز بخیر" : "عصر بخیر";
@@ -445,7 +445,7 @@ function priorityLabel(p){return ({high:"زیاد",medium:"متوسط",low:"کم
 
 function renderTasks(container) {
   const en=getLanguage()==="en";
-  const tasks = getState().tasks || [];
+  const tasks = (getState().tasks || []).filter(isTaskForToday);
   container.append(pageHeading("tasks","کارهایت را ثبت کن، اولویت بده و پیشرفت را ببین."));
   const panel = card("افزودن وظیفه",null,"editor-card");
   const form = $("form","inline-form");
@@ -470,7 +470,7 @@ function renderTasks(container) {
     if(!settings.aiEnabled){planResult.textContent=en?"Enable AI in Settings first.":"اول دستیار هوشمند را در تنظیمات فعال کن.";return;}
     if(settings.aiPermissionTasks===false){planResult.textContent=en?"Allow task data access in Settings first.":"ابتدا مجوز دسترسی دستیار به اطلاعات وظایف را در تنظیمات فعال کن.";return;}
     if(identity?.type!=="account"||!account){planResult.textContent=en?"Sign in with your email account first.":"برای استفاده از این قابلیت ابتدا با حساب ایمیلی وارد شو.";return;}
-    const open=(latest.tasks||[]).filter(t=>t.status!=="completed");
+    const open=(latest.tasks||[]).filter(t=>isTaskForToday(t)&&t.status!=="completed");
     if(!open.length){planResult.textContent=en?"Add a task first.":"اول چند وظیفه ثبت کن تا بتوانم برنامه‌ریزی کنم.";return;}
     const today=localDayKey(),events=(latest.events||[]).filter(e=>String(e.date||"")===today);
     const context={kind:"active_task_planning",date:today,planningWindow:"08:00-22:00 (suggest only; ask the user to confirm if this window is unsuitable)",tasks:open.map(t=>({title:t.title,priority:t.priority||"medium",dueDate:t.dueDate||null,preferredTime:t.time||null,estimatedMinutes:t.estimatedMinutes||null,details:t.details||t.description||""})),calendarEvents:events.map(e=>({title:e.title,date:e.date,time:e.time||null,durationMinutes:e.durationMinutes||null})),goals:(latest.goals||[]).filter(g=>g.status!=="completed").map(g=>({title:g.title,target:g.target||"",deadline:g.deadline||g.dueDate||null}))};
@@ -1576,7 +1576,7 @@ async function requestPlannerAI(messages,en=false,context=null){
 }
 function buildSectionAIContext(page,state){
   const counts=name=>Array.isArray(state[name])?state[name].length:0,today=new Date().toISOString().slice(0,10);
-  const pending=(state.tasks||[]).filter(x=>x.status!=="completed"),dueToday=pending.filter(x=>x.dueDate===today),activeGoals=(state.goals||[]).filter(x=>x.status!=="completed");
+  const todayTasks=(state.tasks||[]).filter(isTaskForToday),pending=todayTasks.filter(x=>x.status!=="completed"),dueToday=pending,activeGoals=(state.goals||[]).filter(x=>x.status!=="completed");
   const permissionMap={tasks:"aiPermissionTasks",study:"aiPermissionStudy",goals:"aiPermissionGoals","habit-garden":"aiPermissionHabits",statistics:"aiPermissionStatistics",home:"aiPermissionOverview",calendar:"aiPermissionCalendar",journal:"aiPermissionJournal",mood:"aiPermissionMood",notes:"aiPermissionNotes",finance:"aiPermissionFinance",reminders:"aiPermissionReminders",bookshelf:"aiPermissionBooks",watchlist:"aiPermissionBooks",focus:"aiPermissionStatistics","life-dashboard":"aiPermissionStatistics"};
   const key=permissionMap[page],context={section:PAGE_TITLES[page]||page};
   if(key==="aiPermissionTasks")Object.assign(context,{openTasks:pending.length,dueToday:dueToday.length});
@@ -1634,6 +1634,11 @@ function createSectionAISuggestion(page){
 }
 const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
 function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function isTaskForDay(task,date=localDayKey()){
+  if(task?.status==="completed")return String(task.completedAt||"").slice(0,10)===date;
+  return String(task?.dueDate||"")===date;
+}
+function isTaskForToday(task){return isTaskForDay(task,localDayKey());}
 function getStoredDailyReview(){
   try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===localDayKey()&&!item.dismissed?item:null;}catch{return null;}
 }
@@ -1672,7 +1677,7 @@ async function checkDailyAIReview(){
   if(previous?.date===date||getIdentity()?.type!=="account"||!account)return;
   try{
     const state=getState(),allTasks=state.tasks||[];
-    const dayTasks=allTasks.filter(task=>task.dueDate===date||String(task.completedAt||"").slice(0,10)===date);
+    const dayTasks=allTasks.filter(task=>isTaskForDay(task,date));
     const completedToday=dayTasks.filter(task=>task.status==="completed"&&(task.dueDate===date||String(task.completedAt||"").slice(0,10)===date));
     const pendingToday=dayTasks.filter(task=>task.status!=="completed"&&task.dueDate===date);
     const priorityCounts={high:dayTasks.filter(x=>x.priority==="high").length,medium:dayTasks.filter(x=>x.priority==="medium"||!x.priority).length,low:dayTasks.filter(x=>x.priority==="low").length};
