@@ -214,7 +214,7 @@ function makeHeader(page) {
     const control=button("","icon-button topbar-icon",handler);
     control.dataset.action=icon;
     control.setAttribute("aria-label",label);
-    const routeForAction={"bell":"reminders","settings":"settings","archive":"archive","trash-2":"trash","headset":"support","user-round":"profile"};
+    const routeForAction={"bell":"reminders","settings":"settings","archive":"archive","trash-2":"trash","headset":"support","user-round":"profile","info":"help"};
     if(routeForAction[icon]===page){
       control.classList.add("is-active");
       control.setAttribute("aria-current","page");
@@ -225,13 +225,13 @@ function makeHeader(page) {
     control.append(glyph);actions.append(control);
   };
   const en=getLanguage()==="en";
+  addAction("info",en?"Help guide":"راهنمای استفاده",()=>navigateTo("help"));
   addAction("bell",en?"Notifications":"اعلان‌ها",()=>navigateTo("reminders"));
   addAction("settings",en?"Settings":"تنظیمات",()=>navigateTo("settings"));
   addAction("archive",en?"Archive":"بایگانی",()=>navigateTo("archive"));
   addAction("trash-2",en?"Trash":"سطل زباله",()=>navigateTo("trash"));
   addAction("headset",en?"Support":"پشتیبانی",()=>navigateTo("support"));
   addAction("user-round",en?"Profile":"پروفایل",()=>navigateTo("profile"));
-  addAction("info",en?"Help guide":"راهنمای استفاده",()=>navigateTo("help"));
   wrap.append(brand,actions);
   header.replaceChildren(wrap);
   if(window.lucide?.createIcons)window.lucide.createIcons();
