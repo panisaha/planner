@@ -874,18 +874,24 @@ function renderCollection(container,page){
     if(!filtered.length){records.append(empty(en?"Nothing matches yet.":"هنوز موردی برای نمایش نیست."));return;}
     filtered.forEach(item=>{
       const row=$("article","simple-record section-specific-record"),body=$("div","section-specific-record-body"),meta=[];
-      const hasLongContent=String(item.content||"").trim().length>0;
-      const titleNode=hasLongContent?button(item.title|| (en?"Untitled":"بدون عنوان"),"record-expand-title",()=>{const expanded=fullContent.hidden;fullContent.hidden=!expanded;previewContent.hidden=expanded;titleNode.setAttribute("aria-expanded",String(expanded));titleNode.classList.toggle("is-expanded",expanded);}):$("strong","",item.title|| (en?"Untitled":"بدون عنوان"));
-      body.append(titleNode);
+      const fullText=String(item.content||"").trim();
+      const expandablePages=["journal","mood","notes","study","bookshelf","watchlist"];
+      const hasLongContent=expandablePages.includes(page)&&fullText.length>200;
+      let titleNode;
       let previewContent=null,fullContent=null;
       if(hasLongContent){
-        const fullText=String(item.content).trim(),limit=115;
-        const excerpt=fullText.length>limit?fullText.slice(0,limit).trimEnd()+"…":fullText;
+        titleNode=button(item.title|| (en?"Untitled":"بدون عنوان"),"record-expand-title",()=>{const expanded=fullContent.hidden;fullContent.hidden=!expanded;previewContent.hidden=expanded;titleNode.setAttribute("aria-expanded",String(expanded));titleNode.classList.toggle("is-expanded",expanded);});
+        const limit=200;
+        const excerpt=fullText.slice(0,limit).trimEnd()+"…";
         previewContent=$("p","record-description record-description-preview",excerpt);
         fullContent=$("p","record-description record-description-full",fullText);fullContent.hidden=true;
-        body.append(previewContent,fullContent);
+        body.append(titleNode,previewContent,fullContent);
         titleNode.setAttribute("aria-expanded","false");
         titleNode.title=en?"Expand or collapse full text":"برای باز و بسته کردن متن کامل بزن";
+      }else{
+        titleNode=$("strong","",item.title|| (en?"Untitled":"بدون عنوان"));
+        body.append(titleNode);
+        if(fullText)body.append($("p","record-description",fullText));
       }
       if(page==="bookshelf"){if(item.author)meta.push(item.author);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.currentPage||item.totalPages)meta.push((item.currentPage||0)+" / "+(item.totalPages||"—")+" "+(en?"pages":"صفحه"));if(item.rating)meta.push("★ "+item.rating+"/5");}
       else if(page==="watchlist"){if(item.mediaType)meta.push(item.mediaType);if(item.genre)meta.push(item.genre);if(item.status)meta.push(statusLabels[item.status]||item.status);if(item.rating)meta.push("★ "+item.rating+"/5");if(item.platform)meta.push(item.platform);}
