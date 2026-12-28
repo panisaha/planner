@@ -369,7 +369,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     Object.entries(controls).forEach(([key, input]) => {
       if (input.type === "checkbox") updates[key] = input.checked;
       else if (Array.isArray(item[key])) updates[key] = input.value.split("\n").map(x => x.trim()).filter(Boolean);
-      else if (typeof item[key] === "number") updates[key] = input.value === "" ? 0 : Number(input.value);
+      else if (key === "estimatedMinutes") updates[key] = input.value === "" ? null : Math.max(5,Math.min(1440,Number(input.value))); else if (typeof item[key] === "number") updates[key] = input.value === "" ? 0 : Number(input.value);
       else updates[key] = input.value;
     });
     if (updateItem(collection, item.id, updates)) {
