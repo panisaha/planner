@@ -352,6 +352,11 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     controls[key] = input;
     form.append(field(labels[key] || key, input));
   });
+  if(collection==="tasks"&&!controls.time){
+    const time=customTimeInput(String(item.time||""),en?"Choose task time (optional)":"انتخاب ساعت انجام (اختیاری)");
+    controls.time=time;
+    form.append(field(en?"Time":"ساعت انجام",time));
+  }
   form.append(submitButton(en ? "Save changes" : "ذخیره تغییرات", "btn-primary"));
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -420,7 +425,7 @@ function taskRow(task) {
   check.addEventListener("change",()=>{updateItem("tasks",task.id,{status:check.checked?"completed":"pending"});renderPage(activePage);});
   const body = $("div","task-row-body");
   body.append($("strong","task-name",task.title||"بدون عنوان"));
-  const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.priority?" · "+priorityLabel(task.priority):""));
+  const meta = $("small","task-meta",(task.dueDate?"موعد: "+faDate(task.dueDate):"بدون موعد")+(task.time?" · ساعت: "+task.time:"")+(task.priority?" · "+priorityLabel(task.priority):""));
   body.append(meta);
   const actions=$("div","record-actions");
   actions.append(iconButton("pencil", "ویرایش",()=>openRecordEditor("tasks",task,"tasks")));
@@ -440,10 +445,11 @@ function renderTasks(container) {
   const form = $("form","inline-form");
   const title = $("input","form-control"); title.placeholder="مثلاً: مرور فصل اول"; title.required=true; title.maxLength=120;
   const date=customDateInput(todayISO(),en?"Choose due date":"انتخاب تاریخ موعد");
+  const time=customTimeInput("",en?"Choose task time (optional)":"انتخاب ساعت انجام (اختیاری)");
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
-  form.append(field("عنوان وظیفه",title),field("موعد",date),field("اولویت",priority),submitButton("افزودن","btn-primary"));
-  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
+  form.append(field("عنوان وظیفه",title),field("موعد",date),field(en?"Time":"ساعت انجام",time),field("اولویت",priority),submitButton("افزودن","btn-primary"));
+  form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:date.value,time:time.value||"",priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
   panel.append(form); container.append(panel);
   const pending=tasks.filter(t=>t.status!=="completed"), completed=tasks.filter(t=>t.status==="completed");
   const grid=$("div","content-grid");
