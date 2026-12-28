@@ -1051,7 +1051,7 @@ function renderHabitGarden(container){
       updateItem("habits",habit.id,{completedDates:next,progress:Math.round(weekKeys.filter(key=>next.includes(key)).length/7*100)});
       renderPage("habit-garden");
     });
-    checkin.disabled=doneToday;
+    checkin.disabled=false;
     const actions=$("div","garden-actions");
     actions.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("habits",habit,"habit-garden")),iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("habits",habit.id);renderPage("habit-garden");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("habits",habit.id);renderPage("habit-garden");}));
     article.append(terrarium,meta,checkin,actions);grid.append(article);
