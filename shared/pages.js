@@ -1183,13 +1183,13 @@ function renderFocus(container){
   const showNumber=value=>settings.numberFormat==="en"?String(value):String(value).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
   const durationInput=current=>{
     const input=$("input","form-control");
-    input.type="number";input.inputMode="numeric";input.min="1";input.max="180";input.step="1";
-    input.value=String(Math.min(180,Math.max(1,Number(current)||25)));
-    input.placeholder=en?"Enter minutes":"مدت به دقیقه";
+    input.type="number";input.inputMode="numeric";input.min="1";input.max="1440";input.step="1";
+    input.value=String(Math.min(1440,Math.max(1,Number(current)||25)));
+    input.placeholder=en?"Enter minutes (1–1440)":"مدت دلخواه به دقیقه (۱ تا ۱۴۴۰)";
     return input;
   };
   const focusSelect=durationInput(settings.focusDuration||25),shortSelect=durationInput(settings.shortBreakDuration||5),longSelect=durationInput(settings.longBreakDuration||15);
-  const readDuration=input=>Math.min(180,Math.max(1,Math.round(Number(input.value)||1)));
+  const readDuration=input=>Math.min(1440,Math.max(1,Math.round(Number(input.value)||1)));
   const settingsGrid=$("div","focus-settings-grid");
   settingsGrid.append(field(en?"Focus length":"مدت تمرکز",focusSelect),field(en?"Short break":"استراحت کوتاه",shortSelect),field(en?"Long break":"استراحت بلند",longSelect));
   const controls=$("div","timer-controls"),start=button(en?"Start":"شروع","btn-primary",()=>{if(remaining===0)beginPhase(phase);else toggleTimer()}),reset=button(en?"Reset":"شروع مجدد","btn-secondary",resetTimer);
@@ -1234,7 +1234,7 @@ function renderSettings(container){
     typography:"Typography & layout",fontSize:"Text size",font:"English font",fontAvailability:"Vazirmatn and Noto Naskh Arabic load as web fonts. B Nazanin and Khodkari require properly licensed font files supplied separately.",density:"Layout density",comfortable:"Comfortable",compact:"Compact",noto:"Noto Naskh Arabic",vazir:"Vazirmatn",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"Apply changes",
     language:"Interface language",calendar:"Calendar system",persian:"Persian (Jalali)",gregorian:"Gregorian",numbers:"Number format",faNumbers:"Persian digits",enNumbers:"Western digits",week:"First day of week",saturday:"Saturday",sunday:"Sunday",
     ai:"AI planner",aiHint:"Choose what the assistant may use and how it should behave. The live AI service is not connected yet.",aiEnabled:"Enable AI assistant features",aiContext:"Allow contextual use of planner information",aiDaily:"Daily planning suggestions",aiSplit:"Break large tasks into smaller steps",aiReview:"Daily review and scoring",allTabs:"Show contextual AI entry points in all sections",aiStyle:"Assistant response style",balanced:"Balanced",friendly:"Friendly",concise:"Concise",detailed:"Detailed",dailyScore:"My daily score (out of 20)",aiFeedback:"Rate the assistant interface",
-    notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",
+    notifications:"Notifications & reminders",notificationsOn:"Enable notification preferences",taskAlerts:"Task due reminders",eventAlerts:"Event reminders",habitAlerts:"Habit reminders",dailyAlerts:"Daily review reminder",reminderTime:"Daily review time",permission:"Browser notification permission",permissionGranted:"Permission granted",permissionDenied:"Permission not granted",permissionDefault:"Not requested",testNotification:"Send a test notification",
     privacy:"Privacy & data",privacyHint:"Planner information is currently stored locally in this browser.",export:"Export backup",clear:"Clear local planner data",profile:"Account & profile",profileHint:"Manage your display name and account identity.",
     eitaa:"Eitaa connection",eitaaUnavailable:"Eitaa connection is available inside the Eitaa mini app.",enableEitaa:"Enable Eitaa messages",account:"Connected account: ",saved:"Setting saved.",cancel:"Cancel",deleteTitle:"Delete all local data?",deleteCopy:"This cannot be undone. Export a backup first if needed.",deleteAll:"Delete everything",restore:"Import backup",backupInvalid:"This backup file is not valid.",backupDone:"Backup restored.",connected:"Permission saved. Server delivery is not configured yet.",permissionError:"Messaging permission was not granted."
   }:{
@@ -1242,7 +1242,7 @@ function renderSettings(container){
     typography:"فونت و چیدمان",fontSize:"اندازه نوشته",font:"فونت فارسی",fontAvailability:"وزیرمتن و نوتو نسخ عربی به‌صورت فونت وب بارگذاری می‌شوند. بی‌نازنین و خودکاری فقط با فایل فونت دارای مجوز قابل افزودن هستند.",density:"فشردگی چیدمان",comfortable:"راحت",compact:"فشرده",noto:"نوتو نسخ عربی",vazir:"وزیرمتن",georgia:"Georgia",inter:"Inter",dancing:"Dancing Script",apply:"اعمال تغییرات",
     language:"زبان رابط برنامه",calendar:"نوع تقویم",persian:"تقویم شمسی",gregorian:"تقویم میلادی",numbers:"قالب نمایش اعداد",faNumbers:"اعداد فارسی",enNumbers:"اعداد انگلیسی",week:"شروع هفته",saturday:"شنبه",sunday:"یکشنبه",
     ai:"دستیار هوشمند",aiHint:"مشخص کن دستیار به چه اطلاعاتی دسترسی داشته باشد و چگونه پاسخ بدهد. سرویس زنده هوش مصنوعی هنوز متصل نشده است.",aiEnabled:"فعال بودن قابلیت‌های دستیار هوشمند",aiContext:"اجازه استفاده زمینه‌ای از اطلاعات برنامه",aiDaily:"پیشنهاد برنامه روزانه",aiSplit:"تقسیم کارهای بزرگ به قدم‌های کوچک",aiReview:"ارزیابی و امتیازدهی روزانه",allTabs:"نمایش ورودی دستیار در همه بخش‌ها",aiStyle:"سبک پاسخ‌گویی دستیار",balanced:"متعادل",friendly:"صمیمی",concise:"خلاصه",detailed:"با جزئیات",dailyScore:"امتیاز روزانه من از ۲۰",aiFeedback:"ارزیابی رابط دستیار",
-    notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",
+    notifications:"اعلان‌ها و یادآورها",notificationsOn:"فعال بودن تنظیمات اعلان",taskAlerts:"یادآوری موعد وظایف",eventAlerts:"یادآوری رویدادها",habitAlerts:"یادآوری عادت‌ها",dailyAlerts:"یادآوری ارزیابی روزانه",reminderTime:"ساعت ارزیابی روزانه",permission:"مجوز اعلان مرورگر",permissionGranted:"مجوز داده شده",permissionDenied:"مجوز داده نشده",permissionDefault:"درخواست نشده",testNotification:"ارسال اعلان آزمایشی",
     privacy:"حریم خصوصی و داده‌ها",privacyHint:"اطلاعات برنامه در حال حاضر در حافظه محلی همین مرورگر ذخیره می‌شود.",export:"دریافت نسخه پشتیبان",clear:"پاک‌کردن اطلاعات محلی برنامه",profile:"حساب و پروفایل",profileHint:"نام نمایشی و شناسه حساب خود را مدیریت کن.",
     eitaa:"اتصال به ایتا",eitaaUnavailable:"اتصال ایتا فقط در محیط برنامک ایتا در دسترس است.",enableEitaa:"فعال‌سازی پیام‌های ایتا",account:"حساب متصل: ",saved:"تنظیم ذخیره شد.",cancel:"انصراف",deleteTitle:"همه اطلاعات محلی پاک شود؟",deleteCopy:"این کار برگشت‌پذیر نیست. در صورت نیاز ابتدا نسخه پشتیبان بگیر.",deleteAll:"پاک‌کردن همه",restore:"بازیابی نسخه پشتیبان",backupInvalid:"فایل پشتیبان معتبر نیست.",backupDone:"نسخه پشتیبان بازیابی شد.",connected:"مجوز ثبت شد؛ ارسال از سرور هنوز پیکربندی نشده است.",permissionError:"مجوز پیام‌رسانی داده نشد."
   };
@@ -1349,7 +1349,14 @@ function renderSettings(container){
   notifications.append(field(text.reminderTime,time),$("p","settings-hint",text.permission+": "+permissionStatus()));
   if(typeof Notification!=="undefined"&&Notification.permission==="default"){
     notifications.append(button(en?"Request browser permission":"درخواست مجوز اعلان مرورگر","btn-secondary",async()=>{
-      const result=await Notification.requestPermission();showToast(result==="granted"?text.permissionGranted:text.permissionDenied);renderPage("settings");
+      const result=await window.MyPlanner?.modules?.notifications?.requestPermission?.();
+      showToast(result==="granted"?text.permissionGranted:result==="denied"?text.permissionDenied:(en?"Notifications are not supported here.":"اعلان مرورگر در این محیط پشتیبانی نمی‌شود."));renderPage("settings");
+    }));
+  }
+  if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+    notifications.append(button(text.testNotification,"btn-secondary",async()=>{
+      const shown=await window.MyPlanner?.modules?.notifications?.test?.();
+      showToast(shown?(en?"Test notification sent.":"اعلان آزمایشی ارسال شد."):(en?"Could not show the notification.":"نمایش اعلان ممکن نشد."),shown?"success":"warning");
     }));
   }
   container.append(notifications);
