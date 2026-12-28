@@ -357,6 +357,11 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     controls.time=time;
     form.append(field(en?"Time":"ساعت انجام",time));
   }
+  if(collection==="tasks"&&!controls.estimatedMinutes){
+    const duration=$("input","form-control");duration.type="number";duration.min="5";duration.max="1440";duration.step="5";duration.value=item.estimatedMinutes==null?"":String(item.estimatedMinutes);
+    controls.estimatedMinutes=duration;
+    form.append(field(en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",duration));
+  }
   form.append(submitButton(en ? "Save changes" : "ذخیره تغییرات", "btn-primary"));
   form.addEventListener("submit", event => {
     event.preventDefault();
