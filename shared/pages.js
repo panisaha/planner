@@ -341,8 +341,9 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
     } else if (/date|deadline|dueDate/i.test(key)) {
       input = customDateInput(String(value), labels[key] || key);
-    } else if (/^time$/i.test(key)) {
+    } else if (/time/i.test(key)) {
       input = customTimeInput(String(value), labels[key] || (en ? "Choose time" : "انتخاب ساعت"));
+      input.type = "text";
     } else {
       input = $("input", "form-control");
       input.type = typeof value === "number" ? "number" : "text";
