@@ -77,17 +77,15 @@ const SearchManager = {
       if (!Array.isArray(items)) continue;
 
       for (const item of items) {
-        const searchableText = this.normalize(
-          this.getSearchableText(item)
-        );
-
-        if (!searchableText.includes(term)) continue;
+        const searchableText = this.normalize(this.getSearchableText(item));
+        const terms = term.split(/\\s+/).filter(Boolean);
+        if (!terms.every(part => searchableText.includes(part))) continue;
 
         results.push({
           id: item.id,
           collection,
-          title: item.title || item.name || "",
-          description: item.description || "",
+          title: item.title || item.name || item.subject || item.topic || item.category || (item.date ? String(item.date) : "") || (item.content || item.text || "").slice(0, 72) || "بدون عنوان",
+          description: item.description || item.content || item.text || item.note || item.subject || item.category || "",
           item
         });
 

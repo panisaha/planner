@@ -367,3 +367,8 @@
     border-radius: var(--radius-md);
   }
 }
+
+
+/* Typography preference scaling for shared components */
+.card-title{font-size:calc(16px * var(--font-scale,1))}
+.card-description,.btn,.form-control,.field-label,.settings-choice-button,.settings-option{font-size:calc(1em * var(--font-scale,1))}
