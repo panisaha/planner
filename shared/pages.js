@@ -166,6 +166,7 @@ const iconButton = (icon, label, action, cls="row-icon-button") => {
   node.setAttribute("aria-label", label);
   const glyph = $("i", "");
   glyph.setAttribute("data-lucide", icon);
+  node.dataset.icon = icon;
   glyph.setAttribute("aria-hidden", "true");
   node.append(glyph);
   return node;
