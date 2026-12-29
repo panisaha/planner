@@ -1226,11 +1226,8 @@ function renderCalendar(container){
   const calendarArrowButton=(label,direction,action)=>{
     const node=button("", "calendar-nav-button", action);
     node.setAttribute("aria-label",label);
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","17");svg.setAttribute("height","17");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
-    const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-    path.setAttribute("d",direction==="left"?"M15 18 L9 12 L15 6":"M9 18 L15 12 L9 6");path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","2.2");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
-    svg.append(path);node.append(svg);return node;
+    node.dataset.arrow=direction;
+    return node;
   };
   const prev=calendarArrowButton(en?"Previous month":"ماه قبل",en?"left":"right",()=>{anchor=shiftMonth(anchor,-1);paint();});
   const next=calendarArrowButton(en?"Next month":"ماه بعد",en?"right":"left",()=>{anchor=shiftMonth(anchor,1);paint();});
