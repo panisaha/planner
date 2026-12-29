@@ -701,3 +701,12 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .help-guide-steps li::before{content:counter(help-step);position:absolute;inset-inline-end:12px;top:12px;display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:800}
 @keyframes helpGuideReveal{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.help-guide-section{margin:9px 0;border-radius:13px}.help-guide-summary{min-height:54px;padding:13px 43px 13px 13px}.help-guide-copy{padding:12px}.help-guide-steps{gap:8px}.help-guide-steps li{padding:10px 40px 10px 11px}}
+
+.help-icon-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 4px}
+.help-icon-item{display:flex;align-items:center;gap:11px;min-width:0;padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--surface-secondary)}
+.help-icon-glyph{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--primary)}
+.help-icon-glyph svg{width:20px;height:20px}
+.help-icon-copy{display:grid;gap:3px;min-width:0}
+.help-icon-copy strong{font-size:13px;line-height:1.5;color:var(--text-primary)}
+.help-icon-copy small{font-size:11px;line-height:1.65;color:var(--text-secondary)}
+@media(max-width:520px){.help-icon-list{grid-template-columns:1fr}.help-icon-item{padding:10px}}
