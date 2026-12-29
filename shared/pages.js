@@ -407,7 +407,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     const updates = {};
     Object.entries(controls).forEach(([key, input]) => {
       if (input.type === "checkbox") updates[key] = input.checked;
-      else if (Array.isArray(item[key])) updates[key] = collection === "habits" && key === "completedDates" ? [...new Set(input.value.split(/\n|,/).map(x => x.trim()).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort() : input.value.split("\n").map(x => x.trim()).filter(Boolean);
+      else if (Array.isArray(item[key])) updates[key] = collection === "habits" && key === "completedDates" ? [...new Set(input.value.split(/\n|,/).map(x => x.trim()).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort() : input.value.split("\n").map(x => x.trim()).filter(Boolean);
       else if (collection === "habits" && key === "progress") updates[key] = Math.max(0, Math.min(100, Math.round(Number(input.value) || 0)));
       else if (key === "estimatedMinutes") updates[key] = input.value === "" ? null : Math.max(5,Math.min(1440,Number(input.value))); else if (typeof item[key] === "number") updates[key] = input.value === "" ? 0 : Number(input.value);
       else updates[key] = input.type==="text" && input.classList.contains("planner-custom-picker") ? dateInputISO(input) : input.value;
