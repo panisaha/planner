@@ -201,7 +201,9 @@
 .calendar-month-title{font-size:clamp(18px,4vw,24px);color:var(--text-primary)}
 .calendar-month-controls{justify-content:flex-end}
 .calendar-nav-button{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:11px;background:var(--surface-secondary);color:var(--pink)}
-.calendar-nav-button svg{width:17px;height:17px}
+.calendar-nav-button::before{content:"";display:block;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.calendar-nav-button[data-arrow="left"]::before{transform:rotate(-135deg)}
+.calendar-nav-button[data-arrow="right"]::before{transform:rotate(45deg)}
 .calendar-today{min-height:34px;padding:5px 11px;font-size:12px}
 .calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .calendar-weekdays{margin-top:20px;margin-bottom:8px;text-align:center;color:var(--text-muted);font-size:12px}
@@ -743,4 +745,4 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .calendar-event-row .row-icon-button{color:var(--pink);}
 .calendar-event-row .row-icon-button svg{color:var(--pink);stroke:currentColor;fill:none;}
 .calendar-nav-button{color:var(--pink);}
-.calendar-nav-button svg{display:block;stroke:currentColor;fill:none;}
+
