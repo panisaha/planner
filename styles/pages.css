@@ -733,3 +733,11 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .habit-date-add{width:100%;min-height:44px;border:1px dashed var(--pink);border-radius:13px;background:var(--primary-soft);color:var(--pink);font-weight:700}
 .planner-progress-trigger,.habit-date-row .planner-custom-picker{min-height:48px;text-align:center;display:flex;align-items:center;justify-content:center}
 @media(max-width:520px){.habit-date-editor{grid-column:auto}.planner-progress-picker{padding:16px}.planner-progress-wheel{height:238px}}
+
+/* Always-visible fallbacks for calendar event action icons. */
+.calendar-event-row .row-icon-button{font-size:0;}
+.calendar-event-row .row-icon-button svg{display:none;}
+.calendar-event-row .row-icon-button::before{font-size:19px;line-height:1;font-family:Arial,sans-serif;font-weight:600;}
+.calendar-event-row .row-icon-button[data-icon="pencil"]::before{content:"✎";}
+.calendar-event-row .row-icon-button[data-icon="archive"]::before{content:"▣";}
+.calendar-event-row .row-icon-button[data-icon="trash-2"]::before{content:"⌫";}
