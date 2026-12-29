@@ -306,9 +306,9 @@ function openCustomProgressPicker(input,label){
 }
 function customProgressInput(value,label){const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.value=String(Math.max(0,Math.min(100,Number(value)||0)));b.textContent=b.value+"%";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomProgressPicker(b,label));return b;}
 function habitDatesEditor(values,label,en){
- const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort().join("\\n");
+ const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().join("\n");
  const wrap=$("div","habit-date-editor"),list=$("div","habit-date-list");
- const sync=()=>{hidden.value=Array.from(list.querySelectorAll(".habit-date-value")).map(x=>x.value).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).sort().join("\\n");};
+ const sync=()=>{hidden.value=Array.from(list.querySelectorAll(".habit-date-value")).map(x=>x.value).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).sort().join("\n");};
  const add=value=>{const row=$("div","habit-date-row"),date=customDateInput(value||todayISO(),label);date.classList.add("habit-date-value");date.addEventListener("change",sync);row.append(date,button("×","habit-date-remove",()=>{row.remove();sync();}));list.append(row);sync();};
  (values||[]).forEach(add);wrap.append(list,button(en?"＋ Add a day":"＋ افزودن روز","habit-date-add",()=>add(todayISO())));return {hidden,wrap};
 }
@@ -1163,7 +1163,7 @@ function renderHabitGarden(container){
     }
     plantHealth=Math.max(12,Math.min(100,plantHealth));
     let rootStreak=0;
-    const sortedDates=[...new Set(completed)].filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)).sort();
+    const sortedDates=[...new Set(completed)].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
     let streakCursor=doneToday?todayKey:(()=>{const d=new Date(today);d.setDate(d.getDate()-1);return iso(d);})();
     while(sortedDates.includes(streakCursor)){rootStreak++;const d=new Date(streakCursor+"T12:00:00");d.setDate(d.getDate()-1);streakCursor=iso(d);}
     const gapDays=sortedDates.length?Math.max(0,Math.floor((new Date((doneToday?todayKey:sortedDates[sortedDates.length-1])+"T12:00:00")-new Date(sortedDates[sortedDates.length-1]+"T12:00:00"))/86400000)):0;
