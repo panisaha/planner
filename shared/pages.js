@@ -336,7 +336,23 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       return;
     }
     let input;
-    if (Array.isArray(value)) {
+    if (collection === "goals" && (key === "category" || key === "status")) {
+      input = $("select", "form-control");
+      const choices = key === "category"
+        ? [["personal", en ? "Personal" : "شخصی"], ["education", en ? "Education" : "تحصیل"], ["health", en ? "Wellbeing" : "سلامت"], ["creative", en ? "Creative" : "هنری"], ["other", en ? "Other" : "سایر"]]
+        : [["active", en ? "In progress" : "در حال انجام"], ["paused", en ? "Paused" : "متوقف"], ["completed", en ? "Completed" : "تکمیل‌شده"]];
+      choices.forEach(([optionValue, optionLabel]) => {
+        const option = $("option", "", optionLabel);
+        option.value = optionValue;
+        input.append(option);
+      });
+      if (!choices.some(([optionValue]) => optionValue === String(value))) {
+        const option = $("option", "", String(value));
+        option.value = String(value);
+        input.append(option);
+      }
+      input.value = String(value);
+    } else if (Array.isArray(value)) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = value.join("\n");
     } else if (["content", "description", "note", "details", "text", "body", "highlight", "gratitude", "influence", "nextStep"].includes(key)) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
