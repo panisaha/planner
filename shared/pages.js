@@ -292,6 +292,26 @@ function renderHomeClocks(container) {
 }
 
 
+
+function openCustomProgressPicker(input,label){
+ const root=document.getElementById("modal-container");if(!root)return;const previous=root.firstChild,restore=()=>{root.replaceChildren();if(previous)root.append(previous);};
+ const en=getLanguage()==="en";let selected=Math.max(0,Math.min(100,Number(input.value)||0));
+ const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-progress-picker"),heading=$("div","planner-modal-heading"),preview=$("div","planner-progress-preview",""),wheel=$("div","planner-progress-wheel"),actions=$("div","planner-modal-actions");
+ dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");heading.append($("strong","",label),button("×","planner-modal-close",restore));
+ for(let n=0;n<=100;n++){const b=button(String(n),"planner-progress-option",()=>{selected=n;paint();});b.dataset.value=String(n);wheel.append(b);}
+ function paint(){preview.textContent=selected+"%";wheel.querySelectorAll(".planner-progress-option").forEach(el=>el.classList.toggle("selected",Number(el.dataset.value)===selected));wheel.querySelector('[data-value="'+selected+'"]')?.scrollIntoView({block:"center"});}
+ wheel.addEventListener("scroll",()=>{const r=wheel.getBoundingClientRect(),center=r.top+r.height/2;let near=null,dist=Infinity;wheel.querySelectorAll(".planner-progress-option").forEach(el=>{const b=el.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-center);if(d<dist){dist=d;near=el;}});if(near){selected=Number(near.dataset.value);preview.textContent=selected+"%";wheel.querySelectorAll(".planner-progress-option").forEach(el=>el.classList.toggle("selected",el===near));}},{passive:true});
+ actions.append(button(en?"Cancel":"انصراف","btn-secondary",restore),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(selected);input.textContent=selected+"%";input.dispatchEvent(new Event("change",{bubbles:true}));restore();}));
+ dialog.append(heading,preview,wheel,actions);overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restore();});root.replaceChildren(overlay);paint();
+}
+function customProgressInput(value,label){const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.value=String(Math.max(0,Math.min(100,Number(value)||0)));b.textContent=b.value+"%";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomProgressPicker(b,label));return b;}
+function habitDatesEditor(values,label,en){
+ const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort().join("\\n");
+ const wrap=$("div","habit-date-editor"),list=$("div","habit-date-list");
+ const sync=()=>{hidden.value=Array.from(list.querySelectorAll(".habit-date-value")).map(x=>x.value).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).sort().join("\\n");};
+ const add=value=>{const row=$("div","habit-date-row"),date=customDateInput(value||todayISO(),label);date.classList.add("habit-date-value");date.addEventListener("change",sync);row.append(date,button("×","habit-date-remove",()=>{row.remove();sync();}));list.append(row);sync();};
+ (values||[]).forEach(add);wrap.append(list,button(en?"＋ Add a day":"＋ افزودن روز","habit-date-add",()=>add(todayISO())));return {hidden,wrap};
+}
 function openRecordEditor(collection, item, pageToRefresh = activePage) {
   const root = document.getElementById("modal-container");
   if (!root || !item) return;
@@ -372,9 +392,10 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
         const option = $("option", "", String(value)); option.value = String(value); input.append(option);
       }
       input.value = String(value);
-    } else if (Array.isArray(value)) {
-      input = $("textarea", "form-control"); input.rows = 5; input.value = value.join("\n");
-      if (collection === "habits" && key === "completedDates") input.placeholder = en ? "YYYY-MM-DD, one date per line" : "مثلاً ۲۰۲۶-۱۲-۲۹، هر تاریخ در یک خط";
+    } else if (collection === "habits" && key === "completedDates" && Array.isArray(value)) {
+      const dates=habitDatesEditor(value,labels[key],en);input=dates.hidden;controls[key]=input;form.append(field(labels[key],dates.wrap));return;
+    } else if (collection === "habits" && key === "progress") {
+      input=customProgressInput(value,labels[key]);
     } else if (["content", "description", "note", "details", "text", "body", "highlight", "gratitude", "influence", "nextStep"].includes(key)) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
     } else if (/date|deadline|dueDate/i.test(key)) {
