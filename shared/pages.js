@@ -1079,12 +1079,14 @@ function enhanceSelectControls(root){
     updateLabel();select.addEventListener("change",updateLabel);select.classList.add("planner-native-select-hidden");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",trigger);
   });
 }
-function gardenPlantSvg(progress){
+function gardenPlantSvg(progress,health=55){
   const flower=progress>=70?'<g transform="translate(70 37)"><ellipse rx="7" ry="15" cy="-13" fill="#F0A9C3"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(60)"/><ellipse rx="7" ry="15" cy="-13" fill="#F5C0D2" transform="rotate(120)"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(180)"/><ellipse rx="7" ry="15" cy="-13" fill="#F5C0D2" transform="rotate(240)"/><ellipse rx="7" ry="15" cy="-13" fill="#E58FB1" transform="rotate(300)"/><circle r="7" fill="#E9B85D"/><circle r="2" fill="#FFF1B8"/></g>':'';
   const leaves=progress>=25?'<path d="M70 76 Q38 74 40 51 Q63 47 71 70Z" fill="url(#leaf)"/><path d="M72 66 Q78 38 101 43 Q103 65 74 73Z" fill="url(#leaf2)"/><path d="M70 88 Q51 83 52 69 Q68 66 72 84Z" fill="#6FAF7C"/>':progress>=5?'<path d="M70 82 Q47 78 50 61 Q67 58 72 78Z" fill="url(#leaf)"/>':'';
   const stem=progress>=5?'<path d="M70 94 Q69 74 70 49" stroke="#477D58" stroke-width="4" fill="none" stroke-linecap="round"/>':'';
   const seed=progress<5?'<ellipse cx="70" cy="91" rx="8" ry="11" fill="#C99C67"/><path d="M66 87 Q70 82 75 87" stroke="#E8C99A" stroke-width="2" fill="none"/>':'';
-  return '<svg viewBox="0 0 140 150" role="img" aria-label="Growing habit plant" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".48" stop-color="#c5e8dc" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient><linearGradient id="leaf" x1="0" x2="1"><stop stop-color="#8DCB91"/><stop offset="1" stop-color="#397A52"/></linearGradient><linearGradient id="leaf2" x1="0" x2="1"><stop stop-color="#A5D7A2"/><stop offset="1" stop-color="#4D9462"/></linearGradient></defs><ellipse cx="70" cy="132" rx="39" ry="6" fill="#000" opacity=".08"/><rect x="18" y="9" width="104" height="126" rx="25" fill="url(#glass)" stroke="#A8CFC0" stroke-width="2.2"/><path d="M22 99 Q70 88 118 99 L118 113 Q118 131 100 131 L40 131 Q22 131 22 113Z" fill="#76533E"/><path d="M25 100 Q70 91 115 100" fill="none" stroke="#B38A68" stroke-width="3"/><path d="M57 110 Q70 105 82 110 M62 117 Q70 113 77 118" fill="none" stroke="#C49A74" stroke-width="2" opacity=".75"/>'+seed+stem+leaves+flower+'<path d="M31 22 Q24 70 32 112" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none"/><path d="M109 28 Q116 62 110 88" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none"/></svg>';
+  const scale=(0.78+Math.max(0,Math.min(100,health))/200).toFixed(3);
+  const wilt=((55-health)/55*9).toFixed(2);
+  return '<svg viewBox="0 0 140 150" role="img" aria-label="Growing habit plant" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".48" stop-color="#c5e8dc" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient><linearGradient id="leaf" x1="0" x2="1"><stop stop-color="#8DCB91"/><stop offset="1" stop-color="#397A52"/></linearGradient><linearGradient id="leaf2" x1="0" x2="1"><stop stop-color="#A5D7A2"/><stop offset="1" stop-color="#4D9462"/></linearGradient></defs><ellipse cx="70" cy="132" rx="39" ry="6" fill="#000" opacity=".08"/><rect x="18" y="9" width="104" height="126" rx="25" fill="url(#glass)" stroke="#A8CFC0" stroke-width="2.2"/><path d="M22 99 Q70 88 118 99 L118 113 Q118 131 100 131 L40 131 Q22 131 22 113Z" fill="#76533E"/><path d="M25 100 Q70 91 115 100" fill="none" stroke="#B38A68" stroke-width="3"/><path d="M57 110 Q70 105 82 110 M62 117 Q70 113 77 118" fill="none" stroke="#C49A74" stroke-width="2" opacity=".75"/>'<g transform="translate(70 110) rotate('+wilt+') scale('+scale+') translate(-70 -110)">'+seed+stem+leaves+flower+'</g><path d="M31 22 Q24 70 32 112" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none"/><path d="M109 28 Q116 62 110 88" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none"/></svg>';
 }
 function renderHabitGarden(container){
   const en=getLanguage()==="en",habits=getState().habits||[],settings=getState().settings||{};
@@ -1107,8 +1109,19 @@ function renderHabitGarden(container){
     const weekDone=weekKeys.filter(key=>completed.includes(key)).length;
     const progress=Math.max(0,Math.min(100,Number.isFinite(Number(habit.progress))&&habit.progress>0?Math.round(Number(habit.progress)):Math.round(weekDone/7*100)));
     const doneToday=completed.includes(todayKey);
+    const created=habit.createdAt?new Date(habit.createdAt):new Date(today);
+    created.setHours(12,0,0,0);
+    const healthStart=new Date(today);healthStart.setDate(today.getDate()-13);
+    const firstDay=created>healthStart?created:healthStart;
+    let plantHealth=55;
+    for(let d=new Date(firstDay);d<=today;d.setDate(d.getDate()+1)){
+      const key=iso(d);
+      if(completed.includes(key))plantHealth+=5;
+      else if(key<todayKey)plantHealth-=2;
+    }
+    plantHealth=Math.max(12,Math.min(100,plantHealth));
     const article=$("article","garden-card");
-    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(progress);
+    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(progress,plantHealth);
     const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
     ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
