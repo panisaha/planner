@@ -330,7 +330,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     target: en ? "Target" : "هدف", nextStep: en ? "Next step" : "قدم بعدی",
     highlight: en ? "Highlight" : "نکته مهم", gratitude: en ? "Gratitude" : "قدردانی",
     influence: en ? "Influence" : "عامل اثرگذار", dayMood: en ? "Mood" : "حال روز",
-    progress: en ? "Progress (%)" : "درصد پیشرفت", completedDates: en ? "Completed days (one date per line)" : "روزهای ثبت‌شده (هر تاریخ در یک خط)", minutes: en ? "Minutes" : "دقایق",
+    progress: en ? "Progress (%)" : "درصد پیشرفت", completedDates: en ? "Completed days" : "روزهای ثبت‌شده", minutes: en ? "Minutes" : "دقایق",
     energy: en ? "Energy" : "انرژی", moodLevel: en ? "Mood level" : "سطح حال",
     rating: en ? "Rating" : "امتیاز", platform: en ? "Platform" : "پلتفرم",
     totalPages: en ? "Total pages" : "تعداد صفحات", currentPage: en ? "Current page" : "صفحه فعلی",
@@ -1170,7 +1170,7 @@ function renderHabitGarden(container){
     const gapDays=sortedDates.length?Math.max(0,Math.floor((new Date((doneToday?todayKey:sortedDates[sortedDates.length-1])+"T12:00:00")-new Date(sortedDates[sortedDates.length-1]+"T12:00:00"))/86400000)):0;
     rootStreak=Math.max(0,rootStreak-Math.max(0,gapDays-1)*2);
     const article=$("article","garden-card");
-    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,growthCount),plantHealth,Math.min(14,rootStreak));
+    const visualGrowth=Math.max(growthCount,Math.round(progress/100*14));\n    const visualRoots=Math.max(rootStreak,Math.round(progress/100*14));\n    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,visualGrowth),plantHealth,Math.min(14,visualRoots));
     const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
     ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
