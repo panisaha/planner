@@ -1174,7 +1174,7 @@ function renderCalendar(container){
     const time=customTimeInput("",en?"Choose time":"انتخاب ساعت");
     const note=$("textarea","form-control");note.rows=2;note.placeholder=en?"Notes (optional)":"توضیحات (اختیاری)";note.maxLength=250;
     form.append(field(en?"Title":"عنوان",title),field(en?"Date":"تاریخ",date),field(en?"Time":"ساعت",time),field(en?"Notes":"توضیحات",note),submitButton(en?"Save event":"ثبت رویداد","btn-primary"));
-    form.addEventListener("submit",event=>{event.preventDefault();if(!title.value.trim()||!date.value)return;addItem("events",{title:title.value.trim(),date:dateInputISO(date),time:time.value,content:note.value.trim()});showToast(en?"Event saved":"رویداد ثبت شد");document.getElementById("modal-container")?.replaceChildren();renderPage("calendar");});
+    form.addEventListener("submit",event=>{event.preventDefault();if(!title.value.trim()||!dateInputISO(date))return;addItem("events",{title:title.value.trim(),date:dateInputISO(date),time:time.value,content:note.value.trim()});showToast(en?"Event saved":"رویداد ثبت شد");document.getElementById("modal-container")?.replaceChildren();renderPage("calendar");});
     panel.append(form);
     const root=document.getElementById("modal-container");
     if(root){const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal"),head=$("div","planner-modal-heading");head.append($("strong","",en?"New event":"رویداد جدید"),button("×","planner-modal-close",()=>root.replaceChildren()));dialog.append(head,panel);overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);}
