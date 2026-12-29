@@ -10,15 +10,24 @@ const App = {
   async init() {
     if (this.started) return;
     this.showLoading();
+    let startupPhase = "بارگذاری فایل‌های برنامه";
     try {
       await this.loadModules();
+      startupPhase = "راه‌اندازی سرویس آفلاین";
       this.modules.pwa.default.registerServiceWorker();
+      startupPhase = "راه‌اندازی زبان";
       await this.modules.language.initLanguage();
+      startupPhase = "راه‌اندازی پوسته";
       this.modules.theme.default.init();
+      startupPhase = "راه‌اندازی پیام‌ها";
       this.modules.messages.default.init();
+      startupPhase = "راه‌اندازی منوها";
       this.modules.navigation.initNavigation();
+      startupPhase = "راه‌اندازی صفحه‌ها";
       this.modules.pages.initPages();
+      startupPhase = "راه‌اندازی مسیریاب";
       this.modules.router.initRouter();
+      startupPhase = "راه‌اندازی اعلان‌ها";
       this.modules.notifications.init();
       window.Eitaa?.WebApp?.ready?.();
       this.started = true;
@@ -28,7 +37,7 @@ const App = {
       this.modules.onboarding.startEitaaOnboarding().catch(error => console.warn("Eitaa onboarding unavailable:", error));
     } catch (error) {
       console.error("My Planner startup error:", error);
-      this.showError();
+      this.showError(error, startupPhase);
     }
   },
 
@@ -53,7 +62,7 @@ const App = {
     if (screen) screen.hidden = false;
   },
 
-  showError() {
+  showError(error, phase = "راه‌اندازی برنامه") {
     const container = document.getElementById("page-container");
     if (!container) return;
     const section = document.createElement("section");
@@ -61,13 +70,17 @@ const App = {
     const title = document.createElement("h2");
     title.textContent = "راه‌اندازی برنامه ناموفق بود";
     const message = document.createElement("p");
-    message.textContent = "لطفاً اتصال اینترنت و بارگذاری فایل‌ها را بررسی و دوباره تلاش کنید.";
+    message.textContent = "مرحله ناموفق: " + phase;
+    const detail = document.createElement("p");
+    detail.className = "startup-error-detail";
+    detail.dir = "auto";
+    detail.textContent = (error?.name ? error.name + ": " : "") + (error?.message || "علت دقیق در دسترس نیست");
     const button = document.createElement("button");
     button.className = "btn btn-primary";
     button.type = "button";
     button.textContent = "تلاش دوباره";
     button.addEventListener("click", () => window.location.reload());
-    section.append(title, message, button);
+    section.append(title, message, detail, button);
     container.replaceChildren(section);
   }
 };
