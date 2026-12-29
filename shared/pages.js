@@ -296,7 +296,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
   const root = document.getElementById("modal-container");
   if (!root || !item) return;
   const en = getLanguage() === "en";
-  const excluded = new Set(["id", "createdAt", "updatedAt", "movedAt", "originalCollection"]);
+  const excluded = new Set(["id", "createdAt", "updatedAt", "movedAt", "originalCollection", ...(collection === "habits" ? ["completedDates", "progress"] : [])]);
   const labels = {
     title: en ? "Title" : "عنوان", name: en ? "Name" : "نام",
     content: en ? "Notes / content" : "یادداشت / محتوا",
@@ -336,20 +336,40 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       return;
     }
     let input;
-    if (collection === "goals" && (key === "category" || key === "status")) {
+    const enumChoices = {
+      status: collection === "goals"
+        ? [["active",en?"In progress":"در حال انجام"],["paused",en?"Paused":"متوقف"],["completed",en?"Completed":"تکمیل‌شده"]]
+        : collection === "tasks"
+          ? [["pending",en?"Pending":"در انتظار انجام"],["completed",en?"Completed":"تکمیل‌شده"]]
+          : collection === "habits"
+            ? [["active",en?"Active":"فعال"],["paused",en?"Paused":"متوقف"],["completed",en?"Completed":"تکمیل‌شده"]]
+            : collection === "books"
+              ? [["planned",en?"Want to read":"برای مطالعه"],["reading",en?"Currently reading":"در حال مطالعه"],["completed",en?"Finished":"خوانده‌شده"]]
+              : collection === "watchlist"
+                ? [["planned",en?"To watch":"برای تماشا"],["watching",en?"Watching":"در حال تماشا"],["completed",en?"Watched":"تماشا‌شده"]]
+                : collection === "reminders"
+                  ? [["active",en?"Active":"فعال"],["completed",en?"Completed":"انجام‌شده"]]
+                  : null,
+      category: collection === "goals"
+        ? [["personal",en?"Personal":"شخصی"],["education",en?"Education":"تحصیل"],["health",en?"Wellbeing":"سلامت"],["creative",en?"Creative":"هنری"],["other",en?"Other":"سایر"]]
+        : collection === "notes"
+          ? [["idea",en?"Idea":"ایده"],["work",en?"Work / study":"کار / درس"],["personal",en?"Personal":"شخصی"],["reference",en?"Reference":"اطلاعات مرجع"],["other",en?"Other":"سایر"]]
+          : null,
+      priority: [["high",en?"High":"زیاد"],["medium",en?"Medium":"متوسط"],["low",en?"Low":"کم"]],
+      difficulty: [["easy",en?"Easy":"آسان"],["medium",en?"Medium":"متوسط"],["hard",en?"Hard":"سخت"]],
+      repeat: [["none",en?"No repeat":"بدون تکرار"],["daily",en?"Daily":"روزانه"],["weekly",en?"Weekly":"هفتگی"],["monthly",en?"Monthly":"ماهانه"],["yearly",en?"Yearly":"سالانه"]],
+      mediaType: [["movie",en?"Movie":"فیلم"],["series",en?"Series":"سریال"],["documentary",en?"Documentary":"مستند"],["anime",en?"Animation / anime":"انیمیشن / انیمه"]],
+      dayMood: [["great",en?"Great":"عالی"],["good",en?"Good":"خوب"],["okay",en?"Okay":"معمولی"],["hard",en?"Difficult":"سخت"]],
+      pinned: [["no",en?"No":"خیر"],["yes",en?"Yes":"بله"]]
+    };
+    const choices = enumChoices[key];
+    if (choices) {
       input = $("select", "form-control");
-      const choices = key === "category"
-        ? [["personal", en ? "Personal" : "شخصی"], ["education", en ? "Education" : "تحصیل"], ["health", en ? "Wellbeing" : "سلامت"], ["creative", en ? "Creative" : "هنری"], ["other", en ? "Other" : "سایر"]]
-        : [["active", en ? "In progress" : "در حال انجام"], ["paused", en ? "Paused" : "متوقف"], ["completed", en ? "Completed" : "تکمیل‌شده"]];
       choices.forEach(([optionValue, optionLabel]) => {
-        const option = $("option", "", optionLabel);
-        option.value = optionValue;
-        input.append(option);
+        const option = $("option", "", optionLabel); option.value = optionValue; input.append(option);
       });
       if (!choices.some(([optionValue]) => optionValue === String(value))) {
-        const option = $("option", "", String(value));
-        option.value = String(value);
-        input.append(option);
+        const option = $("option", "", String(value)); option.value = String(value); input.append(option);
       }
       input.value = String(value);
     } else if (Array.isArray(value)) {
