@@ -1170,7 +1170,9 @@ function renderHabitGarden(container){
     const gapDays=sortedDates.length?Math.max(0,Math.floor((new Date((doneToday?todayKey:sortedDates[sortedDates.length-1])+"T12:00:00")-new Date(sortedDates[sortedDates.length-1]+"T12:00:00"))/86400000)):0;
     rootStreak=Math.max(0,rootStreak-Math.max(0,gapDays-1)*2);
     const article=$("article","garden-card");
-    const visualGrowth=Math.max(growthCount,Math.round(progress/100*14));\n    const visualRoots=Math.max(rootStreak,Math.round(progress/100*14));\n    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,visualGrowth),plantHealth,Math.min(14,visualRoots));
+    const visualGrowth=Math.max(growthCount,Math.round(progress/100*14));
+    const visualRoots=Math.max(rootStreak,Math.round(progress/100*14));
+    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,visualGrowth),plantHealth,Math.min(14,visualRoots));
     const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
     ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
