@@ -711,7 +711,9 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .help-icon-copy small{font-size:11px;line-height:1.65;color:var(--text-secondary)}
 @media(max-width:520px){.help-icon-list{grid-template-columns:1fr}.help-icon-item{padding:10px}}
 
-.garden-plant-svg{overflow:visible}
-.garden-plant-sway{animation:garden-breeze 4.8s ease-in-out infinite;transform-box:view-box}
-@keyframes garden-breeze{0%,100%{transform:rotate(-1.2deg) translateX(-.5px)}50%{transform:rotate(2deg) translateX(1.5px)}}
-@media(prefers-reduced-motion:reduce){.garden-plant-sway{animation:none}}
+.garden-plant-svg{overflow:visible;display:block;width:100%;height:auto;max-height:230px}
+.garden-plant-sway{animation:garden-breeze 5.6s ease-in-out infinite;transform-box:view-box;will-change:transform}
+.garden-roots{pointer-events:none}
+.garden-pot{pointer-events:none}
+@keyframes garden-breeze{0%,100%{transform:rotate(-1.5deg) translateX(-.6px)}28%{transform:rotate(1.7deg) translateX(1px)}58%{transform:rotate(-.7deg) translateX(-.3px)}82%{transform:rotate(1.2deg) translateX(.6px)}}
+@media(prefers-reduced-motion:reduce){.garden-plant-sway{animation:none;will-change:auto}}
