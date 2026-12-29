@@ -1079,16 +1079,24 @@ function enhanceSelectControls(root){
     updateLabel();select.addEventListener("change",updateLabel);select.classList.add("planner-native-select-hidden");select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.insertAdjacentElement("afterend",trigger);
   });
 }
-function gardenPlantSvg(growth,health=55){
-  const stage=Math.max(0,Number(growth)||0),h=Math.max(0,Math.min(100,health));
+function gardenPlantSvg(growth,health=55,rootStrength=0){
+  const stage=Math.max(0,Math.min(14,Number(growth)||0)),h=Math.max(0,Math.min(100,health)),roots=Math.max(0,Math.min(14,Number(rootStrength)||0));
   const leaf=h<30?"#C58B45":h<55?"#A5A45A":h<78?"#78AE68":"#4F9B61";
   const leafLight=h<30?"#D6A45E":h<55?"#C0B56A":h<78?"#A4C77C":"#91C982";
-  const dry=h<30,stemColor=dry?"#A77A42":"#527F4D";
-  const stem=stage<1?'<path d="M70 108 Q67 97 70 89" stroke="#8D9A55" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M70 112 C68 91 73 66 72 35" stroke="'+stemColor+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  const leaves=stage<1?'':stage<3?'<path d="M70 91 Q48 85 51 68 Q68 67 72 87Z" fill="'+leaf+'"/><path d="M72 77 Q77 59 94 61 Q96 77 74 83Z" fill="'+leafLight+'"/>':stage<7?'<path d="M70 92 C52 89 43 75 48 62 C63 61 72 75 70 92Z" fill="'+leaf+'"/><path d="M72 78 C72 59 88 49 101 54 C101 70 88 80 72 78Z" fill="'+leafLight+'"/><path d="M70 62 Q56 53 60 40 Q74 39 74 59Z" fill="'+leafLight+'"/>':'<path d="M70 92 C52 89 43 75 48 62 C63 61 72 75 70 92Z" fill="'+leaf+'"/><path d="M72 78 C72 59 88 49 101 54 C101 70 88 80 72 78Z" fill="'+leafLight+'"/><path d="M70 62 Q56 53 60 40 Q74 39 74 59Z" fill="'+leafLight+'"/><path d="M71 99 Q52 99 48 87 Q62 79 72 94Z" fill="'+leafLight+'"/><path d="M73 92 Q88 78 101 84 Q98 99 73 99Z" fill="'+leaf+'"/>';
+  const dry=h<30,stemColor=dry?"#A77A42":"#527F4D",rootColor=roots<3?"#B88A65":roots<7?"#9B704F":"#80583F";
+  const rootOpacity=roots===0?.35:Math.min(1,.48+roots*.04),rootWidth=1+Math.min(2.2,roots*.12);
+  const rootPaths=roots===0
+    ?'<path d="M70 111 Q69 116 70 120" stroke="'+rootColor+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+    :'<g fill="none" stroke="'+rootColor+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+rootOpacity+'"><path d="M70 111 C68 122 73 130 69 151" stroke-width="'+rootWidth+'"/><path d="M69 126 C59 130 57 138 54 145 M70 132 C80 135 83 143 86 150 M69 140 C63 145 63 151 62 156 M71 143 C77 148 77 153 78 157" stroke-width="'+Math.max(1,rootWidth-.25)+'"/>'+(roots>=4?'<path d="M59 131 Q52 132 49 139 M81 137 Q89 138 92 145 M63 146 Q56 150 54 156 M78 148 Q85 151 88 157" stroke-width="1.25"/>':'')+(roots>=8?'<path d="M54 145 Q47 146 44 152 M86 150 Q94 151 97 157 M62 151 Q57 156 57 161 M78 153 Q83 158 84 162" stroke-width="1.15"/>':'')+'</g>';
+  const stem=stage<3?'':'<path d="M70 112 C68 91 73 66 72 35" stroke="'+stemColor+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  const leaves=stage<5?'':stage<8
+    ?'<path d="M70 92 C52 89 43 75 48 62 C63 61 72 75 70 92Z" fill="'+leaf+'"/><path d="M72 78 C72 59 88 49 101 54 C101 70 88 80 72 78Z" fill="'+leafLight+'"/>'
+    :'<path d="M70 92 C52 89 43 75 48 62 C63 61 72 75 70 92Z" fill="'+leaf+'"/><path d="M72 78 C72 59 88 49 101 54 C101 70 88 80 72 78Z" fill="'+leafLight+'"/><path d="M70 62 Q56 53 60 40 Q74 39 74 59Z" fill="'+leafLight+'"/><path d="M71 99 Q52 99 48 87 Q62 79 72 94Z" fill="'+leafLight+'"/><path d="M73 92 Q88 78 101 84 Q98 99 73 99Z" fill="'+leaf+'"/>';
   const branches=stage>=7?'<path d="M70 82 Q55 68 48 62 M72 78 Q86 64 98 55 M70 96 Q56 91 49 86 M72 91 Q88 87 99 84" stroke="'+stemColor+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'';
-  const flower=stage>=14?'<g transform="translate(72 29)"><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#C98A48":"#F1B8CC")+'" transform="rotate(72)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'" transform="rotate(144)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#C98A48":"#F1B8CC")+'" transform="rotate(216)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'" transform="rotate(288)"/><circle r="4.5" fill="#E8B94F"/></g>':'';
-  return '<svg class="garden-plant-svg" viewBox="0 0 140 160" role="img" aria-label="Habit plant" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="145" rx="38" ry="5" fill="#000" opacity=".09"/><path d="M43 111 L97 111 L91 143 Q70 151 49 143Z" fill="#B87550"/><path d="M40 109 Q70 103 100 109 L97 117 Q70 123 43 117Z" fill="#D08C62"/><path d="M48 113 Q70 117 92 113" stroke="#E8B18A" stroke-width="2" fill="none" opacity=".7"/><g class="garden-plant-sway" style="transform-origin:70px 112px">'+stem+branches+leaves+flower+'</g></svg>';
+  const bud=stage>=8&&stage<10?'<g transform="translate(72 29)"><path d="M0 5 Q-11 -3 -5 -13 Q2 -17 0 5 Q8 -17 14 -9 Q16 0 0 5Z" fill="'+leafLight+'" stroke="'+stemColor+'" stroke-width="1"/></g>':'';
+  const flower=stage>=10?'<g transform="translate(72 29)"><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#C98A48":"#F1B8CC")+'" transform="rotate(72)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'" transform="rotate(144)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#C98A48":"#F1B8CC")+'" transform="rotate(216)"/><ellipse rx="5.5" ry="11" cy="-9" fill="'+(dry?"#D9A15E":"#E9A3BD")+'" transform="rotate(288)"/><circle r="4.5" fill="#E8B94F"/></g>':'';
+  const fruit=stage>=13?'<g><path d="M91 59 Q99 51 106 58" stroke="'+stemColor+'" stroke-width="2" fill="none"/><circle cx="108" cy="65" r="7" fill="'+(dry?"#B98A50":"#D96F55")+'"/><path d="M106 58 Q109 53 114 56 Q112 61 106 60Z" fill="'+leaf+'"/></g>':'';
+  return '<svg class="garden-plant-svg" viewBox="0 0 140 178" role="img" aria-label="Habit plant with visible roots" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="166" rx="43" ry="5" fill="#000" opacity=".08"/><g class="garden-roots">'+rootPaths+'</g><g class="garden-pot"><path d="M39 108 L101 108 L94 160 Q70 169 46 160Z" fill="#B87550" fill-opacity=".18" stroke="#B87550" stroke-width="2"/><path d="M40 108 Q70 102 100 108 L98 116 Q70 121 42 116Z" fill="#D08C62"/><path d="M45 119 Q70 124 95 119 L91 157 Q70 163 49 157Z" fill="#9A7658" fill-opacity=".12"/><path d="M48 113 Q70 117 92 113" stroke="#E8B18A" stroke-width="2" fill="none" opacity=".8"/></g><g class="garden-plant-sway" style="transform-origin:70px 112px">'+stem+branches+leaves+bud+flower+fruit+'</g></svg>';
 }
 function renderHabitGarden(container){
   const en=getLanguage()==="en",habits=getState().habits||[],settings=getState().settings||{};
@@ -1122,8 +1130,14 @@ function renderHabitGarden(container){
       else if(key<todayKey)plantHealth-=2;
     }
     plantHealth=Math.max(12,Math.min(100,plantHealth));
+    let rootStreak=0;
+    const sortedDates=[...new Set(completed)].filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)).sort();
+    let streakCursor=doneToday?todayKey:(()=>{const d=new Date(today);d.setDate(d.getDate()-1);return iso(d);})();
+    while(sortedDates.includes(streakCursor)){rootStreak++;const d=new Date(streakCursor+"T12:00:00");d.setDate(d.getDate()-1);streakCursor=iso(d);}
+    const gapDays=sortedDates.length?Math.max(0,Math.floor((new Date((doneToday?todayKey:sortedDates[sortedDates.length-1])+"T12:00:00")-new Date(sortedDates[sortedDates.length-1]+"T12:00:00"))/86400000)):0;
+    rootStreak=Math.max(0,rootStreak-Math.max(0,gapDays-1)*2);
     const article=$("article","garden-card");
-    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,growthCount),plantHealth);
+    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,growthCount),plantHealth,Math.min(14,rootStreak));
     const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
     ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
