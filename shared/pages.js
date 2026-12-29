@@ -1175,7 +1175,7 @@ function renderCalendar(container){
     matching.forEach(event=>{
       const row=$("div","calendar-event-row");
       row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title||""));
-      row.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("events",event,"calendar")),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      row.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("events",event,"calendar")),iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("events",event.id);renderPage("calendar");showToast(en?"Event archived":"رویداد بایگانی شد");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
       selectedPanel.append(row);
     });
   }
