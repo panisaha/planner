@@ -1229,7 +1229,7 @@ function renderCalendar(container){
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
     svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","17");svg.setAttribute("height","17");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
     const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-    path.setAttribute("d",direction==="left"?"m15 18-6-6 6-6":"m9 18 6-6-6-6");
+    path.setAttribute("d",direction==="left"?"M15 18 L9 12 L15 6":"M9 18 L15 12 L9 6");path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","2.2");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
     svg.append(path);node.append(svg);return node;
   };
   const prev=calendarArrowButton(en?"Previous month":"ماه قبل",en?"left":"right",()=>{anchor=shiftMonth(anchor,-1);paint();});
