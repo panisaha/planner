@@ -1138,8 +1138,8 @@ function renderCalendar(container){
   const calendarCard=card("",null,"calendar-card");
   const top=$("div","calendar-toolbar"),monthLabel=$("strong","calendar-month-title","");
   const controls=$("div","calendar-month-controls");
-  const prev=iconButton("chevron-right",en?"Previous month":"ماه قبل",()=>{anchor=shiftMonth(anchor,-1);paint();},"calendar-nav-button");
-  const next=iconButton("chevron-left",en?"Next month":"ماه بعد",()=>{anchor=shiftMonth(anchor,1);paint();},"calendar-nav-button");
+  const prev=iconButton(en?"chevron-left":"chevron-right",en?"Previous month":"ماه قبل",()=>{anchor=shiftMonth(anchor,-1);paint();},"calendar-nav-button");
+  const next=iconButton(en?"chevron-right":"chevron-left",en?"Next month":"ماه بعد",()=>{anchor=shiftMonth(anchor,1);paint();},"calendar-nav-button");
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
   controls.append(prev,next,today);top.append(monthLabel,controls);
   const baseDays=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["ی","د","س","چ","پ","ج","ش"];
