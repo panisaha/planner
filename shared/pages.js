@@ -983,10 +983,11 @@ function renderCollection(container,page){
 function formatCustomDateValue(value){
   if(!value)return "";
   const settings=getState().settings||{},isPersian=(settings.calendar||"persian")==="persian";
-  const localeBase=settings.numberFormat==="en"?"en-US":"fa-IR";
-  const locale=isPersian?localeBase+"-u-ca-persian":localeBase+"-u-ca-gregory";
+  const calendar=isPersian?"persian":"gregory";
+  const numbering=settings.numberFormat==="en"?"latn":"arabext";
   const date=new Date(String(value).slice(0,10)+"T12:00:00");
-  return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat(locale,{year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+  if(Number.isNaN(date.getTime()))return String(value);
+  return new Intl.DateTimeFormat("fa-IR",{calendar,numberingSystem:numbering,year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
 }
 function setCustomDateValue(input,value){
   input.dataset.isoDate=String(value||"").slice(0,10);
