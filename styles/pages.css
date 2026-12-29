@@ -712,9 +712,9 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 @media(max-width:520px){.help-icon-list{grid-template-columns:1fr}.help-icon-item{padding:10px}}
 
 .garden-plant-svg{overflow:visible;display:block;width:100%;height:auto;max-height:230px}
-.garden-plant-sway{animation:garden-breeze 7.2s ease-in-out infinite;transform-box:view-box;will-change:transform}
+.garden-plant-sway{animation:garden-breeze 10.8s cubic-bezier(.42,0,.58,1) infinite;transform-box:view-box;transform-origin:70px 112px;will-change:transform}
 .garden-roots,.garden-pot{pointer-events:none}
-@keyframes garden-breeze{0%,100%{transform:rotate(-.8deg) translateX(-.25px)}22%{transform:rotate(1.1deg) translateX(.45px)}48%{transform:rotate(2deg) translateX(1px)}73%{transform:rotate(-1.2deg) translateX(-.5px)}}
+@keyframes garden-breeze{0%,100%{transform:rotate(-.35deg) translate3d(-.15px,0,0)}13%{transform:rotate(.45deg) translate3d(.18px,-.12px,0)}29%{transform:rotate(1.15deg) translate3d(.48px,-.18px,0)}43%{transform:rotate(.72deg) translate3d(.28px,0,0)}61%{transform:rotate(-.72deg) translate3d(-.3px,-.08px,0)}78%{transform:rotate(-1.05deg) translate3d(-.46px,0,0)}91%{transform:rotate(-.48deg) translate3d(-.18px,-.1px,0)}}22%{transform:rotate(1.1deg) translateX(.45px)}48%{transform:rotate(2deg) translateX(1px)}73%{transform:rotate(-1.2deg) translateX(-.5px)}}
 @media(prefers-reduced-motion:reduce){.garden-plant-sway{animation:none;will-change:auto}}
 
 
