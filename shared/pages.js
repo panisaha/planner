@@ -1108,8 +1108,8 @@ function renderHabitGarden(container){
   if(!habits.length)grid.append(empty(en?"Your garden is waiting for its first seed. Add a habit to begin.":"باغچه‌ات منتظر اولین بذر است. یک عادت اضافه کن تا شروع شود."));
   habits.forEach(habit=>{
     const completed=Array.isArray(habit.completedDates)?habit.completedDates:[];
-    const weekDone=weekKeys.filter(key=>completed.includes(key)).length;
-    const progress=Math.max(0,Math.min(100,Number.isFinite(Number(habit.progress))&&habit.progress>0?Math.round(Number(habit.progress)):Math.round(weekDone/7*100)));
+    const growthCount=new Set(completed).size;
+    const progress=Math.min(100,Math.round(growthCount/14*100));
     const doneToday=completed.includes(todayKey);
     const created=habit.createdAt?new Date(habit.createdAt):new Date(today);
     created.setHours(12,0,0,0);
@@ -1123,13 +1123,13 @@ function renderHabitGarden(container){
     }
     plantHealth=Math.max(12,Math.min(100,plantHealth));
     const article=$("article","garden-card");
-    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(completed.length,plantHealth);
+    const terrarium=$("div","garden-terrarium");terrarium.innerHTML=gardenPlantSvg(Math.min(14,growthCount),plantHealth);
     const meta=$("div","garden-meta"),ring=$("div","garden-progress-ring");
     ring.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="garden-ring-track" cx="26" cy="26" r="21"/><circle class="garden-ring-value" cx="26" cy="26" r="21" style="stroke-dasharray:'+(2*Math.PI*21*progress/100)+' '+(2*Math.PI*21)+'"/></svg><span>'+progress+'%</span>';
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
     const checkin=button(doneToday?(en?"Done today":"امروز ثبت شد"):(en?"Mark today complete":"ثبت پیشرفت امروز"),"btn-primary garden-checkin",()=>{
       const next=doneToday?completed.filter(x=>x!==todayKey):[...completed,todayKey];
-      updateItem("habits",habit.id,{completedDates:next,progress:Math.round(weekKeys.filter(key=>next.includes(key)).length/7*100)});
+      updateItem("habits",habit.id,{completedDates:next,progress:Math.min(100,Math.round(new Set(next).size/14*100))});
       renderPage("habit-garden");
     });
     checkin.disabled=doneToday;
