@@ -296,7 +296,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
   const root = document.getElementById("modal-container");
   if (!root || !item) return;
   const en = getLanguage() === "en";
-  const excluded = new Set(["id", "createdAt", "updatedAt", "movedAt", "originalCollection", ...(collection === "habits" ? ["completedDates", "progress"] : [])]);
+  const excluded = new Set(["id", "createdAt", "updatedAt", "movedAt", "originalCollection"]);
   const labels = {
     title: en ? "Title" : "عنوان", name: en ? "Name" : "نام",
     content: en ? "Notes / content" : "یادداشت / محتوا",
@@ -310,7 +310,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     target: en ? "Target" : "هدف", nextStep: en ? "Next step" : "قدم بعدی",
     highlight: en ? "Highlight" : "نکته مهم", gratitude: en ? "Gratitude" : "قدردانی",
     influence: en ? "Influence" : "عامل اثرگذار", dayMood: en ? "Mood" : "حال روز",
-    progress: en ? "Progress" : "پیشرفت", minutes: en ? "Minutes" : "دقایق",
+    progress: en ? "Progress (%)" : "درصد پیشرفت", completedDates: en ? "Completed days (one date per line)" : "روزهای ثبت‌شده (هر تاریخ در یک خط)", minutes: en ? "Minutes" : "دقایق",
     energy: en ? "Energy" : "انرژی", moodLevel: en ? "Mood level" : "سطح حال",
     rating: en ? "Rating" : "امتیاز", platform: en ? "Platform" : "پلتفرم",
     totalPages: en ? "Total pages" : "تعداد صفحات", currentPage: en ? "Current page" : "صفحه فعلی",
@@ -373,7 +373,8 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       }
       input.value = String(value);
     } else if (Array.isArray(value)) {
-      input = $("textarea", "form-control"); input.rows = 3; input.value = value.join("\n");
+      input = $("textarea", "form-control"); input.rows = 5; input.value = value.join("\n");
+      if (collection === "habits" && key === "completedDates") input.placeholder = en ? "YYYY-MM-DD, one date per line" : "مثلاً ۲۰۲۶-۱۲-۲۹، هر تاریخ در یک خط";
     } else if (["content", "description", "note", "details", "text", "body", "highlight", "gratitude", "influence", "nextStep"].includes(key)) {
       input = $("textarea", "form-control"); input.rows = 3; input.value = String(value);
     } else if (/date|deadline|dueDate/i.test(key)) {
@@ -384,6 +385,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     } else {
       input = $("input", "form-control");
       input.type = typeof value === "number" ? "number" : "text";
+      if (collection === "habits" && key === "progress") { input.min = "0"; input.max = "100"; input.step = "1"; }
       input.value = String(value);
     }
     controls[key] = input;
@@ -405,10 +407,17 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     const updates = {};
     Object.entries(controls).forEach(([key, input]) => {
       if (input.type === "checkbox") updates[key] = input.checked;
-      else if (Array.isArray(item[key])) updates[key] = input.value.split("\n").map(x => x.trim()).filter(Boolean);
+      else if (Array.isArray(item[key])) updates[key] = collection === "habits" && key === "completedDates" ? [...new Set(input.value.split(/\n|,/).map(x => x.trim()).filter(x => /^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort() : input.value.split("\n").map(x => x.trim()).filter(Boolean);
+      else if (collection === "habits" && key === "progress") updates[key] = Math.max(0, Math.min(100, Math.round(Number(input.value) || 0)));
       else if (key === "estimatedMinutes") updates[key] = input.value === "" ? null : Math.max(5,Math.min(1440,Number(input.value))); else if (typeof item[key] === "number") updates[key] = input.value === "" ? 0 : Number(input.value);
       else updates[key] = input.type==="text" && input.classList.contains("planner-custom-picker") ? dateInputISO(input) : input.value;
     });
+    if (collection === "habits" && controls.completedDates && controls.progress) {
+      const enteredProgress = Math.max(0, Math.min(100, Math.round(Number(controls.progress.value) || 0)));
+      const originalProgress = Number(item.progress);
+      if (Number.isFinite(originalProgress) && enteredProgress !== originalProgress) updates.progress = enteredProgress;
+      else updates.progress = Math.min(100, Math.round((updates.completedDates.length / 14) * 100));
+    }
     if (updateItem(collection, item.id, updates)) {
       root.replaceChildren();
       showToast(en ? "Changes saved" : "تغییرات ذخیره شد");
@@ -1119,7 +1128,7 @@ function renderHabitGarden(container){
   habits.forEach(habit=>{
     const completed=Array.isArray(habit.completedDates)?habit.completedDates:[];
     const growthCount=new Set(completed).size;
-    const progress=Math.min(100,Math.round(growthCount/14*100));
+    const progress=Number.isFinite(Number(habit.progress))?Math.max(0,Math.min(100,Math.round(Number(habit.progress)))):Math.min(100,Math.round(growthCount/14*100));
     const doneToday=completed.includes(todayKey);
     const created=habit.createdAt?new Date(habit.createdAt):new Date(today);
     created.setHours(12,0,0,0);
