@@ -1223,8 +1223,17 @@ function renderCalendar(container){
   const calendarCard=card("",null,"calendar-card");
   const top=$("div","calendar-toolbar"),monthLabel=$("strong","calendar-month-title","");
   const controls=$("div","calendar-month-controls");
-  const prev=iconButton(en?"chevron-left":"chevron-right",en?"Previous month":"ماه قبل",()=>{anchor=shiftMonth(anchor,-1);paint();},"calendar-nav-button");
-  const next=iconButton(en?"chevron-right":"chevron-left",en?"Next month":"ماه بعد",()=>{anchor=shiftMonth(anchor,1);paint();},"calendar-nav-button");
+  const calendarArrowButton=(label,direction,action)=>{
+    const node=button("", "calendar-nav-button", action);
+    node.setAttribute("aria-label",label);
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","17");svg.setAttribute("height","17");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d",direction==="left"?"m15 18-6-6 6-6":"m9 18 6-6-6-6");
+    svg.append(path);node.append(svg);return node;
+  };
+  const prev=calendarArrowButton(en?"Previous month":"ماه قبل",en?"left":"right",()=>{anchor=shiftMonth(anchor,-1);paint();});
+  const next=calendarArrowButton(en?"Next month":"ماه بعد",en?"right":"left",()=>{anchor=shiftMonth(anchor,1);paint();});
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
   controls.append(prev,next,today);top.append(monthLabel,controls);
   const baseDays=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["ی","د","س","چ","پ","ج","ش"];
