@@ -1138,12 +1138,9 @@ function renderCalendar(container){
   const calendarCard=card("",null,"calendar-card");
   const top=$("div","calendar-toolbar"),monthLabel=$("strong","calendar-month-title","");
   const controls=$("div","calendar-month-controls");
-  const prev=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,-1);paint();});
-  const next=button("","calendar-nav-button",()=>{anchor=shiftMonth(anchor,1);paint();});
+  const prev=iconButton("chevron-right",en?"Previous month":"ماه قبل",()=>{anchor=shiftMonth(anchor,-1);paint();},"calendar-nav-button");
+  const next=iconButton("chevron-left",en?"Next month":"ماه بعد",()=>{anchor=shiftMonth(anchor,1);paint();},"calendar-nav-button");
   const today=button(en?"Today":"امروز","btn-secondary calendar-today",()=>{anchor=new Date();anchor.setHours(12,0,0,0);selectedISO=todayISO();paint();});
-  for(const [el,icon,label] of [[prev,"chevron-left",en?"Previous month":"ماه قبل"],[next,"chevron-right",en?"Next month":"ماه بعد"]]){
-    el.setAttribute("aria-label",label);const glyph=document.createElement("i");glyph.setAttribute("data-lucide",icon);glyph.setAttribute("aria-hidden","true");el.append(glyph);
-  }
   controls.append(prev,next,today);top.append(monthLabel,controls);
   const baseDays=en?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["ی","د","س","چ","پ","ج","ش"];
   const weekStart=settings.weekStartsOn===0?0:6;
