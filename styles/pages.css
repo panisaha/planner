@@ -746,3 +746,9 @@ html[dir="ltr"] .planner-modal-backdrop .planner-modal {
 .calendar-event-row .row-icon-button svg{color:var(--pink);stroke:currentColor;fill:none;}
 .calendar-nav-button{color:var(--pink);}
 
+
+/* Keep calendar event actions visible on narrow screens; draw their icons directly. */
+.calendar-event-row{min-width:0;}
+.calendar-event-row strong{min-width:0;overflow-wrap:anywhere;}
+.calendar-event-row .calendar-event-action{display:inline-grid!important;visibility:visible!important;opacity:1!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;place-items:center;border:1px solid var(--border);border-radius:9px;background:var(--surface-secondary);color:var(--pink);}
+.calendar-event-row .calendar-event-action svg{display:block!important;width:17px!important;height:17px!important;max-width:none;stroke:currentColor;fill:none;}
