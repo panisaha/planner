@@ -160,6 +160,15 @@ const button = (text, cls, action) => {
   return node;
 };
 const submitButton = (text, cls) => { const node = $("button", "btn " + (cls || "btn-primary"), text); node.type = "submit"; return node; };
+const calendarActionButton=(kind,label,action)=>{
+  const node=button("","row-icon-button calendar-event-action",action);
+  node.setAttribute("aria-label",label);
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","17");svg.setAttribute("height","17");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
+  const shapes={pencil:[["path","M12 20h9"],["path","M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"]],archive:[["rect","M3 4h18v4H3z"],["path","M5 8v12h14V8"],["path","M10 12h4"]],trash:[["path","M3 6h18"],["path","M8 6V4h8v2"],["path","M19 6l-1 14H6L5 6"],["path","M10 11v5"],["path","M14 11v5"]]};
+  for(const [tag,d] of shapes[kind]||[]){const shape=document.createElementNS("http://www.w3.org/2000/svg",tag);if(tag==="path")shape.setAttribute("d",d);else if(tag==="rect"){shape.setAttribute("x","3");shape.setAttribute("y","4");shape.setAttribute("width","18");shape.setAttribute("height","4");}svg.append(shape);}
+  node.append(svg);return node;
+};
 const iconButton = (icon, label, action, cls="row-icon-button") => {
   const node = button("", cls, action);
   node.type = "button";
@@ -1266,7 +1275,7 @@ function renderCalendar(container){
     matching.forEach(event=>{
       const row=$("div","calendar-event-row");
       row.append($("span","calendar-event-time",event.time||"—"),$("strong","",event.title||""));
-      row.append(iconButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("events",event,"calendar")),iconButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("events",event.id);renderPage("calendar");showToast(en?"Event archived":"رویداد بایگانی شد");}),iconButton("trash-2",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
+      row.append(calendarActionButton("pencil",en?"Edit":"ویرایش",()=>openRecordEditor("events",event,"calendar")),calendarActionButton("archive",en?"Archive":"بایگانی",()=>{archiveItem("events",event.id);renderPage("calendar");showToast(en?"Event archived":"رویداد بایگانی شد");}),calendarActionButton("trash",en?"Delete":"حذف",()=>{moveToTrash("events",event.id);renderPage("calendar");}));
       selectedPanel.append(row);
     });
   }
