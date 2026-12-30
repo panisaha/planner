@@ -455,6 +455,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       renderPage(pageToRefresh);
     } else showToast(en ? "Could not update this entry" : "ویرایش این مورد انجام نشد", "warning");
   });
+  enhanceSelectControls(form);
   dialog.append(heading, form);
   overlay.append(dialog);
   overlay.addEventListener("click", event => { if (event.target === overlay) root.replaceChildren(); });
