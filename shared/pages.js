@@ -447,7 +447,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       const enteredProgress = Math.max(0, Math.min(100, Math.round(Number(controls.progress.value) || 0)));
       const originalProgress = Number(item.progress);
       if (Number.isFinite(originalProgress) && enteredProgress !== originalProgress) updates.progress = enteredProgress;
-      else updates.progress = Math.min(100, Math.round((updates.completedDates.length / 14) * 100));
+      else updates.progress = Math.max(Number.isFinite(originalProgress)?Math.max(0,Math.min(100,Math.round(originalProgress))):0,Math.min(100,Math.round((updates.completedDates.length / 14) * 100)));
     }
     if (updateItem(collection, item.id, updates)) {
       root.replaceChildren();
@@ -1189,7 +1189,9 @@ function renderHabitGarden(container){
     meta.append(ring,$("strong","garden-habit-name",habit.title|| (en?"Untitled habit":"عادت بدون نام")));
     const checkin=button(doneToday?(en?"Done today":"امروز ثبت شد"):(en?"Mark today complete":"ثبت پیشرفت امروز"),"btn-primary garden-checkin",()=>{
       const next=doneToday?completed.filter(x=>x!==todayKey):[...completed,todayKey];
-      updateItem("habits",habit.id,{completedDates:next,progress:Math.min(100,Math.round(new Set(next).size/14*100))});
+      const recordedProgress=Math.min(100,Math.round(new Set(next).size/14*100));
+      const currentProgress=Math.max(0,Math.min(100,Math.round(Number(habit.progress)||0)));
+      updateItem("habits",habit.id,{completedDates:next,progress:Math.max(currentProgress,recordedProgress)});
       renderPage("habit-garden");
     });
     checkin.disabled=doneToday;
