@@ -480,8 +480,9 @@ function renderHome(container) {
   welcome.append(welcomeRow);
   container.append(welcome);
   renderHomeClocks(container);
+  const pendingToday=todayTasks.filter(t=>t.status!=="completed").length;
   const stats = $("div","stats-grid");
-  stats.append(statCard("وظایف باقی‌مانده",todayTasks.length,"برای پیگیری"),statCard("تکمیل‌شده",done,"در همه‌ی روزها"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
+  stats.append(statCard("وظایف باقی‌مانده",pendingToday,"امروز · برای پیگیری"),statCard("تکمیل‌شده",done,"امروز"),statCard("اهداف فعال",goals.filter(g=>g.status!=="completed").length,"قدم‌های بلندمدت"));
   container.append(stats);
   const grid = $("div","content-grid");
   const taskCard = card("کارهای پیش رو",list(todayTasks.slice(0,3),t=>taskRow(t)));
@@ -563,6 +564,24 @@ function renderTasks(container) {
 
 function field(label,control){
   const wrap=$("label","form-field");wrap.append($("span","field-label",label),control);return wrap;
+}
+function openChoice(label,value,options,onChange){
+  const row=$("div","settings-choice-row"),trigger=button(options.find(option=>option[0]===value)?.[1]||options[0]?.[1]||label,"settings-choice-button",()=>{
+    const root=document.getElementById("modal-container");if(!root)return;
+    const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal"),head=$("div","planner-modal-heading");
+    dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+    head.append($("strong","",label),button("×","planner-modal-close",()=>root.replaceChildren()));dialog.append(head);
+    options.forEach(([optionValue,optionLabel])=>{
+      const choice=button(optionLabel,"settings-option"+(optionValue===selectedValue?" selected":""),()=>{
+        selectedValue=optionValue;onChange(optionValue);trigger.textContent=optionLabel;root.replaceChildren();trigger.focus();
+      });
+      choice.setAttribute("aria-pressed",String(optionValue===selectedValue));dialog.append(choice);
+    });
+    overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+  });
+  let selectedValue=value;
+  trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");
+  row.append($("span","settings-choice-label",label),trigger);return row;
 }
 function openReminderEditor(item){
   const root=document.getElementById("modal-container");
@@ -1953,7 +1972,9 @@ function renderStatistics(container){
     transactions:state.transactions||[],books:state.books||[],watchlist:state.watchlist||[],
     notes:state.notes||[],reminders:state.reminders||[],focus:state.focusSessions||[]
   };
-  const completedTasks=arrays.tasks.filter(x=>x.status==="completed").length;
+  const todayKey=localDayKey(today);
+  const todayTasks=arrays.tasks.filter(x=>isTaskForDay(x,todayKey));
+  const completedTasks=todayTasks.filter(x=>x.status==="completed").length;
   const activeGoals=arrays.goals.filter(x=>x.status!=="completed").length;
   const completedGoals=arrays.goals.filter(x=>x.status==="completed").length;
   const habitCheckins=arrays.habits.reduce((n,h)=>n+(Array.isArray(h.completedDates)?h.completedDates.length:0),0);
@@ -1968,7 +1989,7 @@ function renderStatistics(container){
   container.append(pageHeading("statistics",en?"A complete picture of your activity across My Planner.":"نمای کلی از فعالیت‌ها و پیشرفتت در تمام بخش‌های My Planner."));
   const overview=$("div","stats-grid");
   [
-    [en?"Tasks completed":"وظایف انجام‌شده",completedTasks,en?"of "+arrays.tasks.length+" tasks":"از "+faNum(arrays.tasks.length)+" وظیفه"],
+    [en?"Tasks completed today":"وظایف انجام‌شده امروز",completedTasks,en?"of "+todayTasks.length+" tasks today":"از "+faNum(todayTasks.length)+" وظیفه امروز"],
     [en?"Active goals":"هدف‌های فعال",activeGoals,en?completedGoals+" completed":faNum(completedGoals)+" تکمیل‌شده"],
     [en?"Habit check-ins":"ثبت‌های باغ عادت‌ها",habitCheckins,en?arrays.habits.length+" habits":"برای "+faNum(arrays.habits.length)+" عادت"],
     [en?"Study time":"زمان مطالعه",faNum(studyMinutes)+(en?" min":" دقیقه"),en?"Recorded study minutes":"مجموع زمان ثبت‌شده"],
@@ -1981,9 +2002,9 @@ function renderStatistics(container){
   ].forEach(([label,value,detail])=>overview.append(statCard(label,value,detail)));
   container.append(card(en?"Your overall activity":"خلاصه فعالیت کلی",overview,"statistics-overall-card"));
   const taskPanel=card(en?"Task progress":"پیشرفت وظایف",null,"statistics-chart-card");
-  const taskPct=arrays.tasks.length?Math.round(completedTasks/arrays.tasks.length*100):0;
+  const taskPct=todayTasks.length?Math.round(completedTasks/todayTasks.length*100):0;
   const taskTrack=$("div","finance-progress-track"),taskFill=$("span","finance-progress-fill");taskFill.style.width=taskPct+"%";taskTrack.append(taskFill);
-  taskPanel.append($("strong","",taskPct+"%"),taskTrack,$("p","settings-hint",en?completedTasks+" completed · "+(arrays.tasks.length-completedTasks)+" remaining":faNum(completedTasks)+" انجام‌شده · "+faNum(arrays.tasks.length-completedTasks)+" باقی‌مانده"));
+  taskPanel.append($("strong","",taskPct+"%"),taskTrack,$("p","settings-hint",en?completedTasks+" completed · "+(arrays.tasks.length-completedTasks)+" remaining":faNum(completedTasks)+" انجام‌شده · "+faNum(todayTasks.length-completedTasks)+" باقی‌مانده امروز"));
   const goalPct=arrays.goals.length?Math.round(arrays.goals.reduce((n,g)=>n+Math.max(0,Math.min(100,Number(g.progress)||0)),0)/arrays.goals.length):0;
   const goalTrack=$("div","finance-progress-track"),goalFill=$("span","finance-progress-fill");goalFill.style.width=goalPct+"%";goalTrack.append(goalFill);
   taskPanel.append($("strong","",en?"Average goal progress":"میانگین پیشرفت هدف‌ها"),$("p","settings-hint",goalPct+"%"),goalTrack);
