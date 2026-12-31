@@ -31,6 +31,15 @@ const ThemeManager = {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme === "light" || theme.endsWith("-light") ? "light" : "dark";
 
+    const themeColor = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#4a071c";
+    let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement("meta");
+      themeColorMeta.name = "theme-color";
+      document.head.append(themeColorMeta);
+    }
+    themeColorMeta.content = themeColor;
+
     if (save) {
       updateSettings({ theme });
     }
