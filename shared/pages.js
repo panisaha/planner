@@ -1816,7 +1816,16 @@ async function checkDailyAIReview(){
   if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!(settings.aiPermissionTasks!==false||settings.aiPermissionStatistics!==false))return;
   if(now.toTimeString().slice(0,5)<time)return;
   let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
-  if(previous?.date===date||getIdentity()?.type!=="account"||!account)return;
+  if(getIdentity()?.type!=="account"||!account)return;
+  if(previous?.date===date){
+    if(previous.notificationSent!==true&&settings.notificationsEnabled!==false&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
+      try{
+        const shown=await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(previous.score!==null?"نمره‌ی هوش مصنوعی: "+previous.score+"/20 · ":"")+String(previous.text||"").slice(0,130),"my-planner-daily-review");
+        if(shown){previous.notificationSent=true;previous.notificationSentAt=new Date().toISOString();localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(previous));}
+      }catch(error){console.warn("Daily review notification retry failed:",error);}
+    }
+    return;
+  }
   try{
     const state=getState(),allTasks=state.tasks||[];
     const dayTasks=allTasks.filter(task=>isTaskForDay(task,date));
@@ -1833,10 +1842,13 @@ async function checkDailyAIReview(){
     const text=await requestPlannerAI([{role:"user",content:prompt}],false);
     const scoreMatch=text.match(/(?:نمره\s*(?:هوش\s*مصنوعی|AI)?\s*:?\s*)(\d{1,2})\s*(?:از\s*۲۰|\/\s*20|\/\s*۲۰)/i)||text.match(/(?:^|\n)\s*(\d{1,2})\s*\/\s*20/);
     const score=scoreMatch?Math.max(1,Math.min(20,Number(scoreMatch[1]||scoreMatch[0].match(/\d+/)?.[0]))):null;
-    const review={date,text,score,metrics,createdAt:new Date().toISOString()};
+    const review={date,text,score,metrics,createdAt:new Date().toISOString(),notificationSent:false};
     localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
     if(settings.notificationsEnabled!==false&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-      try{await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(score!==null?"نمره‌ی هوش مصنوعی: "+score+"/20 · ":"")+text.slice(0,130),"my-planner-daily-review");}catch(error){console.warn("Daily review notification failed:",error);}
+      try{
+        const shown=await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(score!==null?"نمره‌ی هوش مصنوعی: "+score+"/20 · ":"")+text.slice(0,130),"my-planner-daily-review");
+        if(shown){review.notificationSent=true;review.notificationSentAt=new Date().toISOString();localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));}
+      }catch(error){console.warn("Daily review notification failed:",error);}
     }
     window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
   }catch(error){console.warn("Daily AI review was not generated:",error);}
