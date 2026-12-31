@@ -1813,6 +1813,7 @@ function createSectionAISuggestion(page){
   panel.append(result);generate();return panel;
 }
 const DAILY_AI_REVIEW_KEY="my-planner-daily-ai-review-v1";
+let dailyReviewGenerating=false;
 function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function isTaskForDay(task,date=localDayKey()){
   if(task?.status==="completed")return String(task.completedAt||"").slice(0,10)===date;
@@ -1869,6 +1870,8 @@ async function checkDailyAIReview(){
   let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
   if(previous?.date!==date&&now<prepareAt)return;
   if(previous?.date!==date){
+    if(dailyReviewGenerating)return;
+    dailyReviewGenerating=true;
     try{
       const state=getState(),allTasks=state.tasks||[];
       const dayTasks=allTasks.filter(task=>isTaskForDay(task,date));
@@ -1889,6 +1892,7 @@ async function checkDailyAIReview(){
       localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(previous));
       window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
     }catch(error){console.warn("Daily AI review was not generated:",error);return;}
+    finally{dailyReviewGenerating=false;}
   }
   if(now<target||previous.notificationSent===true||settings.notificationsEnabled===false)return;
   try{
@@ -2460,7 +2464,7 @@ function initPages(){
   window.addEventListener("planner:searchopen",openSearch);
   window.addEventListener("planner:dailyreviewready",()=>renderPage(activePage));
   if(!window.__myPlannerDailyReviewTimer){
-    window.__myPlannerDailyReviewTimer=setInterval(checkDailyAIReview,60000);
+    window.__myPlannerDailyReviewTimer=setInterval(checkDailyAIReview,15000);
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkDailyAIReview();});
   }
   renderPage("home");
