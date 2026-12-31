@@ -333,7 +333,7 @@ function openCustomNumberPicker(input,label,options={}){
 }
 function customNumberInput(value,label,options={}){
  const min=Number.isFinite(Number(options.min))?Number(options.min):0,max=Number.isFinite(Number(options.max))?Number(options.max):1440,step=Number.isFinite(Number(options.step))?Number(options.step):1;
- const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.min=String(min);b.max=String(max);b.step=String(step);b.value=String(Math.min(max,Math.max(min,Number(value)||min)));b.textContent=b.value+(options.unit?" "+options.unit:"");b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomNumberPicker(b,label,{...options,min,max,step}));return b;
+ const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.min=String(min);b.max=String(max);b.step=String(step);b.value=options.allowEmpty&&value===""?"":String(Math.min(max,Math.max(min,Number(value)||min)));b.textContent=b.value?b.value+(options.unit?" "+options.unit:""):(options.placeholder||(en?"Choose a number":"انتخاب عدد"));b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomNumberPicker(b,label,{...options,min,max,step}));return b;
 }
 function habitDatesEditor(values,label,en){
  const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().join("\n");
@@ -448,7 +448,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     form.append(field(en?"Time":"ساعت انجام",time));
   }
   if(collection==="tasks"&&!controls.estimatedMinutes){
-    const duration=customNumberInput(item.estimatedMinutes==null?5:item.estimatedMinutes,en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه"});
+    const duration=customNumberInput(item.estimatedMinutes==null?"":item.estimatedMinutes,en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه",allowEmpty:true,placeholder:en?"Optional":"اختیاری"});
     controls.estimatedMinutes=duration;
     form.append(field(en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",duration));
   }
@@ -552,7 +552,7 @@ function renderTasks(container) {
   const time=customTimeInput("",en?"Choose task time (optional)":"انتخاب ساعت انجام (اختیاری)");
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
-  const duration=customNumberInput(25,en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه"});
+  const duration=customNumberInput("",en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه",allowEmpty:true,placeholder:en?"Optional":"اختیاری"});
   form.append(field("عنوان وظیفه",title),field("موعد",date),field(en?"Time":"ساعت انجام",time),field("اولویت",priority),field(en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",duration),submitButton("افزودن","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:dateInputISO(date),time:time.value||"",estimatedMinutes:duration.value?Math.max(5,Math.min(1440,Number(duration.value))):null,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
   panel.append(form); container.append(panel);
