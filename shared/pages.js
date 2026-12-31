@@ -1640,7 +1640,21 @@ function renderSettings(container){
   ai.append($("p","settings-hint",text.aiFeedback),feedback);container.append(ai);
   const notifications=card(text.notifications,null,"settings-panel");
   notifications.append(toggle(text.notificationsOn,"notificationsEnabled",true),toggle(text.taskAlerts,"taskNotifications",true),toggle(text.eventAlerts,"eventNotifications",true),toggle(text.habitAlerts,"habitNotifications",true),toggle(text.dailyAlerts,"dailyReviewEnabled",true));
-  const time=customTimeInput(settings.dailyReviewTime||"20:00",text.reminderTime);time.addEventListener("change",()=>updateSettings({dailyReviewTime:time.value}));
+  const time=customTimeInput(settings.dailyReviewTime||"20:00",text.reminderTime);
+   time.addEventListener("change",()=>{
+     const nextTime=String(time.value||"").trim();
+     const currentTime=String((getState().settings||{}).dailyReviewTime||"20:00");
+     if(!nextTime||nextTime===currentTime)return;
+     try{
+       const review=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");
+       if(review&&review.date===localDayKey()){
+         review.notificationSent=false;
+         delete review.notificationSentAt;
+         localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
+       }
+     }catch(error){console.warn("Could not reschedule daily review notification:",error);}
+     updateSettings({dailyReviewTime:nextTime});
+   });
   const permissionStatus=()=>typeof Notification==="undefined"?text.permissionDenied:Notification.permission==="granted"?text.permissionGranted:Notification.permission==="denied"?text.permissionDenied:text.permissionDefault;
   notifications.append(field(text.reminderTime,time),$("p","settings-hint",text.permission+": "+permissionStatus()));
   if(typeof Notification!=="undefined"&&Notification.permission==="default"){
