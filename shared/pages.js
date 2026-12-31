@@ -315,6 +315,26 @@ function openCustomProgressPicker(input,label){
  dialog.append(heading,preview,wheel,actions);overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restore();});root.replaceChildren(overlay);paint();
 }
 function customProgressInput(value,label){const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.value=String(Math.max(0,Math.min(100,Number(value)||0)));b.textContent=b.value+"%";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomProgressPicker(b,label));return b;}
+function openCustomNumberPicker(input,label,options={}){
+ const root=document.getElementById("modal-container");if(!root)return;
+ const previous=root.firstChild,restore=()=>{root.replaceChildren();if(previous)root.append(previous);};
+ const en=getLanguage()==="en",min=Number.isFinite(Number(options.min))?Number(options.min):0,max=Number.isFinite(Number(options.max))?Number(options.max):1440,step=Number.isFinite(Number(options.step))&&Number(options.step)>0?Number(options.step):1;
+ const unit=options.unit||"",decimals=step<1?Math.min(2,String(step).split(".")[1]?.length||0):0;
+ let selected=Math.min(max,Math.max(min,Number(input.value)||min));
+ const values=[];for(let n=min;n<=max+step/1000&&values.length<2001;n+=step)values.push(Number(n.toFixed(decimals)));
+ const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal planner-progress-picker"),heading=$("div","planner-modal-heading"),preview=$("div","planner-progress-preview",""),wheel=$("div","planner-progress-wheel"),actions=$("div","planner-modal-actions");
+ dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");heading.append($("strong","",label),button("×","planner-modal-close",restore));
+ const display=n=>String(n)+(unit?(" "+unit):"");
+ values.forEach(n=>{const b=button(display(n),"planner-progress-option",()=>{selected=n;paint();});b.dataset.value=String(n);wheel.append(b);});
+ function paint(){preview.textContent=display(selected);wheel.querySelectorAll(".planner-progress-option").forEach(el=>el.classList.toggle("selected",Number(el.dataset.value)===selected));wheel.querySelector('[data-value="'+selected+'"]')?.scrollIntoView({block:"center"});}
+ wheel.addEventListener("scroll",()=>{const r=wheel.getBoundingClientRect(),center=r.top+r.height/2;let near=null,dist=Infinity;wheel.querySelectorAll(".planner-progress-option").forEach(el=>{const b=el.getBoundingClientRect(),d=Math.abs(b.top+b.height/2-center);if(d<dist){dist=d;near=el;}});if(near){selected=Number(near.dataset.value);preview.textContent=display(selected);wheel.querySelectorAll(".planner-progress-option").forEach(el=>el.classList.toggle("selected",el===near));}},{passive:true});
+ actions.append(button(en?"Cancel":"انصراف","btn-secondary",restore),button(en?"Confirm":"تأیید","btn-primary",()=>{input.value=String(selected);input.textContent=display(selected);input.dispatchEvent(new Event("change",{bubbles:true}));restore();}));
+ dialog.append(heading,preview,wheel,actions);overlay.append(dialog);overlay.addEventListener("click",e=>{if(e.target===overlay)restore();});root.replaceChildren(overlay);paint();
+}
+function customNumberInput(value,label,options={}){
+ const min=Number.isFinite(Number(options.min))?Number(options.min):0,max=Number.isFinite(Number(options.max))?Number(options.max):1440,step=Number.isFinite(Number(options.step))?Number(options.step):1;
+ const b=$("button","form-control planner-custom-picker planner-progress-trigger");b.type="button";b.min=String(min);b.max=String(max);b.step=String(step);b.value=String(Math.min(max,Math.max(min,Number(value)||min)));b.textContent=b.value+(options.unit?" "+options.unit:"");b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomNumberPicker(b,label,{...options,min,max,step}));return b;
+}
 function habitDatesEditor(values,label,en){
  const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().join("\n");
  const wrap=$("div","habit-date-editor"),list=$("div","habit-date-list");
@@ -414,10 +434,10 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
       input = customTimeInput(String(value), labels[key] || (en ? "Choose time" : "انتخاب ساعت"));
       input.type = "text";
     } else {
-      input = $("input", "form-control");
-      input.type = typeof value === "number" ? "number" : "text";
-      if (collection === "habits" && key === "progress") { input.min = "0"; input.max = "100"; input.step = "1"; }
-      input.value = String(value);
+      if(typeof value==="number"){
+        const limits=key==="progress"?{min:0,max:100,step:1,unit:"%"}:["rating","moodLevel","energy"].includes(key)?{min:1,max:5,step:1}:["totalPages","currentPage"].includes(key)?{min:0,max:10000,step:1}:key==="minutes"||key==="estimatedMinutes"?{min:0,max:1440,step:1,unit:en?"min":"دقیقه"}:{min:0,max:1440,step:1};
+        input=customNumberInput(value,labels[key]||key,limits);
+      }else{input=$("input","form-control");input.type="text";input.value=String(value);}
     }
     controls[key] = input;
     form.append(field(labels[key] || key, input));
@@ -428,7 +448,7 @@ function openRecordEditor(collection, item, pageToRefresh = activePage) {
     form.append(field(en?"Time":"ساعت انجام",time));
   }
   if(collection==="tasks"&&!controls.estimatedMinutes){
-    const duration=$("input","form-control");duration.type="number";duration.min="5";duration.max="1440";duration.step="5";duration.value=item.estimatedMinutes==null?"":String(item.estimatedMinutes);
+    const duration=customNumberInput(item.estimatedMinutes==null?5:item.estimatedMinutes,en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه"});
     controls.estimatedMinutes=duration;
     form.append(field(en?"Estimated duration (minutes)":"مدت تقریبی (دقیقه)",duration));
   }
@@ -893,7 +913,8 @@ function renderCollection(container,page){
     if(type==="textarea"){input=$("textarea","form-control");input.rows=4;}
     else if(type==="select"){input=$("select","form-control");(options||[]).forEach(([value,text])=>{const option=$("option","",text);option.value=value;input.append(option);});}
     else if(type==="date")input=customDateInput(todayISO(),label);
-    else {input=$("input","form-control");input.type=type;if(type==="number"){input.min="0";input.step="1";if(key==="progress")input.max="100";if(key==="rating"||key==="moodLevel"||key==="energy")input.max="5";}}
+    else if(type==="number"){const limits=key==="progress"?{min:0,max:100,step:1,unit:"%"}:["rating","moodLevel","energy"].includes(key)?{min:1,max:5,step:1}:key==="minutes"||key==="estimatedMinutes"?{min:0,max:1440,step:1,unit:en?"min":"دقیقه"}:{min:0,max:10000,step:1};input=customNumberInput("",label,limits);}
+    else {input=$("input","form-control");input.type=type;}
     if(key==="content"&&page==="study")input.required=true;
     if(key==="content"&&page==="goals")input.maxLength=250;
     controls[key]=input;form.append(field(label,input));
@@ -1464,13 +1485,7 @@ function renderFocus(container){
   const panel=card(en?"Focus & break timer":"تایمر تمرکز و استراحت",null,"focus-panel");
   const display=$("strong","timer-display","25:00"),phaseLabel=$("p","focus-phase-label",en?"Focus session":"زمان تمرکز");
   const showNumber=value=>settings.numberFormat==="en"?String(value):String(value).replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
-  const durationInput=current=>{
-    const input=$("input","form-control");
-    input.type="number";input.inputMode="numeric";input.min="1";input.max="1440";input.step="1";
-    input.value=String(Math.min(1440,Math.max(1,Number(current)||25)));
-    input.placeholder=en?"Enter minutes (1–1440)":"مدت دلخواه به دقیقه (۱ تا ۱۴۴۰)";
-    return input;
-  };
+  const durationInput=current=>customNumberInput(current,en?"Duration (minutes)":"مدت (دقیقه)",{min:1,max:1440,step:1,unit:en?"min":"دقیقه"});
   const focusSelect=durationInput(settings.focusDuration||25),shortSelect=durationInput(settings.shortBreakDuration||5),longSelect=durationInput(settings.longBreakDuration||15);
   const readDuration=input=>Math.min(1440,Math.max(1,Math.round(Number(input.value)||1)));
   const settingsGrid=$("div","focus-settings-grid");
