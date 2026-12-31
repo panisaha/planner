@@ -2004,7 +2004,7 @@ function renderStatistics(container){
   const taskPanel=card(en?"Task progress":"پیشرفت وظایف",null,"statistics-chart-card");
   const taskPct=todayTasks.length?Math.round(completedTasks/todayTasks.length*100):0;
   const taskTrack=$("div","finance-progress-track"),taskFill=$("span","finance-progress-fill");taskFill.style.width=taskPct+"%";taskTrack.append(taskFill);
-  taskPanel.append($("strong","",taskPct+"%"),taskTrack,$("p","settings-hint",en?completedTasks+" completed · "+(arrays.tasks.length-completedTasks)+" remaining":faNum(completedTasks)+" انجام‌شده · "+faNum(todayTasks.length-completedTasks)+" باقی‌مانده امروز"));
+  taskPanel.append($("strong","",taskPct+"%"),taskTrack,$("p","settings-hint",en?completedTasks+" completed · "+(todayTasks.length-completedTasks)+" remaining today":faNum(completedTasks)+" انجام‌شده · "+faNum(todayTasks.length-completedTasks)+" باقی‌مانده امروز"));
   const goalPct=arrays.goals.length?Math.round(arrays.goals.reduce((n,g)=>n+Math.max(0,Math.min(100,Number(g.progress)||0)),0)/arrays.goals.length):0;
   const goalTrack=$("div","finance-progress-track"),goalFill=$("span","finance-progress-fill");goalFill.style.width=goalPct+"%";goalTrack.append(goalFill);
   taskPanel.append($("strong","",en?"Average goal progress":"میانگین پیشرفت هدف‌ها"),$("p","settings-hint",goalPct+"%"),goalTrack);
