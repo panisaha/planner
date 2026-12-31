@@ -913,7 +913,7 @@ function renderCollection(container,page){
     if(type==="textarea"){input=$("textarea","form-control");input.rows=4;}
     else if(type==="select"){input=$("select","form-control");(options||[]).forEach(([value,text])=>{const option=$("option","",text);option.value=value;input.append(option);});}
     else if(type==="date")input=customDateInput(todayISO(),label);
-    else if(type==="number"){const limits=key==="progress"?{min:0,max:100,step:1,unit:"%"}:["rating","moodLevel","energy"].includes(key)?{min:1,max:5,step:1}:key==="minutes"||key==="estimatedMinutes"?{min:0,max:1440,step:1,unit:en?"min":"دقیقه"}:{min:0,max:10000,step:1};input=customNumberInput("",label,limits);}
+    else if(type==="number"){const limits=key==="progress"?{min:0,max:100,step:1,unit:"%"}:["rating","moodLevel","energy"].includes(key)?{min:1,max:5,step:1}:key==="minutes"||key==="estimatedMinutes"?{min:0,max:1440,step:1,unit:en?"min":"دقیقه"}:{min:0,max:2000,step:1};input=customNumberInput("",label,limits);}
     else {input=$("input","form-control");input.type=type;}
     if(key==="content"&&page==="study")input.required=true;
     if(key==="content"&&page==="goals")input.maxLength=250;
