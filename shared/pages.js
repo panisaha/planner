@@ -1577,9 +1577,7 @@ function renderSettings(container){
   ai.append($("h3","settings-subheading",en?"Section access permissions":"مجوز دسترسی به اطلاعات هر بخش"));
   [[en?"Tasks and schedule":"وظایف و برنامه‌ریزی","aiPermissionTasks"],[en?"Study materials and AI quiz text":"متن درس و اطلاعات مطالعه","aiPermissionStudy"],[en?"Goals":"اهداف","aiPermissionGoals"],[en?"Habits":"عادت‌ها","aiPermissionHabits"],[en?"Statistics and progress":"آمار و پیشرفت","aiPermissionStatistics"],[en?"Home overview":"نمای کلی خانه","aiPermissionOverview"],[en?"Calendar events":"رویدادهای تقویم","aiPermissionCalendar"],[en?"Journal entries":"دفتر روزانه","aiPermissionJournal"],[en?"Mood and energy":"حال و انرژی","aiPermissionMood"],[en?"Notes":"یادداشت‌ها","aiPermissionNotes"],[en?"Finance record counts only":"تعداد رکوردهای مالی، بدون مبلغ","aiPermissionFinance"],[en?"Reminders":"یادآورها","aiPermissionReminders"],[en?"Books and watchlist":"کتابخانه و فهرست تماشا","aiPermissionBooks"]].forEach(([label,key])=>ai.append(toggle(label,key,false)));
   ai.append($("p","settings-hint",en?"Only a limited summary for the selected section is sent. The assistant cannot change tasks, goals, or schedules without your approval.":"فقط خلاصه‌ای محدود از بخش انتخاب‌شده ارسال می‌شود. دستیار بدون تأیید تو اجازه تغییر وظایف، اهداف یا برنامه را ندارد."));
-  const score=$("input","form-control");score.type="number";score.min="0";score.max="20";score.value=settings.dailySelfScore??10;
-  score.addEventListener("change",()=>{const value=Math.max(0,Math.min(20,Number(score.value)||0));score.value=value;updateSettings({dailySelfScore:value});});
-  ai.append(field(text.dailyScore,score),openChoice(text.aiStyle,settings.aiStyle||"balanced",[["balanced",text.balanced],["friendly",text.friendly],["concise",text.concise],["detailed",text.detailed]],value=>updateSettings({aiStyle:value})));
+  ai.append(openChoice(text.aiStyle,settings.aiStyle||"balanced",[["balanced",text.balanced],["friendly",text.friendly],["concise",text.concise],["detailed",text.detailed]],value=>updateSettings({aiStyle:value})));
   const feedback=$("div","settings-feedback-row");
   ["thumbs-up","thumbs-down"].forEach((name,index)=>{
     const control=button("","feedback-button",()=>{updateSettings({aiFeedback:index===0?"positive":"negative"});showToast(text.saved);});
@@ -1838,7 +1836,7 @@ async function checkDailyAIReview(){
     const review={date,text,score,metrics,createdAt:new Date().toISOString()};
     localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
     if(settings.notificationsEnabled!==false&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-      try{new Notification("ارزیابی روزانه My Planner",{body:(score!==null?"نمره‌ی AI: "+score+"/20 · ":"")+text.slice(0,130),tag:"my-planner-daily-review"});}catch{}
+      try{await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(score!==null?"نمره‌ی هوش مصنوعی: "+score+"/20 · ":"")+text.slice(0,130),"my-planner-daily-review");}catch(error){console.warn("Daily review notification failed:",error);}
     }
     window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
   }catch(error){console.warn("Daily AI review was not generated:",error);}
