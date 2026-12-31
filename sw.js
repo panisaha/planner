@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-planner-shell-v39";
+const CACHE_NAME = "my-planner-shell-v40";
 const ASSETS = [
   "./", "./index.html", "./manifest.json",
   "./styles/global.css", "./styles/themes.css", "./styles/components.css",
@@ -44,4 +44,18 @@ self.addEventListener("fetch", event => {
     });
     return cached || network;
   }));
+});
+
+self.addEventListener("notificationclick", event => {
+  const target = new URL(event.notification.data?.url || "./#/fa/home", self.registration.scope).toString();
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("navigate" in client) await client.navigate(target);
+      await client.focus();
+      return;
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });
