@@ -318,7 +318,7 @@ function customProgressInput(value,label){const b=$("button","form-control plann
 function habitDatesEditor(values,label,en){
  const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().join("\n");
  const wrap=$("div","habit-date-editor"),list=$("div","habit-date-list");
- const sync=()=>{hidden.value=Array.from(list.querySelectorAll(".habit-date-value")).map(x=>x.value).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).sort().join("\n");};
+ const sync=()=>{hidden.value=Array.from(list.querySelectorAll(".habit-date-value")).map(x=>dateInputISO(x)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).filter((x,i,a)=>a.indexOf(x)===i).sort().join("\n");};
  const add=value=>{const row=$("div","habit-date-row"),date=customDateInput(value||todayISO(),label);date.classList.add("habit-date-value");date.addEventListener("change",sync);row.append(date,button("×","habit-date-remove",()=>{row.remove();sync();}));list.append(row);sync();};
  (values||[]).forEach(add);wrap.append(list,button(en?"＋ Add a day":"＋ افزودن روز","habit-date-add",()=>add(todayISO())));return {hidden,wrap};
 }
