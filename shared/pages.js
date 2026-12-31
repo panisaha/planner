@@ -552,7 +552,7 @@ function renderTasks(container) {
   const time=customTimeInput("",en?"Choose task time (optional)":"انتخاب ساعت انجام (اختیاری)");
   const priority = $("select","form-control");
   [["medium","متوسط"],["high","زیاد"],["low","کم"]].forEach(([v,l])=>{const o=$("option","",l);o.value=v;priority.append(o);});
-  const duration=$("input","form-control");duration.type="number";duration.min="5";duration.max="1440";duration.step="5";duration.placeholder=en?"Optional, e.g. 40":"اختیاری؛ مثلاً ۴۰";
+  const duration=customNumberInput(25,en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",{min:5,max:1440,step:5,unit:en?"min":"دقیقه"});
   form.append(field("عنوان وظیفه",title),field("موعد",date),field(en?"Time":"ساعت انجام",time),field("اولویت",priority),field(en?"Estimated duration (minutes, optional)":"مدت تقریبی (دقیقه، اختیاری)",duration),submitButton("افزودن","btn-primary"));
   form.addEventListener("submit",e=>{e.preventDefault();if(!title.value.trim())return;addItem("tasks",{title:title.value.trim(),dueDate:dateInputISO(date),time:time.value||"",estimatedMinutes:duration.value?Math.max(5,Math.min(1440,Number(duration.value))):null,priority:priority.value,status:"pending"});showToast("وظیفه ذخیره شد");renderPage("tasks");});
   panel.append(form); container.append(panel);
@@ -1849,7 +1849,7 @@ function renderDailyReviewCard(){
   const analysis=$("p","ai-suggestion-result",item.text||"");
   analysis.style.whiteSpace="pre-wrap";panel.append(analysis);
   panel.append($("h3","",en?"Now rate your own day":"حالا تو هم به خودت نمره بده"));
-  const selfScore=$("input","form-control");selfScore.type="number";selfScore.min="1";selfScore.max="20";selfScore.step="1";selfScore.value=item.selfRating??"";
+  const selfScore=customNumberInput(item.selfRating??10,en?"My daily score out of 20":"امتیاز روزانه من از ۲۰",{min:1,max:20,step:1});
   selfScore.placeholder=en?"Your score from 1 to 20":"نمره‌ی خودت از ۱ تا ۲۰";
   const selfReason=$("textarea","form-control");selfReason.rows=3;selfReason.value=item.selfReason||"";
   selfReason.placeholder=en?"Why did you choose this score?":"چرا این نمره را به عملکرد امروزت می‌دهی؟";
