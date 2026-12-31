@@ -1864,7 +1864,6 @@ async function checkDailyAIReview(){
   const settings=getState().settings||{},now=new Date(),date=localDayKey(now),time=settings.dailyReviewTime||"20:00";
   if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!(settings.aiPermissionTasks!==false||settings.aiPermissionStatistics!==false))return;
   if(getIdentity()?.type!=="account"||!account)return;
-  if(settings.notificationsEnabled!==false&&(typeof Notification==="undefined"||Notification.permission!=="granted"))return;
   const [hour,minute]=time.split(":").map(Number),target=new Date(now);target.setHours(hour,minute,0,0);
   const prepareAt=new Date(target.getTime()-120000);
   let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
