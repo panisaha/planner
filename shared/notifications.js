@@ -106,4 +106,5 @@ async function test() {
   if (Notification.permission !== "granted") return false;
   return displayNotification("اعلان آزمایشی My Planner", "اعلان‌های برنامه آماده‌اند.", "my-planner-test");
 }
-export { init, requestPermission, test, check };
+async function notify(title, body, tag="my-planner-notification") { return displayNotification(title, body, tag); }
+export { init, requestPermission, test, check, notify };
