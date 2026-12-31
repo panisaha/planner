@@ -586,11 +586,8 @@ function openReminderEditor(item){
   date.required=true;
   const time=customTimeInput(String(item.time||"20:00"),en?"Choose reminder time":"انتخاب ساعت یادآور");
   time.required=true;
-  const repeat=$("select","form-control");
-  [["none",en?"Does not repeat":"بدون تکرار"],["daily",en?"Every day":"روزانه"],["weekly",en?"Every week":"هفتگی"],["monthly",en?"Every month":"ماهانه"],["yearly",en?"Every year":"سالانه"]].forEach(([value,label])=>{
-    const option=$("option","",label);option.value=value;repeat.append(option);
-  });
-  repeat.value=item.repeat||"none";
+  let repeatValue=item.repeat||"none";
+  const repeat=openChoice(en?"Repeat":"نوع تکرار",repeatValue,[["none",en?"Does not repeat":"بدون تکرار"],["daily",en?"Every day":"روزانه"],["weekly",en?"Every week":"هفتگی"],["monthly",en?"Every month":"ماهانه"],["yearly",en?"Every year":"سالانه"]],value=>{repeatValue=value;});
   form.append(
     field(en?"Title":"عنوان",title),
     field(en?"Details":"توضیحات",details),
@@ -607,7 +604,7 @@ function openReminderEditor(item){
       content:details.value.trim(),
       date:dateInputISO(date),
       time:time.value,
-      repeat:repeat.value
+      repeat:repeatValue
     });
     if(updated){
       root.replaceChildren();
