@@ -37,9 +37,9 @@ function occurrenceMatches(item, now) {
   }
   return date === today;
 }
-async function displayNotification(title, body, tag) {
+async function displayNotification(title, body, tag, data=null) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
-  const options = { body: String(body || "").slice(0,240), tag, renotify: false, icon: "./assets/icons/app-icon.svg", badge: "./assets/icons/app-icon.svg" };
+  const options = { body: String(body || "").slice(0,240), tag, data: data || {}, renotify: false, icon: "./assets/icons/app-icon.svg", badge: "./assets/icons/app-icon.svg" };
   try {
     if ("serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
@@ -106,5 +106,5 @@ async function test() {
   if (Notification.permission !== "granted") return false;
   return displayNotification("اعلان آزمایشی My Planner", "اعلان‌های برنامه آماده‌اند.", "my-planner-test");
 }
-async function notify(title, body, tag="my-planner-notification") { return displayNotification(title, body, tag); }
+async function notify(title, body, tag="my-planner-notification", data=null) { return displayNotification(title, body, tag, data); }
 export { init, requestPermission, test, check, notify };
