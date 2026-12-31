@@ -1832,64 +1832,70 @@ function renderDailyReviewCard(){
   }
   const analysis=$("p","ai-suggestion-result",item.text||"");
   analysis.style.whiteSpace="pre-wrap";panel.append(analysis);
-  const selfTitle=$("h3","",en?"Now rate your own day":"حالا تو هم به خودت نمره بده");
-  panel.append(selfTitle);
+  panel.append($("h3","",en?"Now rate your own day":"حالا تو هم به خودت نمره بده"));
   const selfScore=$("input","form-control");selfScore.type="number";selfScore.min="1";selfScore.max="20";selfScore.step="1";selfScore.value=item.selfRating??"";
   selfScore.placeholder=en?"Your score from 1 to 20":"نمره‌ی خودت از ۱ تا ۲۰";
-  const saveSelf=button(en?"Save my score":"ثبت نمره‌ی من","btn-primary",()=>{
-    const value=Number(selfScore.value);
+  const selfReason=$("textarea","form-control");selfReason.rows=3;selfReason.value=item.selfReason||"";
+  selfReason.placeholder=en?"Why did you choose this score?":"چرا این نمره را به عملکرد امروزت می‌دهی؟";
+  const saveSelf=button(en?"Save my review":"ثبت خودارزیابی","btn-primary",()=>{
+    const value=Number(selfScore.value),reason=selfReason.value.trim();
     if(!Number.isInteger(value)||value<1||value>20){showToast(en?"Choose a score from 1 to 20.":"نمره باید عددی بین ۱ تا ۲۰ باشد.","warning");return;}
-    try{const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify({...saved,selfRating:value,selfRatedAt:new Date().toISOString()}));}catch{}
-    showToast(en?"Your self-rating was saved.":"نمره‌ی خودت ثبت شد.");renderPage(activePage);
+    if(!reason){showToast(en?"Please explain your score.":"دلیل نمره‌ات را هم بنویس.","warning");selfReason.focus();return;}
+    try{
+      const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");
+      const updated={...saved,selfRating:value,selfReason:reason,selfRatedAt:new Date().toISOString(),dismissed:false};
+      localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(updated));
+      const state=getState(),records=Array.isArray(state.dailyReviews)?state.dailyReviews:[];
+      const existing=records.findIndex(x=>x.date===updated.date);
+      const record={date:updated.date,aiScore:updated.score,aiReason:updated.text,selfScore:value,selfReason:reason,createdAt:updated.createdAt,selfRatedAt:updated.selfRatedAt};
+      if(existing>=0)records[existing]=record;else records.push(record);
+      setCollection("dailyReviews",records);
+    }catch(error){console.warn("Could not save daily review:",error);}
+    showToast(en?"Your self-review was saved.":"نمره و دلیل خودارزیابی‌ات ثبت شد.");renderPage(activePage);
   });
-  panel.append(field(en?"Your score (1–20)":"نمره‌ی خودت (۱ تا ۲۰)",selfScore),saveSelf);
+  panel.append(field(en?"Your score (1–20)":"نمره‌ی خودت (۱ تا ۲۰)",selfScore),field(en?"Why this score?":"دلیل نمره",selfReason),saveSelf);
   if(Number.isFinite(Number(item.selfRating))&&Number.isFinite(Number(item.score))){
     panel.append($("p","settings-hint",(en?"Your score: ":"نمره‌ی تو: ")+item.selfRating+"/20 · "+(en?"AI score: ":"نمره‌ی AI: ")+item.score+"/20"));
   }
-  panel.append(button(en?"Dismiss":"بستن","btn-quiet",()=>{try{const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify({...saved,dismissed:true}));}catch{}renderPage(activePage);}));
   return panel;
 }
 async function checkDailyAIReview(){
   const settings=getState().settings||{},now=new Date(),date=localDayKey(now),time=settings.dailyReviewTime||"20:00";
   if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!(settings.aiPermissionTasks!==false||settings.aiPermissionStatistics!==false))return;
-  if(now.toTimeString().slice(0,5)<time)return;
-  let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
   if(getIdentity()?.type!=="account"||!account)return;
-  if(previous?.date===date){
-    if(previous.notificationSent!==true&&settings.notificationsEnabled!==false&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-      try{
-        const shown=await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(previous.score!==null?"نمره‌ی هوش مصنوعی: "+previous.score+"/20 · ":"")+String(previous.text||"").slice(0,130),"my-planner-daily-review");
-        if(shown){previous.notificationSent=true;previous.notificationSentAt=new Date().toISOString();localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(previous));}
-      }catch(error){console.warn("Daily review notification retry failed:",error);}
-    }
-    return;
+  if(settings.notificationsEnabled!==false&&(typeof Notification==="undefined"||Notification.permission!=="granted"))return;
+  const [hour,minute]=time.split(":").map(Number),target=new Date(now);target.setHours(hour,minute,0,0);
+  const prepareAt=new Date(target.getTime()-120000);
+  let previous=null;try{previous=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");}catch{}
+  if(previous?.date!==date&&now<prepareAt)return;
+  if(previous?.date!==date){
+    try{
+      const state=getState(),allTasks=state.tasks||[];
+      const dayTasks=allTasks.filter(task=>isTaskForDay(task,date));
+      const completedToday=dayTasks.filter(task=>task.status==="completed"&&(task.dueDate===date||String(task.completedAt||"").slice(0,10)===date));
+      const pendingToday=dayTasks.filter(task=>task.status!=="completed"&&task.dueDate===date);
+      const priorityCounts={high:dayTasks.filter(x=>x.priority==="high").length,medium:dayTasks.filter(x=>x.priority==="medium"||!x.priority).length,low:dayTasks.filter(x=>x.priority==="low").length};
+      const plannedMinutes=dayTasks.reduce((n,x)=>n+(Number(x.estimatedMinutes)||0),0);
+      const events=(state.events||[]).filter(x=>String(x.date||"")===date);
+      const eventMinutes=events.reduce((n,x)=>n+(Number(x.durationMinutes)||0),0);
+      const focusMinutes=(state.focusSessions||[]).filter(x=>String(x.createdAt||x.date||"").slice(0,10)===date).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+      const studyMinutes=(state.studySessions||[]).filter(x=>String(x.createdAt||x.date||"").slice(0,10)===date).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
+      const metrics={date,planningWindow:"08:00-22:00",tasksPlanned:dayTasks.map(x=>({title:x.title,priority:x.priority||"medium",estimatedMinutes:Number(x.estimatedMinutes)||null,status:x.status==="completed"?"completed":"not completed",dueDate:x.dueDate||null,scheduledTime:x.time||null,completedAt:x.completedAt||null})),plannedTaskCount:dayTasks.length,completedTaskCount:completedToday.length,pendingTaskCount:pendingToday.length,priorityCounts,estimatedTaskMinutes:plannedMinutes,eventCount:events.length,eventMinutes,focusMinutesToday:focusMinutes,studyMinutesToday:studyMinutes,goalsCount:(state.goals||[]).filter(x=>x.status!=="completed").length};
+      const prompt="تو ارزیاب روزانه‌ی دقیق و منصف My Planner هستی. فقط بر اساس داده‌های واقعی زیر ارزیابی کن و نمره‌ی صحیح از ۱ تا ۲۰ بده؛ هرگز برای خوشحال‌کردن کاربر نمره‌ی بالا نده و ۲۰ را عادی نکن. نمره را با این معیارها بسنج: میزان انجام برنامه، اهمیت و اولویت کارهای انجام‌شده، حجم و دشواری برنامه نسبت به بازه‌ی ۸ تا ۲۲ و تعهدات تقویم، و تلاش ثبت‌شده در تمرکز و مطالعه. اگر برنامه سبک بوده و کار ساده‌ای بی‌دلیل انجام نشده، نمره را متناسب پایین بده. اگر برنامه واقعاً سنگین بوده و بیشتر کارهای مهم انجام شده، نمره‌ی بالا بده. اگر برنامه غیرواقعی یا بیش از حد فشرده بوده، کاربر را بابت همه‌ی موارد باقی‌مانده سرزنش نکن و واقع‌بینانه تعدیل کن. کارهای بدون مدت تخمینی را دشوار فرض نکن؛ نبود داده را صریحاً اعلام کن. تعداد کل وظایف قدیمی یا کارهای روزهای دیگر را وارد محاسبه نکن. پاسخ را با خط اول دقیقاً «نمره هوش مصنوعی: X/20» شروع کن که X عدد صحیح ۱ تا ۲۰ باشد. سپس در چند خط دلیل نمره، نقاط قوت، کارهای باقی‌مانده و فقط یک پیشنهاد عملی برای فردا را بنویس. درباره ارزش شخصی کاربر قضاوت نکن و هیچ داده یا کاری را تغییر نده. داده‌های امروز: "+JSON.stringify(metrics);
+      const answer=await requestPlannerAI([{role:"user",content:prompt}],false);
+      const scoreMatch=answer.match(/(?:نمره\s*(?:هوش\s*مصنوعی|AI)?\s*:?\s*)(\d{1,2})\s*(?:از\s*۲۰|\/\s*20|\/\s*۲۰)/i)||answer.match(/(?:^|\n)\s*(\d{1,2})\s*\/\s*20/);
+      const score=scoreMatch?Math.max(1,Math.min(20,Number(scoreMatch[1]||scoreMatch[0].match(/\d+/)?.[0]))):null;
+      previous={date,text:answer,score,metrics,createdAt:new Date().toISOString(),notificationSent:false};
+      localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(previous));
+      window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
+    }catch(error){console.warn("Daily AI review was not generated:",error);return;}
   }
+  if(now<target||previous.notificationSent===true||settings.notificationsEnabled===false)return;
   try{
-    const state=getState(),allTasks=state.tasks||[];
-    const dayTasks=allTasks.filter(task=>isTaskForDay(task,date));
-    const completedToday=dayTasks.filter(task=>task.status==="completed"&&(task.dueDate===date||String(task.completedAt||"").slice(0,10)===date));
-    const pendingToday=dayTasks.filter(task=>task.status!=="completed"&&task.dueDate===date);
-    const priorityCounts={high:dayTasks.filter(x=>x.priority==="high").length,medium:dayTasks.filter(x=>x.priority==="medium"||!x.priority).length,low:dayTasks.filter(x=>x.priority==="low").length};
-    const plannedMinutes=dayTasks.reduce((n,x)=>n+(Number(x.estimatedMinutes)||0),0);
-    const events=(state.events||[]).filter(x=>String(x.date||"")===date);
-    const eventMinutes=events.reduce((n,x)=>n+(Number(x.durationMinutes)||0),0);
-    const focusMinutes=(state.focusSessions||[]).filter(x=>String(x.createdAt||x.date||"").slice(0,10)===date).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    const studyMinutes=(state.studySessions||[]).filter(x=>String(x.createdAt||x.date||"").slice(0,10)===date).reduce((n,x)=>n+(Number(x.minutes)||Number(x.duration)||0),0);
-    const metrics={date,planningWindow:"08:00-22:00",tasksPlanned:dayTasks.map(x=>({title:x.title,priority:x.priority||"medium",estimatedMinutes:Number(x.estimatedMinutes)||null,status:x.status==="completed"?"completed":"not completed",dueDate:x.dueDate||null,scheduledTime:x.time||null,completedAt:x.completedAt||null})),plannedTaskCount:dayTasks.length,completedTaskCount:completedToday.length,pendingTaskCount:pendingToday.length,priorityCounts,estimatedTaskMinutes:plannedMinutes,eventCount:events.length,eventMinutes,focusMinutesToday:focusMinutes,studyMinutesToday:studyMinutes,goalsCount:(state.goals||[]).filter(x=>x.status!=="completed").length};
-    const prompt="تو ارزیاب روزانه‌ی دقیق و منصف My Planner هستی. فقط بر اساس داده‌های واقعی زیر ارزیابی کن و نمره‌ی صحیح از ۱ تا ۲۰ بده؛ هرگز برای خوشحال‌کردن کاربر نمره‌ی بالا نده و ۲۰ را عادی نکن. نمره را با این معیارها بسنج: میزان انجام برنامه، اهمیت و اولویت کارهای انجام‌شده، حجم و دشواری برنامه نسبت به بازه‌ی ۸ تا ۲۲ و تعهدات تقویم، و تلاش ثبت‌شده در تمرکز و مطالعه. اگر برنامه سبک بوده و کار ساده‌ای بی‌دلیل انجام نشده، نمره را متناسب پایین بده. اگر برنامه واقعاً سنگین بوده و بیشتر کارهای مهم انجام شده، نمره‌ی بالا بده. اگر برنامه غیرواقعی یا بیش از حد فشرده بوده، کاربر را بابت همه‌ی موارد باقی‌مانده سرزنش نکن و واقع‌بینانه تعدیل کن. کارهای بدون مدت تخمینی را دشوار فرض نکن؛ نبود داده را صریحاً اعلام کن. تعداد کل وظایف قدیمی یا کارهای روزهای دیگر را وارد محاسبه نکن. پاسخ را با خط اول دقیقاً «نمره هوش مصنوعی: X/20» شروع کن که X عدد صحیح ۱ تا ۲۰ باشد. سپس در چند خط دلیل نمره، نقاط قوت، کارهای باقی‌مانده و فقط یک پیشنهاد عملی برای فردا را بنویس. درباره ارزش شخصی کاربر قضاوت نکن و هیچ داده یا کاری را تغییر نده. داده‌های امروز: "+JSON.stringify(metrics);
-    const text=await requestPlannerAI([{role:"user",content:prompt}],false);
-    const scoreMatch=text.match(/(?:نمره\s*(?:هوش\s*مصنوعی|AI)?\s*:?\s*)(\d{1,2})\s*(?:از\s*۲۰|\/\s*20|\/\s*۲۰)/i)||text.match(/(?:^|\n)\s*(\d{1,2})\s*\/\s*20/);
-    const score=scoreMatch?Math.max(1,Math.min(20,Number(scoreMatch[1]||scoreMatch[0].match(/\d+/)?.[0]))):null;
-    const review={date,text,score,metrics,createdAt:new Date().toISOString(),notificationSent:false};
-    localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));
-    if(settings.notificationsEnabled!==false&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
-      try{
-        const shown=await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",(score!==null?"نمره‌ی هوش مصنوعی: "+score+"/20 · ":"")+text.slice(0,130),"my-planner-daily-review");
-        if(shown){review.notificationSent=true;review.notificationSentAt=new Date().toISOString();localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(review));}
-      }catch(error){console.warn("Daily review notification failed:",error);}
-    }
-    window.dispatchEvent(new CustomEvent("planner:dailyreviewready"));
-  }catch(error){console.warn("Daily AI review was not generated:",error);}
+    const body=(previous.score!==null?"نمره‌ی هوش مصنوعی: "+previous.score+"/20\n":"")+String(previous.text||"").slice(0,155)+"\nحالا نوبت توست؛ نمره و دلیل خودت را ثبت کن.";
+    const shown=await window.MyPlanner?.modules?.notifications?.notify?.("ارزیابی روزانه My Planner",body,"my-planner-daily-review",{url:"./#/fa/home"});
+    if(shown){previous.notificationSent=true;previous.notificationSentAt=new Date().toISOString();localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(previous));}
+  }catch(error){console.warn("Daily review notification failed:",error);}
 }
 const AI_CHAT_STORAGE_KEY="my-planner-ai-conversations-v1";
 const AI_ASSISTANTS=[
