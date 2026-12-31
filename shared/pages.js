@@ -1850,7 +1850,11 @@ function isTaskForDay(task,date=localDayKey()){
 }
 function isTaskForToday(task){return isTaskForDay(task,localDayKey());}
 function getStoredDailyReview(){
-  try{const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");return item&&item.date===localDayKey()&&!item.dismissed?item:null;}catch{return null;}
+  try{
+    const item=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");
+    if(item&&item.date!==localDayKey()){localStorage.removeItem(DAILY_AI_REVIEW_KEY);return null;}
+    return item&&!item.dismissed?item:null;
+  }catch{return null;}
 }
 function renderDailyReviewCard(){
   const item=getStoredDailyReview();if(!item)return null;
@@ -1870,18 +1874,18 @@ function renderDailyReviewCard(){
   const saveSelf=button(en?"Save my review":"ثبت خودارزیابی","btn-primary",()=>{
     const value=Number(selfScore.value),reason=selfReason.value.trim();
     if(!Number.isInteger(value)||value<1||value>20){showToast(en?"Choose a score from 1 to 20.":"نمره باید عددی بین ۱ تا ۲۰ باشد.","warning");return;}
-    if(!reason){showToast(en?"Please explain your score.":"دلیل نمره‌ات را هم بنویس.","warning");selfReason.focus();return;}
     try{
       const saved=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"{}");
-      const updated={...saved,selfRating:value,selfReason:reason,selfRatedAt:new Date().toISOString(),dismissed:false};
+      const ratedAt=new Date().toISOString();
+      const updated={...saved,selfRating:value,selfReason:reason,selfRatedAt:ratedAt,dismissed:true};
       localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(updated));
       const state=getState(),records=Array.isArray(state.dailyReviews)?state.dailyReviews:[];
       const existing=records.findIndex(x=>x.date===updated.date);
-      const record={date:updated.date,aiScore:updated.score,aiReason:updated.text,selfScore:value,selfReason:reason,createdAt:updated.createdAt,selfRatedAt:updated.selfRatedAt};
+      const record={date:updated.date,aiScore:updated.score,aiReason:updated.text,selfScore:value,selfReason:reason,createdAt:updated.createdAt,selfRatedAt:ratedAt};
       if(existing>=0)records[existing]=record;else records.push(record);
       setCollection("dailyReviews",records);
     }catch(error){console.warn("Could not save daily review:",error);}
-    showToast(en?"Your self-review was saved.":"نمره و دلیل خودارزیابی‌ات ثبت شد.");renderPage(activePage);
+    showToast(en?"Your self-review was saved.":"نمره‌ی خودارزیابی‌ات ثبت شد.");renderPage(activePage);
   });
   panel.append(field(en?"Your score (1–20)":"نمره‌ی خودت (۱ تا ۲۰)",selfScore),field(en?"Why this score?":"دلیل نمره",selfReason),saveSelf);
   if(Number.isFinite(Number(item.selfRating))&&Number.isFinite(Number(item.score))){
@@ -1890,7 +1894,9 @@ function renderDailyReviewCard(){
   return panel;
 }
 async function checkDailyAIReview(){
-  const settings=getState().settings||{},now=new Date(),date=localDayKey(now),time=settings.dailyReviewTime||"20:00";
+  const now=new Date(),date=localDayKey(now);
+  try{const stored=JSON.parse(localStorage.getItem(DAILY_AI_REVIEW_KEY)||"null");if(stored&&stored.date!==date)localStorage.removeItem(DAILY_AI_REVIEW_KEY);}catch{localStorage.removeItem(DAILY_AI_REVIEW_KEY);}
+  const settings=getState().settings||{},time=settings.dailyReviewTime||"20:00";
   if(!settings.aiEnabled||!settings.aiReview||!settings.dailyReviewEnabled||!(settings.aiPermissionTasks!==false||settings.aiPermissionStatistics!==false))return;
   if(getIdentity()?.type!=="account"||!account)return;
   const [hour,minute]=time.split(":").map(Number),target=new Date(now);target.setHours(hour,minute,0,0);
