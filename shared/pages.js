@@ -333,7 +333,7 @@ function openCustomNumberPicker(input,label,options={}){
 }
 function customNumberInput(value,label,options={}){
  const min=Number.isFinite(Number(options.min))?Number(options.min):0,max=Number.isFinite(Number(options.max))?Number(options.max):1440,step=Number.isFinite(Number(options.step))?Number(options.step):1;
- const b=$("button","form-control planner-number-picker planner-progress-trigger");b.type="button";b.min=String(min);b.max=String(max);b.step=String(step);b.value=options.allowEmpty&&value===""?"":String(Math.min(max,Math.max(min,Number(value)||min)));b.textContent=b.value?b.value+(options.unit?" "+options.unit:""):(options.placeholder||(en?"Choose a number":"انتخاب عدد"));b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomNumberPicker(b,label,{...options,min,max,step}));return b;
+ const b=$("button","form-control planner-number-picker planner-progress-trigger");b.type="button";b.min=String(min);b.max=String(max);b.step=String(step);b.value=options.allowEmpty&&value===""?"":String(Math.min(max,Math.max(min,Number(value)||min)));b.textContent=b.value?b.value+(options.unit?" "+options.unit:""):(options.placeholder||(getLanguage()==="en"?"Choose a number":"انتخاب عدد"));b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-label",label);b.addEventListener("click",()=>openCustomNumberPicker(b,label,{...options,min,max,step}));return b;
 }
 function habitDatesEditor(values,label,en){
  const hidden=$("textarea","form-control");hidden.style.display="none";hidden.value=[...new Set((values||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().join("\n");
