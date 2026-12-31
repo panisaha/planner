@@ -583,6 +583,26 @@ function openChoice(label,value,options,onChange){
   trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");
   row.append($("span","settings-choice-label",label),trigger);return row;
 }
+function openReminderRepeatChoice(value,onChange,en=false){
+  const labels={none:en?"Does not repeat":"بدون تکرار",daily:en?"Every day":"روزانه",weekly:en?"Every week":"هفتگی",monthly:en?"Every month":"ماهانه",yearly:en?"Every year":"سالانه"};
+  let selected=value||"none";
+  const trigger=button(labels[selected]||labels.none,"settings-choice-button reminder-repeat-trigger",()=>{
+    const root=document.getElementById("modal-container");if(!root)return;
+    const overlay=$("div","planner-modal-backdrop"),dialog=$("section","planner-modal reminder-repeat-dialog"),head=$("div","planner-modal-heading");
+    dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+    head.append($("strong","",en?"Repeat":"نوع تکرار"),button("×","planner-modal-close",()=>root.replaceChildren()));
+    dialog.append(head);
+    Object.entries(labels).forEach(([key,label])=>{
+      const option=button(label,"settings-option"+(selected===key?" selected":""),()=>{
+        selected=key;onChange(key);trigger.textContent=label;root.replaceChildren();
+      });
+      option.type="button";option.setAttribute("aria-pressed",String(selected===key));dialog.append(option);
+    });
+    overlay.append(dialog);overlay.addEventListener("click",event=>{if(event.target===overlay)root.replaceChildren();});root.replaceChildren(overlay);
+  });
+  trigger.type="button";trigger.setAttribute("aria-haspopup","dialog");
+  return trigger;
+}
 function openReminderEditor(item){
   const root=document.getElementById("modal-container");
   if(!root||!item)return;
@@ -606,7 +626,7 @@ function openReminderEditor(item){
   const time=customTimeInput(String(item.time||"20:00"),en?"Choose reminder time":"انتخاب ساعت یادآور");
   time.required=true;
   let repeatValue=item.repeat||"none";
-  const repeat=openChoice(en?"Repeat":"نوع تکرار",repeatValue,[["none",en?"Does not repeat":"بدون تکرار"],["daily",en?"Every day":"روزانه"],["weekly",en?"Every week":"هفتگی"],["monthly",en?"Every month":"ماهانه"],["yearly",en?"Every year":"سالانه"]],value=>{repeatValue=value;});
+  const repeat=openReminderRepeatChoice(repeatValue,value=>{repeatValue=value;},en);
   form.append(
     field(en?"Title":"عنوان",title),
     field(en?"Details":"توضیحات",details),
