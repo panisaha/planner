@@ -1880,10 +1880,11 @@ function renderDailyReviewCard(){
       const updated={...saved,selfRating:value,selfReason:reason,selfRatedAt:ratedAt,dismissed:true};
       localStorage.setItem(DAILY_AI_REVIEW_KEY,JSON.stringify(updated));
       const state=getState(),records=Array.isArray(state.dailyReviews)?state.dailyReviews:[];
-      const existing=records.findIndex(x=>x.date===updated.date);
-      const record={date:updated.date,aiScore:updated.score,aiReason:updated.text,selfScore:value,selfReason:reason,createdAt:updated.createdAt,selfRatedAt:ratedAt};
-      if(existing>=0)records[existing]=record;else records.push(record);
-      setCollection("dailyReviews",records);
+      const cleanRecords=records.map(x=>({date:x.date,aiScore:x.aiScore,selfScore:x.selfScore,createdAt:x.createdAt,selfRatedAt:x.selfRatedAt}));
+      const existing=cleanRecords.findIndex(x=>x.date===updated.date);
+      const record={date:updated.date,aiScore:Number(updated.score),selfScore:value,createdAt:updated.createdAt,selfRatedAt:ratedAt};
+      if(existing>=0)cleanRecords[existing]=record;else cleanRecords.push(record);
+      setCollection("dailyReviews",cleanRecords);
     }catch(error){console.warn("Could not save daily review:",error);}
     showToast(en?"Your self-review was saved.":"نمره‌ی خودارزیابی‌ات ثبت شد.");renderPage(activePage);
   });
@@ -2028,6 +2029,19 @@ function renderAIPlanner(container){
   container.append(modeBar,toolbar,historyPanel,chat);
   selectMode(activeMode);
 }
+function renderDailyScoreTrend(en){
+ const records=(getState().dailyReviews||[]).filter(x=>x.date&&Number.isFinite(Number(x.aiScore))&&Number.isFinite(Number(x.selfScore))).slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
+ const panel=card(en?"Daily scores · last 30 rated days":"روند نمره‌های روزانه · ۳۰ روز اخیر",null,"life-dashboard-chart daily-score-chart");
+ if(!records.length){panel.append(empty(en?"Your AI and self scores will appear here after you rate a day.":"بعد از ثبت خودارزیابی، نمره‌ی تو و هوش مصنوعی اینجا به‌صورت نمودار نمایش داده می‌شود."));return panel;}
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 360 190");svg.setAttribute("role","img");svg.classList.add("life-line-chart");
+ const left=22,right=338,top=18,bottom=142,step=(right-left)/Math.max(1,records.length-1);
+ [0,5,10,15,20].forEach(v=>{const y=bottom-v/20*(bottom-top),g=document.createElementNS("http://www.w3.org/2000/svg","line");g.setAttribute("x1",left);g.setAttribute("x2",right);g.setAttribute("y1",y);g.setAttribute("y2",y);g.setAttribute("class","daily-score-grid");svg.append(g);});
+ const pointsFor=k=>records.map((r,i)=>({x:records.length===1?180:left+i*step,y:bottom-Math.max(0,Math.min(20,Number(r[k])))/20*(bottom-top)}));
+ [["aiScore","daily-score-ai"],["selfScore","daily-score-self"]].forEach(([k,cls])=>{const pts=pointsFor(k),line=document.createElementNS("http://www.w3.org/2000/svg","polyline");line.setAttribute("points",pts.map(p=>p.x+","+p.y).join(" "));line.setAttribute("class",cls);svg.append(line);pts.forEach(p=>{const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");dot.setAttribute("cx",p.x);dot.setAttribute("cy",p.y);dot.setAttribute("r","3.5");dot.setAttribute("class",cls+"-dot");svg.append(dot);});});
+ records.forEach((r,i)=>{if(i===0||i===records.length-1||records.length<=7){const d=new Date(r.date+"T12:00:00"),t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",String(records.length===1?180:left+i*step));t.setAttribute("y","164");t.setAttribute("text-anchor","middle");t.setAttribute("class","life-chart-label");t.textContent=new Intl.DateTimeFormat(en?"en-US":"fa-IR",{month:"numeric",day:"numeric"}).format(d);svg.append(t);}});
+ const legend=$("div","daily-score-legend");[[en?"AI score":"نمره هوش مصنوعی","daily-score-ai"],[en?"My score":"نمره خودم","daily-score-self"]].forEach(([label,cls])=>{const item=$("span","daily-score-legend-item"),swatch=$("i",cls);item.append(swatch,$("span","",label));legend.append(item);});
+ panel.append(svg,legend,$("p","settings-hint",en?"Text comments are not included.":"متن نظرها ذخیره نمی‌شود؛ فقط دو نمره ثبت می‌شوند."));return panel;
+}
 function renderStatistics(container){
   const en=getLanguage()==="en",state=getState(),today=new Date();
   const faNum=value=>new Intl.NumberFormat(en?"en-US":"fa-IR").format(value);
@@ -2051,7 +2065,7 @@ function renderStatistics(container){
   const expenses=thisMonth.filter(x=>x.type==="expense").reduce((n,x)=>n+(Number(x.amount)||0),0);
   const currency=state.settings?.financeCurrency||"EUR";
   const money=n=>{try{return new Intl.NumberFormat(en?"en-US":"fa-IR",{style:"currency",currency,maximumFractionDigits:0}).format(n);}catch{return faNum(n);}};
-  container.append(pageHeading("statistics",en?"A complete picture of your activity across My Planner.":"نمای کلی از فعالیت‌ها و پیشرفتت در تمام بخش‌های My Planner."));
+  container.append(pageHeading("statistics",en?"A complete picture of your activity across My Planner.":"نمای کلی از فعالیت‌ها و پیشرفتت در تمام بخش‌های My Planner."),renderDailyScoreTrend(en));
   const overview=$("div","stats-grid");
   [
     [en?"Tasks completed today":"وظایف انجام‌شده امروز",completedTasks,en?"of "+todayTasks.length+" tasks today":"از "+faNum(todayTasks.length)+" وظیفه امروز"],
@@ -2120,7 +2134,7 @@ function renderLifeDashboard(container){
   const n=x=>new Intl.NumberFormat(en?"en-US":"fa-IR").format(x),month=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0"),mt=tx.filter(x=>String(x.date||x.createdAt||"").slice(0,7)===month),income=mt.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),expense=mt.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),currency=s.settings?.financeCurrency||"EUR";
   const money=x=>{try{return new Intl.NumberFormat(en?"en-US":"fa-IR",{style:"currency",currency,maximumFractionDigits:0}).format(x)}catch{return n(x)}};
   const open=tasks.filter(x=>x.status!=="completed").length,done=tasks.length-open,checks=habits.reduce((a,h)=>a+(h.completedDates?.length||0),0),minutes=study.reduce((a,x)=>a+(Number(x.minutes)||0),0)+(s.studySessions||[]).reduce((a,x)=>a+(Number(x.minutes)||Number(x.duration)||0),0);
-  container.append(pageHeading("life-dashboard",en?"Your personal overview, based on saved planner data.":"تصویر کلی برنامه‌هایت بر پایه اطلاعات ثبت‌شده در My Planner."));
+  container.append(pageHeading("life-dashboard",en?"Your personal overview, based on saved planner data.":"تصویر کلی برنامه‌هایت بر پایه اطلاعات ثبت‌شده در My Planner."),renderDailyScoreTrend(en));
   const stats=$("div","stats-grid");[[en?"Open tasks":"وظایف باز",open,en?"To follow up":"برای پیگیری"],[en?"Completed tasks":"وظایف انجام‌شده",done,en?"All time":"از ابتدا"],[en?"Active goals":"هدف‌های فعال",goals.filter(x=>x.status!=="completed").length,en?"Long-term progress":"پیشرفت بلندمدت"],[en?"Habit check-ins":"ثبت‌های عادت",checks,en?"Completed check-ins":"ثبت‌های انجام‌شده"],[en?"Study time":"زمان مطالعه",n(minutes)+(en?" min":" دقیقه"),en?"Recorded minutes":"دقایق ثبت‌شده"],[en?"Active reminders":"یادآورهای فعال",reminders.filter(x=>x.status!=="archived").length,en?"Saved reminders":"یادآور ثبت‌شده"]].forEach(x=>stats.append(statCard(x[0],x[1],x[2])));
   container.append(card(en?"Today at a glance":"نگاه سریع به برنامه",stats,"life-dashboard-overview"));
   const all=[...tasks,...events,...goals,...journal,...mood,...study,...tx,...books,...watch,...notes,...reminders],days=[];
